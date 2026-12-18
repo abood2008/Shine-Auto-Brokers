@@ -1729,16 +1729,21 @@
             <span id="sync-status-chip" class="status-chip pending">Local Only</span>
           </div>
           <div style="display:flex;flex-direction:column;gap:6px;">
-            <input id="sync-url-input" type="url" inputmode="url" placeholder="Paste Google Apps Script Web App URL..." class="input" style="font-size:13.5px;padding:9px 11px;" />
-            <div style="display:flex;gap:6px;">
-              <input id="sync-pin-input" type="password" inputmode="numeric" placeholder="Optional PIN" class="input" style="width:128px;flex-shrink:0;font-size:13.5px;padding:9px 11px;" />
-              <button id="btn-sync-save" type="button" class="btn-add tap" style="flex:1;justify-content:center;height:38px;border-radius:10px;font-size:14px;">Save &amp; Sync</button>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <p id="sync-last-line" style="margin:0;font-size:13px;color:var(--text-secondary);"></p>
+              <button id="btn-sync-toggle-cfg" type="button" class="link-btn tap" style="font-size:13px;font-weight:600;flex-shrink:0;">Settings</button>
             </div>
-            <div style="display:flex;gap:6px;">
-              <button id="btn-sync-now" type="button" class="input tap" style="flex:1;text-align:center;font-weight:600;color:var(--accent);font-size:13.5px;padding:8px;">Sync Now</button>
-              <button id="btn-sync-copy-script" type="button" class="input tap" style="flex:1;text-align:center;font-weight:600;font-size:13.5px;padding:8px;">Copy Setup Script</button>
+            <div id="sync-cfg-drawer" class="hidden" style="flex-direction:column;gap:6px;padding-top:6px;border-top:1px solid var(--border);">
+              <input id="sync-url-input" type="url" inputmode="url" placeholder="Google Apps Script Web App URL..." class="input" style="font-size:13.5px;padding:9px 11px;" />
+              <div style="display:flex;gap:6px;">
+                <input id="sync-pin-input" type="password" inputmode="numeric" placeholder="Optional PIN" class="input" style="width:128px;flex-shrink:0;font-size:13.5px;padding:9px 11px;" />
+                <button id="btn-sync-save" type="button" class="btn-add tap" style="flex:1;justify-content:center;height:38px;border-radius:10px;font-size:14px;">Save</button>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button id="btn-sync-now" type="button" class="input tap" style="flex:1;text-align:center;font-weight:600;color:var(--accent);font-size:13.5px;padding:8px;">Sync Now</button>
+                <button id="btn-sync-copy-script" type="button" class="input tap" style="flex:1;text-align:center;font-weight:600;font-size:13.5px;padding:8px;">Copy Script</button>
+              </div>
             </div>
-            <p id="sync-last-line" style="margin:0;font-size:12px;color:var(--text-tertiary);text-align:center;"></p>
           </div>
         </div>
 
@@ -2038,7 +2043,7 @@
         return DEFAULT_VEHICLES.map(v => ({ ...v, costs: [] }));
       }
     }
-    function saveVehicles(skipSync) { const nowIso = new Date().toISOString(); state.vehicles.forEach(v => { if (v && !v.updatedAt) v.updatedAt = nowIso; }); try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.vehicles)); } catch (e) {} if (!skipSync && typeof markSyncPending === 'function') { markSyncPending(true); scheduleSync(1200); } }
+    function saveVehicles(skipSync) { const nowIso = new Date().toISOString(); state.vehicles.forEach(v => { if (v && !v.updatedAt) v.updatedAt = nowIso; }); try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.vehicles)); } catch (e) {} if (!skipSync && typeof markSyncPending === 'function') { markSyncPending(true); scheduleSync(200); } }
     function loadTheme() { try { return localStorage.getItem(THEME_KEY) === 'dark'; } catch (e) { return false; } }
     function saveTheme(dark) { try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (e) {} }
     function loadGroupBy() {
@@ -2893,7 +2898,7 @@
         showToast('Added');
       }
       const editedId = document.getElementById('field-id').value;
-      if (editedId) { const ev = state.vehicles.find(x => x.id === editedId); if (ev) ev.updatedAt = new Date().toISOString(); }
+      if (editedId) { const ev = state.vehicles.find(x => x.id === editedId); if (ev) ev.updatedAt = (typeof nextTs === 'function' ? nextTs(ev.updatedAt) : new Date().toISOString()); }
       saveVehicles();
       closeModal();
       renderAll();
@@ -3618,6 +3623,12 @@
     const SYNC_LAST_KEY = STORAGE_KEY + '_sync_last';
 
     let syncInFlight = false;
+    let syncQueued = false;
+    function nextTs(prevIso) {
+      const prevMs = prevIso ? Date.parse(prevIso) : 0;
+      const base = isNaN(prevMs) ? 0 : prevMs;
+      return new Date(Math.max(Date.now(), base + 1)).toISOString();
+    }
     const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbxWAQZ7BK0sQhSw_aurTeTFjPmH7pTKaRNraf7SUrMlYsD5CkktDw21X1MyonElMffG/exec';
     function loadSyncCfg() {
       try {
@@ -3638,7 +3649,8 @@
       try { localStorage.setItem(SYNC_TOMB_KEY, JSON.stringify(arr.slice(-500))); } catch (e) {}
     }
     function recordTombstone(id) {
-      const ts = new Date().toISOString();
+      const existingV = state.vehicles.find(v => v && v.id === id);
+      const ts = nextTs(existingV ? existingV.updatedAt : '');
       const list = loadTombstones().filter(t => t && t.id !== id);
       list.push({ id, deletedAt: ts });
       saveTombstones(list);
@@ -3706,7 +3718,7 @@
       }
       chip.textContent = 'Synced';
       chip.className = 'status-chip ready';
-      sub.textContent = 'Live shared list · auto-syncs every 45s';
+      sub.textContent = 'Automatic live sync · every 10s';
     }
 
     function mergeVehiclesAndTombstones(remoteVehicles, remoteTombstones) {
@@ -3766,7 +3778,7 @@
     }
 
     let syncTimer = null;
-    function scheduleSync(delayMs = 1500) {
+    function scheduleSync(delayMs = 200) {
       const cfg = loadSyncCfg();
       if (!cfg.url) return;
       clearTimeout(syncTimer);
@@ -3775,20 +3787,26 @@
 
     async function syncNow(silent = false) {
       const cfg = loadSyncCfg();
-      if (!cfg.url || syncInFlight) return;
+      if (!cfg.url) return;
+      // Never drop a local edit/delete that happened while a background sync was running!
+      if (syncInFlight) { syncQueued = true; return; }
       if (!navigator.onLine) {
         updateSyncUI();
         if (!silent) showToast('Offline — saved locally, will upload when online');
         return;
       }
       syncInFlight = true;
-      updateSyncUI('syncing');
+      syncQueued = false;
+      const hadPendingAtStart = isSyncPending();
+      if (!silent || hadPendingAtStart) updateSyncUI('syncing');
       try {
+        const snapshotVehicles = state.vehicles.map(v => ({ ...v, updatedAt: v.updatedAt || '2026-01-01T00:00:00.000Z' }));
+        const snapshotTombs = loadTombstones();
         const payload = {
           action: 'sync',
           pin: cfg.pin || '',
-          vehicles: state.vehicles.map(v => ({ ...v, updatedAt: v.updatedAt || new Date().toISOString() })),
-          tombstones: loadTombstones()
+          vehicles: snapshotVehicles,
+          tombstones: snapshotTombs
         };
         const resp = await fetch(cfg.url, {
           method: 'POST',
@@ -3800,7 +3818,8 @@
           throw new Error((data && data.error) || 'Sync failed');
         }
         const changed = mergeVehiclesAndTombstones(data.vehicles, data.tombstones);
-        markSyncPending(false);
+        // Only clear pending flag if no NEW local change was queued during the upload
+        if (!syncQueued) markSyncPending(false);
         setLastSync(data.serverTime || new Date().toISOString());
         updateSyncUI();
         if (!silent || changed) {
@@ -3811,6 +3830,10 @@
         if (!silent) showToast('Sync error — saved locally, will retry');
       } finally {
         syncInFlight = false;
+        if (syncQueued) {
+          syncQueued = false;
+          scheduleSync(150);
+        }
       }
     }
 
@@ -3842,6 +3865,9 @@
       markSyncPending(true);
       syncNow(false);
     });
+    document.getElementById('btn-sync-toggle-cfg').addEventListener('click', () => {
+      const d = document.getElementById('sync-cfg-drawer'); d.classList.toggle('hidden'); d.style.display = d.classList.contains('hidden') ? 'none' : 'flex';
+    });
     document.getElementById('btn-sync-now').addEventListener('click', () => syncNow(false));
     document.getElementById('btn-sync-copy-script').addEventListener('click', async () => {
       try {
@@ -3860,11 +3886,14 @@
     });
     window.addEventListener('offline', () => updateSyncUI());
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && navigator.onLine && loadSyncCfg().url) scheduleSync(500);
+      if (!document.hidden && navigator.onLine && loadSyncCfg().url) scheduleSync(150);
+    });
+    window.addEventListener('focus', () => {
+      if (navigator.onLine && loadSyncCfg().url) scheduleSync(150);
     });
     setInterval(() => {
       if (!document.hidden && navigator.onLine && loadSyncCfg().url) syncNow(true);
-    }, 45000);
+    }, 10000);
     initSyncUI();
 
   </script>

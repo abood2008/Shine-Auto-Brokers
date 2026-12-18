@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shine-auto-v5';
+const CACHE_NAME = 'shine-auto-v6';
 const ZXING_URL = 'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
 const ASSETS = [
   './',
