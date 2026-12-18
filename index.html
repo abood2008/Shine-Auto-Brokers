@@ -1820,7 +1820,7 @@
               </span>
               <div>
                 <p class="row-title">Export Excel (.xlsx)</p>
-                <p class="row-sub">Full sheet with sold date, buyer, split &amp; checklist</p>
+                <p class="row-sub">Full sheet with sold date, split &amp; title status</p>
               </div>
             </div>
             <span style="color:var(--text-tertiary);">›</span>
@@ -1995,33 +1995,18 @@
         </div>
 
         <div id="modal-edit-extras" class="edit-extra-box hidden">
-          <div class="grid-2">
-            <div>
-              <label for="field-sold-date" class="field-label">Sold Date</label>
-              <input id="field-sold-date" type="date" class="input" />
-            </div>
+          <div>
+            <label for="field-sold-date" class="field-label">Sold Date</label>
+            <input id="field-sold-date" type="date" class="input" style="width:100%;max-width:100%;box-sizing:border-box;" />
+          </div>
+          <div class="grid-2" style="align-items:end;">
             <div>
               <label for="field-split-pct" class="field-label">Partner Split (%)</label>
               <input id="field-split-pct" type="number" step="1" min="0" max="100" inputmode="numeric" placeholder="0 (Solo)" class="input tabular" />
             </div>
-          </div>
-          <div class="grid-2">
             <div>
-              <label for="field-buyer-name" class="field-label">Buyer Name</label>
-              <input id="field-buyer-name" type="text" placeholder="Optional" class="input" />
-            </div>
-            <div>
-              <label for="field-buyer-phone" class="field-label">Buyer Phone</label>
-              <input id="field-buyer-phone" type="tel" inputmode="tel" placeholder="Optional" class="input" />
-            </div>
-          </div>
-          <div>
-            <span class="field-label">Quick Checklist</span>
-            <div class="chk-grid">
-              <label class="chk-pill tap" id="chk-wrap-title"><input id="chk-title" type="checkbox" /><span>Title</span></label>
-              <label class="chk-pill tap" id="chk-wrap-inspection"><input id="chk-inspection" type="checkbox" /><span>Inspect</span></label>
-              <label class="chk-pill tap" id="chk-wrap-detail"><input id="chk-detail" type="checkbox" /><span>Detail</span></label>
-              <label class="chk-pill tap" id="chk-wrap-listed"><input id="chk-listed" type="checkbox" /><span>Listed</span></label>
+              <span class="field-label">Title</span>
+              <label class="chk-pill tap" id="chk-wrap-title" style="height:40px;font-size:14px;"><input id="chk-title" type="checkbox" /><span>Title</span></label>
             </div>
           </div>
         </div>
@@ -2973,9 +2958,7 @@
       document.getElementById('modal-edit-extras').classList.add('hidden');
       document.getElementById('field-sold-date').value = '';
       document.getElementById('field-split-pct').value = '';
-      document.getElementById('field-buyer-name').value = '';
-      document.getElementById('field-buyer-phone').value = '';
-      ['title','inspection','detail','listed'].forEach(k => { document.getElementById('chk-' + k).checked = false; });
+      document.getElementById('chk-title').checked = false;
       syncChecklistPillUI();
       document.getElementById('modal-profit-box').classList.add('hidden');
       updateVinCounter();
@@ -3008,12 +2991,7 @@
       document.getElementById('modal-edit-extras').classList.remove('hidden');
       document.getElementById('field-sold-date').value = v.soldDate || '';
       document.getElementById('field-split-pct').value = v.partnerSplit > 0 ? String(v.partnerSplit) : '';
-      document.getElementById('field-buyer-name').value = v.buyerName || '';
-      document.getElementById('field-buyer-phone').value = v.buyerPhone || '';
       document.getElementById('chk-title').checked = !!v.chkTitle;
-      document.getElementById('chk-inspection').checked = !!v.chkInspection;
-      document.getElementById('chk-detail').checked = !!v.chkDetail;
-      document.getElementById('chk-listed').checked = !!v.chkListed;
       syncChecklistPillUI();
       document.getElementById('modal-profit-box').classList.remove('hidden');
       updateVinCounter();
@@ -3039,13 +3017,8 @@
         costs: cleanedCosts,
         sell: document.getElementById('field-sell').value,
         soldDate: document.getElementById('field-sold-date').value.trim(),
-        buyerName: document.getElementById('field-buyer-name').value.trim(),
-        buyerPhone: document.getElementById('field-buyer-phone').value.trim(),
         partnerSplit: document.getElementById('field-split-pct').value,
         chkTitle: document.getElementById('chk-title').checked,
-        chkInspection: document.getElementById('chk-inspection').checked,
-        chkDetail: document.getElementById('chk-detail').checked,
-        chkListed: document.getElementById('chk-listed').checked,
         updatedAt: new Date().toISOString()
       });
       if (id) {
@@ -4125,7 +4098,7 @@
       const header = [
         'Date', 'Sold Date', 'Days in Stock', 'Status', 'Vehicle', 'Stock#', 'Full VIN',
         'Price', 'Cost', 'Sell', 'Profit', 'Partner Split %', 'Your Share',
-        'Buyer Name', 'Buyer Phone', 'Title', 'Inspection', 'Detail', 'Listed', 'Expenses'
+        'Title', 'Expenses'
       ];
       const rows = [header];
       state.vehicles.forEach(v => {
@@ -4149,12 +4122,7 @@
           Number(profit.toFixed(2)),
           Number(v.partnerSplit || 0),
           Number(getPartnerShare(v).toFixed(2)),
-          v.buyerName || '',
-          v.buyerPhone || '',
           v.chkTitle ? 'Yes' : 'No',
-          v.chkInspection ? 'Yes' : 'No',
-          v.chkDetail ? 'Yes' : 'No',
-          v.chkListed ? 'Yes' : 'No',
           expText
         ]);
       });
