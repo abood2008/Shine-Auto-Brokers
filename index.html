@@ -1,0 +1,3384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Shine Auto" />
+  <meta name="theme-color" content="#F2F2F7" id="theme-color-meta" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <title>Shine Auto Brokers</title>
+  <style>
+    :root {
+      --bg: #F2F2F7;
+      --card: #FFFFFF;
+      --card-elevated: #FFFFFF;
+      --text: #0A0A0C;
+      --text-secondary: #636366;
+      --text-tertiary: #8E8E93;
+      --border: rgba(60, 60, 67, 0.11);
+      --fill: rgba(118, 118, 128, 0.11);
+      --accent: #007AFF;
+      --accent-bg: rgba(0, 122, 255, 0.11);
+      --green: #16A34A;
+      --green-bg: rgba(22, 163, 74, 0.12);
+      --red: #DC2626;
+      --red-bg: rgba(220, 38, 38, 0.10);
+      --amber: #D97706;
+      --amber-bg: rgba(217, 119, 6, 0.12);
+      --nav-bg: rgba(248, 248, 250, 0.88);
+      --sheet-overlay: rgba(0, 0, 0, 0.36);
+      --sold-bg: rgba(22, 163, 74, 0.06);
+      --sold-border: rgba(22, 163, 74, 0.45);
+    }
+
+    html.dark {
+      --bg: #000000;
+      --card: #151517;
+      --card-elevated: #222225;
+      --text: #F5F5F7;
+      --text-secondary: #AEAEB2;
+      --text-tertiary: #7C7C82;
+      --border: rgba(255, 255, 255, 0.10);
+      --fill: rgba(118, 118, 128, 0.24);
+      --accent: #0A84FF;
+      --accent-bg: rgba(10, 132, 255, 0.18);
+      --green: #30D158;
+      --green-bg: rgba(48, 209, 88, 0.15);
+      --red: #FF453A;
+      --red-bg: rgba(255, 69, 58, 0.15);
+      --amber: #FF9F0A;
+      --amber-bg: rgba(255, 159, 10, 0.16);
+      --nav-bg: rgba(18, 18, 20, 0.88);
+      --sheet-overlay: rgba(0, 0, 0, 0.68);
+      --sold-bg: rgba(48, 209, 88, 0.09);
+      --sold-border: rgba(48, 209, 88, 0.45);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select { font-family: inherit; color: inherit; }
+    button { border: none; background: none; cursor: pointer; padding: 0; }
+    .hidden { display: none !important; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tap:active { opacity: 0.72; }
+
+    .app-shell {
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Ultra-clean compact header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--nav-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-bottom: 1px solid var(--border);
+      padding: max(8px, env(safe-area-inset-top)) 12px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--fill);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-add {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 16.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Micro KPI Ticker inside Header (Inventory only) */
+    .kpi-ticker {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      background: var(--fill);
+    }
+
+    .kt-cell { min-width: 0; }
+    .kt-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+    }
+    .kt-val {
+      display: block;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      padding: 10px 12px 92px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+    }
+
+    /* Search + Organizer + Density Toolbar */
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-tertiary);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .input, .select {
+      width: 100%;
+      background: var(--fill);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--accent);
+      background: var(--card-elevated);
+    }
+
+    .search-input {
+      height: 32px;
+      padding: 0 10px 0 29px;
+      font-size: 16.5px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    .tool-btn {
+      height: 32px;
+      min-width: 32px;
+      padding: 0 8px;
+      border-radius: 9px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 14.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .tool-btn.active {
+      background: var(--accent-bg);
+      border-color: rgba(0, 122, 255, 0.3);
+      color: var(--accent);
+    }
+
+    .filter-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* Horizontal Quick Filter Pills */
+    .pills-scroll {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 1px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .pills-scroll::-webkit-scrollbar { display: none; }
+
+    .chip-pill {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .chip-pill.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: var(--card);
+    }
+
+    .chip-pill.sold-active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    .chip-pill.stock-active {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #fff;
+    }
+
+    .chip-count {
+      opacity: 0.65;
+      font-weight: 500;
+    }
+
+    .pill-divider {
+      width: 1px;
+      height: 16px;
+      background: var(--border);
+      flex-shrink: 0;
+      margin: 0 2px;
+    }
+
+    /* Group Blocks */
+    .vehicle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .group-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .group-header-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 3px;
+      text-align: left;
+      gap: 8px;
+    }
+
+    .group-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .chevron {
+      width: 12px;
+      height: 12px;
+      color: var(--text-tertiary);
+      transition: transform 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .group-block.collapsed .chevron { transform: rotate(-90deg); }
+    .group-block.collapsed .group-body { display: none; }
+
+    .group-title {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .group-title.sold-title { color: var(--green); }
+
+    .group-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-tertiary);
+    }
+
+    .group-subtotal {
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Grouped Ledger Surface */
+    .ledger-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    /* MODE 1: MINI (Ultra-tight ~44px ledger rows) */
+    .mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      min-height: 44px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .mini-row:last-child { border-bottom: none; }
+    .mini-row.sold-row {
+      background: var(--sold-bg);
+      box-shadow: inset 3px 0 0 var(--green);
+    }
+
+    .mr-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--amber);
+    }
+
+    .status-dot.sold { background: var(--green); }
+
+    .mr-info { min-width: 0; flex: 1; }
+    .mr-name {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+
+    .mr-sub-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 1px;
+      line-height: 1.2;
+    }
+
+    .mr-date {
+      font-size: 13.5px;
+      color: var(--text-tertiary);
+      flex-shrink: 0;
+    }
+
+    .mr-vin-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      background: var(--fill);
+      border-radius: 4px;
+      padding: 1px 4px;
+      max-width: 145px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .mr-vin-chip.copied {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .mr-vin-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mr-right {
+      text-align: right;
+      flex-shrink: 0;
+      line-height: 1.2;
+    }
+
+    .mr-profit {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+    }
+
+    .mr-cost-sub {
+      margin: 1px 0 0;
+      font-size: 13px;
+      color: var(--text-tertiary);
+    }
+
+    /* MODE 2: LIST (Clean 56px rows showing full VIN + copy button) */
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .list-item:last-child { border-bottom: none; }
+    .list-item.sold-row {
+      background: var(--sold-bg);
+      box-shadow: inset 3.5px 0 0 var(--green);
+    }
+
+    .li-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .li-left .status-dot { margin-top: 6px; }
+    .li-name {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .li-vin-row {
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .li-vin {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      word-break: break-all;
+    }
+
+    .vin-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: var(--fill);
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .vin-copy-btn.copied {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    /* MODE 3: CARDS (Detailed card layout) */
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .vehicle-card {
+      padding: 11px 12px;
+      cursor: pointer;
+    }
+
+    .vehicle-card.sold-card {
+      background: var(--sold-bg);
+      border-color: var(--sold-border);
+      box-shadow: inset 3.5px 0 0 var(--green);
+    }
+
+    .vc-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .badge-sold { background: var(--green); color: #fff; }
+    .badge-stock { background: var(--amber-bg); color: var(--amber); }
+
+    .vc-name {
+      margin: 4px 0 0;
+      font-size: 16.5px;
+      font-weight: 700;
+    }
+
+    .vc-profit {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .vc-footer {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+
+    .vc-metric-label {
+      display: block;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-tertiary);
+    }
+
+    .stk-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--accent-bg);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* Empty State */
+    .empty {
+      padding: 24px 16px;
+      text-align: center;
+      font-size: 15px;
+      color: var(--text-secondary);
+    }
+
+    /* Totals & Data rows */
+    .list-head {
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .list-head h2 { margin: 0; font-size: 15px; font-weight: 600; }
+
+    .pill {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--fill);
+    }
+
+    .list-row {
+      width: 100%;
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      gap: 10px;
+      font-size: 15px;
+    }
+
+    .list-row:last-child { border-bottom: none; }
+    .list-row.sold-row {
+      background: var(--sold-bg);
+      box-shadow: inset 3px 0 0 var(--green);
+    }
+
+    .row-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .row-icon {
+      width: 29px;
+      height: 29px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .row-title { margin: 0; font-size: 16.5px; font-weight: 500; }
+    .row-sub { margin: 1px 0 0; font-size: 14px; color: var(--text-secondary); }
+
+    /* Switch */
+    .switch {
+      width: 44px;
+      height: 25px;
+      border-radius: 999px;
+      background: var(--fill);
+      padding: 2px;
+      position: relative;
+      transition: background 0.16s ease;
+    }
+    .switch.on { background: var(--green); }
+    .switch-knob {
+      display: block;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+      transition: transform 0.16s ease;
+    }
+    .switch.on .switch-knob { transform: translateX(19px); }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: var(--nav-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px max(8px, env(safe-area-inset-bottom));
+    }
+
+    .bottom-nav-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 2px 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+    }
+    .tab-btn.active { color: var(--accent); font-weight: 600; }
+
+    /* Modals / Bottom Sheets */
+    .modal-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    @media (min-width: 640px) {
+      .modal-wrap { align-items: center; padding: 16px; }
+    }
+
+    .backdrop {
+      position: absolute;
+      inset: 0;
+      background: var(--sheet-overlay);
+    }
+
+    .sheet {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--card);
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.22);
+    }
+
+    @media (min-width: 640px) {
+      .sheet { border-radius: 20px; border: 1px solid var(--border); }
+    }
+
+    .grabber {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--text-tertiary);
+      opacity: 0.35;
+      margin: 8px auto 0;
+    }
+
+    @media (min-width: 640px) { .grabber { display: none; } }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 15px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sheet-head h3 { margin: 0; font-size: 16.5px; font-weight: 600; }
+    .sheet-action { font-size: 16px; font-weight: 500; color: var(--accent); padding: 3px; }
+    .sheet-action.bold { font-weight: 700; }
+
+    .form {
+      padding: 13px 15px max(18px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .select {
+      font-size: 15px;
+      font-weight: 500;
+      padding: 8px 26px 8px 10px;
+      border-radius: 9px;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, var(--text-tertiary) 50%), linear-gradient(135deg, var(--text-tertiary) 50%, transparent 50%);
+      background-position: calc(100% - 13px) center, calc(100% - 8px) center;
+      background-size: 4.5px 4.5px, 4.5px 4.5px;
+      background-repeat: no-repeat;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .field-label-row .field-label { margin-bottom: 0; }
+    .vin-count { font-size: 12.5px; font-weight: 600; color: var(--text-tertiary); }
+    .vin-count.complete { color: var(--green); }
+
+    .vin-input-group { display: flex; align-items: center; gap: 6px; }
+    .vin-input-group .input { flex: 1; font-size: 15.5px; letter-spacing: 0.02em; }
+
+    .btn-copy-modal {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--fill);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-copy-modal.copied { background: var(--green-bg); color: var(--green); }
+
+    .costs-box {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--fill);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .costs-head { display: flex; align-items: center; justify-content: space-between; }
+    .costs-list { display: flex; flex-direction: column; gap: 7px; }
+
+    .cost-item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .cost-item-row { display: flex; align-items: center; gap: 5px; }
+    .cost-item-card .input, .cost-item-card .select {
+      background: var(--fill);
+      font-size: 14.5px;
+      padding: 6px 8px;
+      border-radius: 7px;
+    }
+    .cost-item-card .select { padding-right: 22px; }
+    .cost-amt-input { width: 88px; flex-shrink: 0; text-align: right; }
+
+    .btn-remove-cost {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: var(--red-bg);
+      color: var(--red);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-small-add {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .profit-box {
+      border-radius: 11px;
+      background: var(--fill);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-danger {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--red-bg);
+      color: var(--red);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .seg-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--fill);
+    }
+
+    .seg-3 button {
+      padding: 6px 4px;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .seg-3 button.active {
+      background: var(--card-elevated);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+    }
+
+    /* Confirm Modal */
+    .confirm-box {
+      position: relative;
+      width: 100%;
+      max-width: 290px;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      text-align: center;
+      margin: auto;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.28);
+    }
+
+    .confirm-body { padding: 18px 16px; }
+    .confirm-body h3 { margin: 0; font-size: 16.5px; font-weight: 700; }
+    .confirm-body p { margin: 5px 0 0; font-size: 14.5px; color: var(--text-secondary); }
+    .confirm-actions { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--border); }
+    .confirm-actions button { padding: 12px; font-size: 16px; }
+    .confirm-cancel { color: var(--accent); font-weight: 500; border-right: 1px solid var(--border); }
+    .confirm-ok { color: var(--red); font-weight: 700; }
+
+    /* Full-Screen Dealership VIN Barcode Scanner */
+    .btn-scan-modal {
+      height: 38px;
+      padding: 0 11px;
+      border-radius: 10px;
+      background: var(--accent-bg);
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .fs-scanner {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: #000;
+      overflow: hidden;
+    }
+
+    .fs-scanner-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .fs-mask-left, .fs-mask-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.52);
+      pointer-events: none;
+    }
+    .fs-mask-left { left: 0; width: 32%; border-right: 1px solid rgba(255,255,255,0.45); }
+    .fs-mask-right { right: 0; width: 32%; border-left: 1px solid rgba(255,255,255,0.45); }
+
+    /* Center tall barcode focus box */
+    .fs-focus-box {
+      position: absolute;
+      left: 20%;
+      right: 20%;
+      top: 34%;
+      height: 28%;
+      border: 1.5px solid rgba(255, 255, 255, 0.5);
+      pointer-events: none;
+    }
+    .fs-corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: rgba(255, 255, 255, 0.92);
+      border-style: solid;
+      border-width: 0;
+    }
+    .fs-corner.tl { top: 8px; left: 8px; border-top-width: 3px; border-left-width: 3px; }
+    .fs-corner.tr { top: 8px; right: 8px; border-top-width: 3px; border-right-width: 3px; }
+    .fs-corner.bl { bottom: 8px; left: 8px; border-bottom-width: 3px; border-left-width: 3px; }
+    .fs-corner.br { bottom: 8px; right: 8px; border-bottom-width: 3px; border-right-width: 3px; }
+
+    .fs-align-label {
+      position: absolute;
+      right: calc(20% - 2px);
+      top: 48%;
+      transform: translate(50%, -50%) rotate(90deg);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .fs-guide-arrow {
+      position: absolute;
+      color: rgba(255,255,255,0.65);
+      font-size: 16px;
+      pointer-events: none;
+    }
+    .fs-guide-line {
+      position: absolute;
+      width: 1px;
+      background: rgba(255,255,255,0.45);
+      pointer-events: none;
+    }
+
+    .fs-circle-btn {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 5;
+    }
+    .fs-circle-btn.active {
+      background: #FFD60A;
+      border-color: #FFD60A;
+      color: #000;
+    }
+    .fs-btn-torch { top: max(18px, env(safe-area-inset-top)); right: 16px; }
+    .fs-btn-keyboard { bottom: calc(max(24px, env(safe-area-inset-bottom)) + 58px); left: 16px; }
+    .fs-btn-close { bottom: max(24px, env(safe-area-inset-bottom)); left: 16px; }
+
+    .fs-fallback-bar {
+      position: absolute;
+      left: 72px;
+      right: 16px;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      z-index: 5;
+      background: rgba(18, 18, 20, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 10px 12px;
+      color: #fff;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .fs-fallback-text {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.35;
+      color: rgba(255,255,255,0.88);
+    }
+    .fs-fallback-actions {
+      display: flex;
+      gap: 7px;
+    }
+    .fs-fb-btn {
+      flex: 1;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Inline Organize & Filter Panel (drops right under the Sort bar) */
+    .org-inline-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+    }
+    .org-inline-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .org-inline-head span {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* Full-width iOS Segmented Status Bar (All | In Stock | Sold) */
+    .status-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--fill);
+      padding: 4px;
+      border-radius: 12px;
+      width: 100%;
+    }
+    .status-seg-btn {
+      padding: 7px 6px;
+      border-radius: 9px;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-align: center;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .status-seg-btn.active {
+      background: var(--card-elevated);
+      color: var(--text);
+      font-weight: 700;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 76px;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(24, 24, 26, 0.94);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    .legend { display: flex; justify-content: center; gap: 12px; font-size: 12.5px; color: var(--text-secondary); margin-top: 8px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 4px; }
+    .legend-swatch { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: var(--green);
+    }
+    .status-chip.pending { background: var(--amber-bg); color: var(--amber); }
+
+    /* Organized Expenses Ledger (v12 restored + slightly larger text) */
+    .costs-count-pill {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+    .cost-ledger {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .cost-entry {
+      border-bottom: 1px solid var(--border);
+    }
+    .cost-entry:last-child { border-bottom: none; }
+    .cost-summary-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .cost-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+    .cost-idx {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-tertiary);
+      width: 20px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .cost-sum-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cost-sum-meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+    .cost-pay-pill {
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--fill);
+      color: var(--text-secondary);
+    }
+    .cost-sum-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .cost-sum-amt {
+      font-size: 16.5px;
+      font-weight: 700;
+    }
+    .cost-edit-drawer {
+      background: var(--fill);
+      border-top: 1px solid var(--border);
+      padding: 10px 11px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cost-edit-drawer .input,
+    .cost-edit-drawer .select {
+      background: var(--card);
+      font-size: 15.5px;
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+    .cost-edit-drawer .select { padding-right: 24px; }
+    .cost-micro-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin: 0 0 2px 2px;
+    }
+    .cost-drawer-grid {
+      display: grid;
+      grid-template-columns: 1fr 98px;
+      gap: 7px;
+    }
+    .cost-drawer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 2px;
+    }
+    .cost-btn-del {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--red);
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--red-bg);
+    }
+    .cost-btn-done {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--accent);
+      padding: 4px 12px;
+      border-radius: 7px;
+      background: var(--accent-bg);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Compact Sticky Header -->
+    <header class="header">
+      <div class="header-top">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <h1 id="header-title" class="header-title">Shine Auto Brokers</h1>
+        </div>
+        <div class="header-actions">
+          <button id="theme-toggle-top" type="button" aria-label="Toggle theme" class="icon-btn tap"></button>
+          <button id="btn-add-top" type="button" class="btn-add tap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Add</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="header-ticker" class="kpi-ticker">
+        <div class="kt-cell">
+          <span class="kt-label">Invested</span>
+          <span id="kpi-invested" class="kt-val tabular">$0</span>
+        </div>
+        <div class="kt-cell">
+          <span class="kt-label">Sell</span>
+          <span id="kpi-sell" class="kt-val tabular">$0</span>
+        </div>
+        <div class="kt-cell">
+          <span class="kt-label">Profit</span>
+          <span id="kpi-profit" class="kt-val tabular">$0</span>
+        </div>
+        <div class="kt-cell" style="text-align:right;">
+          <span class="kt-label">ROI</span>
+          <span id="kpi-roi" class="kt-val tabular">0%</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- TAB 1: INVENTORY -->
+      <section id="tab-inventory" class="section">
+        <div class="toolbar-row">
+          <div class="search-wrap">
+            <span class="search-icon">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <input id="search-input" type="search" placeholder="Search car, stock #, VIN..." class="input search-input" />
+          </div>
+          <button id="btn-open-org" type="button" class="tool-btn tap" aria-label="Organize and filter">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+            <span>Sort</span>
+            <span id="filter-active-dot" class="filter-dot hidden"></span>
+          </button>
+          <button id="btn-cycle-view" type="button" class="tool-btn tap" aria-label="Change density">
+            <span id="view-label">Mini</span>
+          </button>
+        </div>
+
+        <!-- Inline Organize & Filter Panel (under Sort) -->
+        <div id="org-panel" class="org-inline-panel hidden">
+          <div class="org-inline-head">
+            <button id="org-reset" type="button" class="link-btn tap" style="font-size:14px;">Reset</button>
+            <span>Organize &amp; Filter</span>
+            <button id="org-done" type="button" class="link-btn tap" style="font-size:14px;font-weight:700;">Done</button>
+          </div>
+          <div>
+            <span class="field-label">Row Density</span>
+            <div class="seg-3" id="density-seg">
+              <button type="button" data-density="mini">Mini</button>
+              <button type="button" data-density="list">List</button>
+              <button type="button" data-density="cards">Cards</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="group-by" class="field-label">Group By</label>
+              <select id="group-by" class="select">
+                <option value="status">Status</option>
+                <option value="month">Month</option>
+                <option value="make">Make</option>
+                <option value="none">None</option>
+              </select>
+            </div>
+            <div>
+              <label for="sort-by" class="field-label">Sort By</label>
+              <select id="sort-by" class="select">
+                <option value="date-desc">Newest</option>
+                <option value="date-asc">Oldest</option>
+                <option value="profit-desc">Profit High→Low</option>
+                <option value="make-asc">Make A–Z</option>
+                <option value="make-desc">Make Z–A</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="filter-month" class="field-label">Month</label>
+              <select id="filter-month" class="select"><option value="all">All Months</option></select>
+            </div>
+            <div>
+              <label for="filter-make" class="field-label">Make</label>
+              <select id="filter-make" class="select"><option value="all">All Makes</option></select>
+            </div>
+          </div>
+          <button id="btn-collapse-all" type="button" class="input tap" style="text-align:center;font-size:14.5px;font-weight:600;color:var(--accent);">Collapse / Expand All Groups</button>
+        </div>
+
+        <!-- Full-Width iOS Segmented Status Bar -->
+        <div id="quick-pills" class="status-seg" role="tablist" aria-label="Filter status"></div>
+
+        <!-- Organized Vehicle List -->
+        <div id="vehicle-list" class="vehicle-list"></div>
+
+        <div id="empty-state" class="card empty hidden">
+          No matching vehicles. <button id="btn-empty-clear" type="button" style="color:var(--accent);font-weight:600;">Clear filters</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: TOTALS -->
+      <section id="tab-totals" class="section hidden">
+        <div class="status-seg" id="totals-period-seg" role="tablist" aria-label="Totals period">
+          <button type="button" data-tperiod="all" class="status-seg-btn active">All Time</button>
+          <button type="button" data-tperiod="monthly" class="status-seg-btn">Monthly</button>
+          <button type="button" data-tperiod="yearly" class="status-seg-btn">Yearly</button>
+        </div>
+        <div id="totals-subfilter-wrap" class="hidden">
+          <select id="totals-subfilter" class="select" aria-label="Select month or year"></select>
+        </div>
+
+        <div class="card" style="overflow:hidden;">
+          <div class="list-head">
+            <h2 id="totals-card-title">Sheet Totals</h2>
+            <span id="totals-units-badge" class="pill">0 vehicles</span>
+          </div>
+          <div class="list-row"><span style="color:var(--text-secondary);">Purchase Price</span><strong id="tot-price" class="tabular">$0.00</strong></div>
+          <div class="list-row"><span style="color:var(--text-secondary);">Expenses / Cost</span><strong id="tot-cost" class="tabular">$0.00</strong></div>
+          <div class="list-row"><span style="color:var(--text-secondary);">Total Invested</span><strong id="tot-invested" class="tabular">$0.00</strong></div>
+          <div class="list-row"><span style="color:var(--text-secondary);">Total Sell</span><strong id="tot-sell" class="tabular">$0.00</strong></div>
+          <div class="list-row"><strong>Net Profit</strong><strong id="tot-profit" class="tabular">$0.00</strong></div>
+          <div class="list-row"><span style="color:var(--text-secondary);">ROI</span><strong id="tot-roi" class="tabular">0.0%</strong></div>
+        </div>
+
+        <div class="card" style="padding:11px 13px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <h2 style="margin:0;font-size:15px;font-weight:600;">Profit Breakdown</h2>
+            <span style="font-size:12px;color:var(--text-tertiary);">In vs. Sell</span>
+          </div>
+          <div id="chart-container"></div>
+          <div class="legend">
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--accent);"></span>In</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--green);"></span>Sell</span>
+            <span class="legend-item"><span class="legend-swatch" style="background:var(--red);"></span>Loss</span>
+          </div>
+        </div>
+
+        <div class="card" style="overflow:hidden;">
+          <div class="list-head"><h2>Per-Vehicle</h2></div>
+          <div id="totals-breakdown"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DATA -->
+      <section id="tab-data" class="section hidden">
+        <div class="card" style="padding:11px 13px;display:flex;flex-direction:column;gap:7px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:9px;">
+              <div class="row-icon" style="background:var(--accent);color:#fff;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              </div>
+              <div>
+                <h2 style="margin:0;font-size:15.5px;font-weight:600;">Offline Cache</h2>
+                <p class="row-sub">Works in Airplane Mode after 1st load</p>
+              </div>
+            </div>
+            <span id="offline-status-chip" class="status-chip pending">Checking</span>
+          </div>
+        </div>
+
+        <div class="card" style="overflow:hidden;">
+          <button id="btn-export-csv" type="button" class="list-row tap">
+            <div class="row-left">
+              <span class="row-icon" style="background:var(--green-bg);color:var(--green);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </span>
+              <div>
+                <p class="row-title">Export CSV</p>
+                <p class="row-sub">Full VIN, expenses, payment &amp; check #</p>
+              </div>
+            </div>
+            <span style="color:var(--text-tertiary);">›</span>
+          </button>
+
+          <label for="csv-import-input" class="list-row tap" style="cursor:pointer;">
+            <div class="row-left">
+              <span class="row-icon" style="background:var(--accent-bg);color:var(--accent);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </span>
+              <div>
+                <p class="row-title">Import CSV</p>
+                <p class="row-sub">Restore or load spreadsheet rows</p>
+              </div>
+            </div>
+            <span style="color:var(--text-tertiary);">›</span>
+            <input id="csv-import-input" type="file" accept=".csv,text/csv" class="hidden" />
+          </label>
+
+          <button id="btn-copy-tsv" type="button" class="list-row tap">
+            <div class="row-left">
+              <span class="row-icon" style="background:var(--amber-bg);color:var(--amber);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </span>
+              <div>
+                <p class="row-title">Copy for Google Sheets</p>
+                <p class="row-sub">Tab-separated rows for Sheet1</p>
+              </div>
+            </div>
+            <span style="color:var(--text-tertiary);">›</span>
+          </button>
+
+          <button id="btn-reset-data" type="button" class="list-row tap">
+            <div class="row-left">
+              <span class="row-icon" style="background:var(--red-bg);color:var(--red);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              </span>
+              <div>
+                <p class="row-title" style="color:var(--red);">Clear All Vehicles</p>
+                <p class="row-sub">Remove all saved vehicles from this device</p>
+              </div>
+            </div>
+            <span style="color:var(--text-tertiary);">›</span>
+          </button>
+        </div>
+
+        <div class="card" style="padding:10px 13px;display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <p class="row-title">Dark Mode</p>
+            <p class="row-sub">Light or dark theme</p>
+          </div>
+          <button id="theme-switch" type="button" role="switch" aria-checked="false" class="switch">
+            <span class="switch-knob"></span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Slim Bottom Nav -->
+    <nav class="bottom-nav">
+      <div class="bottom-nav-inner">
+        <button type="button" data-tab="inventory" class="tab-btn active tap">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
+          <span>Inventory</span>
+        </button>
+        <button type="button" data-tab="totals" class="tab-btn tap">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Totals</span>
+        </button>
+        <button type="button" data-tab="data" class="tab-btn tap">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Data</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Add / Edit Vehicle Modal -->
+  <div id="vehicle-modal" class="modal-wrap hidden">
+    <div id="modal-backdrop" class="backdrop"></div>
+    <div class="sheet">
+      <div class="grabber"></div>
+      <div class="sheet-head">
+        <button id="modal-cancel" type="button" class="sheet-action tap">Cancel</button>
+        <h3 id="modal-title">Add Vehicle</h3>
+        <button id="modal-save" type="button" class="sheet-action bold tap">Save</button>
+      </div>
+      <form id="vehicle-form" class="form">
+        <input type="hidden" id="field-id" />
+        <div>
+          <label for="field-date" class="field-label">Date</label>
+          <input id="field-date" type="date" required class="input" style="min-height:40px;" />
+        </div>
+        <div>
+          <div class="field-label-row">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <label for="field-vin" class="field-label">Full VIN</label>
+              <span id="modal-stock-badge" class="stk-badge mono hidden"></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button id="btn-decode-vin" type="button" class="link-btn tap" style="font-size:13.5px;font-weight:700;color:var(--accent);">Decode VIN</button>
+              <span id="vin-char-count" class="vin-count tabular">0/17</span>
+            </div>
+          </div>
+          <div class="vin-input-group">
+            <input id="field-vin" type="text" maxlength="17" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. 5XXGT4L30JG183971" class="input mono" style="text-transform:uppercase;" />
+            <button id="btn-scan-vin" type="button" aria-label="Scan VIN" class="btn-scan-modal tap">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+              <span>Scan</span>
+            </button>
+            <button id="btn-copy-modal-vin" type="button" aria-label="Copy VIN" class="btn-copy-modal tap">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+          <p id="vin-decode-status" class="hidden" style="margin:4px 0 0;font-size:13.5px;color:var(--text-secondary);"></p>
+        </div>
+        <div>
+          <span class="field-label">Vehicle Details</span>
+          <div class="ymm-grid">
+            <div>
+              <label for="field-year" class="field-label">Year</label>
+              <input id="field-year" type="text" inputmode="numeric" maxlength="4" placeholder="2018" class="input tabular" />
+            </div>
+            <div>
+              <label for="field-make" class="field-label">Make</label>
+              <input id="field-make" type="text" placeholder="Kia" class="input" />
+            </div>
+            <div>
+              <label for="field-model" class="field-label">Model</label>
+              <input id="field-model" type="text" placeholder="Optima EX" class="input" />
+            </div>
+          </div>
+          <input id="field-vehicle" type="hidden" />
+        </div>
+        <div id="modal-price-grid" class="grid-2">
+          <div>
+            <label for="field-price" class="field-label">Price ($)</label>
+            <input id="field-price" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" class="input tabular" />
+          </div>
+          <div id="modal-sell-wrap">
+            <label for="field-sell" class="field-label">Sell ($)</label>
+            <input id="field-sell" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" class="input tabular" />
+          </div>
+        </div>
+
+        <div id="modal-costs-box" class="costs-box">
+          <div class="costs-head">
+            <div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <p style="margin:0;font-size:16px;font-weight:600;">Expenses</p>
+                <span id="modal-costs-count" class="costs-count-pill tabular">0</span>
+              </div>
+              <p style="margin:1px 0 0;font-size:14.5px;color:var(--text-secondary);" class="tabular">Total: <strong id="modal-costs-total">$0.00</strong></p>
+            </div>
+            <button id="btn-add-cost-item" type="button" class="btn-small-add tap">+ Cost</button>
+          </div>
+          <div id="cost-items-list" class="costs-list"></div>
+          <p id="cost-items-empty" style="margin:0;font-size:13.5px;text-align:center;color:var(--text-tertiary);padding:3px 0;">Tap + Cost to log repairs, payment method, or check #.</p>
+        </div>
+
+        <div id="modal-profit-box" class="profit-box">
+          <div>
+            <p style="margin:0;font-size:13.5px;font-weight:500;color:var(--text-secondary);">Profit</p>
+            <p style="margin:0;font-size:12px;color:var(--text-tertiary);">Sell − Price − Cost</p>
+          </div>
+          <p id="modal-profit-preview" style="margin:0;font-size:19.5px;font-weight:700;" class="tabular">$0.00</p>
+        </div>
+
+        <button id="modal-delete" type="button" class="btn-danger tap hidden">Delete Vehicle</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Full-Screen Dealership VIN Barcode Scanner -->
+  <div id="vin-scanner-modal" class="fs-scanner hidden" role="dialog" aria-modal="true" aria-label="Scan VIN Barcode">
+    <video id="scanner-video" class="fs-scanner-video" playsinline muted autoplay></video>
+    <div class="fs-mask-left"></div>
+    <div class="fs-mask-right"></div>
+
+    <!-- Subtle vertical guide rails -->
+    <div class="fs-guide-line" style="left:25%;top:7%;height:24%;"></div>
+    <div class="fs-guide-line" style="right:25%;top:7%;height:24%;"></div>
+    <div class="fs-guide-line" style="left:25%;bottom:9%;height:24%;"></div>
+    <div class="fs-guide-line" style="right:25%;bottom:9%;height:24%;"></div>
+
+    <div class="fs-focus-box">
+      <span class="fs-corner tl"></span>
+      <span class="fs-corner tr"></span>
+      <span class="fs-corner bl"></span>
+      <span class="fs-corner br"></span>
+    </div>
+    <span class="fs-align-label">align barcode</span>
+
+    <!-- Top-right flashlight toggle -->
+    <button id="scanner-torch-btn" type="button" class="fs-circle-btn fs-btn-torch tap" aria-label="Toggle flashlight" title="Flashlight">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    </button>
+
+    <!-- Bottom-left keyboard / manual entry button -->
+    <button id="scanner-live-text" type="button" class="fs-circle-btn fs-btn-keyboard tap" aria-label="Type or Scan Text" title="Type / iPhone Scan Text">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M17 10h.01M7 14h10"/></svg>
+    </button>
+
+    <!-- Bottom-left close button -->
+    <button id="scanner-close" type="button" class="fs-circle-btn fs-btn-close tap" aria-label="Close scanner" title="Close">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+
+    <!-- Status / Photo / Paste bar -->
+    <div id="scanner-fallback-bar" class="fs-fallback-bar">
+      <p id="scanner-status" class="fs-fallback-text">Align the vehicle barcode inside the box.</p>
+      <div class="fs-fallback-actions">
+        <label for="scanner-photo-input" class="fs-fb-btn tap">
+          Photo
+          <input id="scanner-photo-input" type="file" accept="image/*" capture="environment" class="hidden" />
+        </label>
+        <button id="scanner-paste-btn" type="button" class="fs-fb-btn tap">Paste VIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirm-modal" class="modal-wrap hidden" style="align-items:center;padding:16px;">
+    <div id="confirm-backdrop" class="backdrop"></div>
+    <div class="confirm-box">
+      <div class="confirm-body">
+        <h3 id="confirm-title">Are you sure?</h3>
+        <p id="confirm-message"></p>
+      </div>
+      <div class="confirm-actions">
+        <button id="confirm-cancel" type="button" class="confirm-cancel tap">Cancel</button>
+        <button id="confirm-ok" type="button" class="confirm-ok tap">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'shine_auto_vehicles_v1';
+    const THEME_KEY = 'shine_auto_theme_v1';
+    const GROUP_KEY = 'shine_auto_group_v1';
+    const VIEW_KEY = 'shine_auto_density_v3';
+
+    const PAYMENT_METHODS = ['', 'Cash', 'Check', 'Card', 'Zelle', 'Transfer', 'Other'];
+    const DENSITIES = ['mini', 'list', 'cards'];
+    const DENSITY_LABELS = { mini: 'Mini', list: 'List', cards: 'Cards' };
+
+    const DEFAULT_VEHICLES = [];
+
+    const COPY_ICON_SVG = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+    const CHECK_ICON_SVG = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    const CHEVRON_SVG = '<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>';
+
+    let state = {
+      vehicles: loadVehicles(),
+      tab: 'inventory',
+      filter: 'all',
+      monthFilter: 'all',
+      makeFilter: 'all',
+      sortBy: 'date-desc',
+      groupBy: loadGroupBy(),
+      density: loadDensity(),
+      collapsedGroups: {},
+      totalsPeriod: 'all',
+      totalsValue: '',
+      search: '',
+      dark: loadTheme()
+    };
+
+    let modalCosts = [];
+    let confirmCallback = null;
+    let toastTimer = null;
+
+    function loadVehicles() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return DEFAULT_VEHICLES.map(v => ({ ...v, costs: [] }));
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return DEFAULT_VEHICLES.map(v => ({ ...v, costs: [] }));
+        return parsed.map(sanitizeVehicle);
+      } catch (e) {
+        return DEFAULT_VEHICLES.map(v => ({ ...v, costs: [] }));
+      }
+    }
+    function saveVehicles() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.vehicles)); } catch (e) {} }
+    function loadTheme() { try { return localStorage.getItem(THEME_KEY) === 'dark'; } catch (e) { return false; } }
+    function saveTheme(dark) { try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (e) {} }
+    function loadGroupBy() {
+      try {
+        const v = localStorage.getItem(GROUP_KEY);
+        return ['status', 'month', 'make', 'none'].includes(v) ? v : 'status';
+      } catch (e) { return 'status'; }
+    }
+    function saveGroupBy(v) { try { localStorage.setItem(GROUP_KEY, v); } catch (e) {} }
+    function loadDensity() {
+      try {
+        const v = localStorage.getItem(VIEW_KEY);
+        return DENSITIES.includes(v) ? v : 'mini';
+      } catch (e) { return 'mini'; }
+    }
+    function saveDensity(v) { try { localStorage.setItem(VIEW_KEY, v); } catch (e) {} }
+
+    function parseMoney(val) {
+      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+      const num = parseFloat(String(val || '').replace(/[^0-9.-]/g, ''));
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function sanitizeCostItem(item, idx) {
+      return {
+        id: String((item && item.id) || 'c-' + Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 5)),
+        label: String((item && item.label) || '').trim(),
+        amount: parseMoney(item && item.amount),
+        paymentMethod: String((item && item.paymentMethod) || '').trim(),
+        checkNumber: String((item && item.checkNumber) || '').trim()
+      };
+    }
+
+    function getCostsTotal(costs, fallbackCost) {
+      if (Array.isArray(costs) && costs.length > 0) {
+        return costs.reduce((sum, item) => sum + parseMoney(item.amount), 0);
+      }
+      return parseMoney(fallbackCost);
+    }
+
+    function sanitizeVehicle(v) {
+      const rawCosts = Array.isArray(v.costs)
+        ? v.costs.map((c, i) => sanitizeCostItem(c, i)).filter(c => c.label || c.amount > 0 || c.paymentMethod || c.checkNumber)
+        : [];
+      const fallbackCost = parseMoney(v.cost);
+      if (rawCosts.length === 0 && fallbackCost > 0) {
+        rawCosts.push(sanitizeCostItem({ label: 'Initial Cost', amount: fallbackCost }, 0));
+      }
+      const totalCost = rawCosts.length > 0 ? getCostsTotal(rawCosts, 0) : fallbackCost;
+      return {
+        id: String(v.id || 'cc-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+        date: String(v.date || ''),
+        vehicle: String(v.vehicle || 'Untitled Vehicle').trim(),
+        vin: String(v.vin || '').trim().toUpperCase(),
+        price: parseMoney(v.price),
+        cost: totalCost,
+        costs: rawCosts,
+        sell: parseMoney(v.sell)
+      };
+    }
+
+    function getProfit(v) { return v.sell - v.price - v.cost; }
+
+    function getStockNumber(vin) {
+      const clean = String(vin || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      return clean ? clean.slice(-8) : '';
+    }
+
+    function formatUSD(amount) {
+      const n = Number.isFinite(amount) ? amount : 0;
+      const abs = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return n < 0 ? '-$' + abs : '$' + abs;
+    }
+
+    function formatCompactUSD(amount) {
+      const n = Number.isFinite(amount) ? amount : 0;
+      const abs = Math.abs(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
+      return n < 0 ? '-$' + abs : '$' + abs;
+    }
+
+    function formatShortDate(iso) {
+      if (!iso) return '';
+      const p = iso.split('-');
+      if (p.length !== 3) return iso;
+      return parseInt(p[1], 10) + '/' + parseInt(p[2], 10);
+    }
+
+    function formatFullDate(iso) {
+      if (!iso) return 'No date';
+      const p = iso.split('-');
+      if (p.length !== 3) return iso;
+      return parseInt(p[1], 10) + '/' + parseInt(p[2], 10) + '/' + parseInt(p[0], 10);
+    }
+
+    function splitVehicleName(name) {
+      const tokens = String(name || '').trim().split(/\s+/).filter(Boolean);
+      if (!tokens.length) return { year: '', make: '', model: '' };
+      if (/^(19|20)\d{2}$/.test(tokens[0])) {
+        return { year: tokens[0], make: tokens[1] || '', model: tokens.slice(2).join(' ') };
+      }
+      return { year: '', make: tokens[0], model: tokens.slice(1).join(' ') };
+    }
+
+    function getComposedVehicleName() {
+      const y = document.getElementById('field-year').value.trim();
+      const mk = document.getElementById('field-make').value.trim();
+      const md = document.getElementById('field-model').value.trim();
+      return [y, mk, md].filter(Boolean).join(' ');
+    }
+
+    function setYmmFields(year, make, model) {
+      document.getElementById('field-year').value = year || '';
+      document.getElementById('field-make').value = make || '';
+      document.getElementById('field-model').value = model || '';
+      document.getElementById('field-vehicle').value = [year, make, model].filter(Boolean).join(' ');
+    }
+
+    function getVehicleMake(name) {
+      const tokens = String(name || '').trim().split(/\s+/).filter(Boolean);
+      if (!tokens.length) return 'Other';
+      return (/^(19|20)\d{2}$/.test(tokens[0]) && tokens.length > 1) ? tokens[1] : tokens[0];
+    }
+
+    function getMonthKey(isoDate) {
+      const m = String(isoDate || '').match(/^(\d{4}-\d{2})/);
+      return m ? m[1] : '';
+    }
+
+    function formatMonthLabel(key) {
+      if (!key) return 'No Date';
+      const p = String(key || '').split('-');
+      const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      if (p.length !== 2) return key;
+      const m = parseInt(p[1], 10);
+      return (m >= 1 && m <= 12) ? names[m - 1] + ' ' + p[0] : key;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 1800);
+    }
+
+    function copyText(text, successMsg, onSuccess) {
+      const done = () => { showToast(successMsg); if (typeof onSuccess === 'function') onSuccess(); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, successMsg, onSuccess));
+      } else { fallbackCopy(text, successMsg, onSuccess); }
+    }
+
+    function fallbackCopy(text, successMsg, onSuccess) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand('copy'); showToast(successMsg || 'Copied'); if (typeof onSuccess === 'function') onSuccess(); }
+      catch (e) { showToast('Could not copy'); }
+      document.body.removeChild(ta);
+    }
+
+    function openConfirm(title, message, onConfirm, okLabel) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      document.getElementById('confirm-ok').textContent = okLabel || 'Confirm';
+      confirmCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+    function closeConfirm() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.dark);
+      document.getElementById('theme-color-meta').setAttribute('content', state.dark ? '#000000' : '#F2F2F7');
+      const sw = document.getElementById('theme-switch');
+      sw.setAttribute('aria-checked', String(state.dark));
+      sw.classList.toggle('on', state.dark);
+      document.getElementById('theme-toggle-top').innerHTML = state.dark
+        ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+        : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      if (state.tab === 'totals') renderChart();
+    }
+
+    function computeTotals(list) {
+      return list.reduce((acc, v) => {
+        acc.price += v.price;
+        acc.cost += v.cost;
+        acc.sell += v.sell;
+        acc.profit += getProfit(v);
+        return acc;
+      }, { price: 0, cost: 0, sell: 0, profit: 0 });
+    }
+
+    function populateFilterSelects() {
+      const monthSel = document.getElementById('filter-month');
+      const makeSel = document.getElementById('filter-make');
+
+      const months = [...new Set(state.vehicles.map(v => getMonthKey(v.date)).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+      if (state.monthFilter !== 'all' && !months.includes(state.monthFilter)) state.monthFilter = 'all';
+      monthSel.innerHTML = '<option value="all">All Months</option>' +
+        months.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(formatMonthLabel(m))}</option>`).join('');
+      monthSel.value = state.monthFilter;
+
+      const makes = [...new Set(state.vehicles.map(v => getVehicleMake(v.vehicle)).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      if (state.makeFilter !== 'all' && !makes.includes(state.makeFilter)) state.makeFilter = 'all';
+      makeSel.innerHTML = '<option value="all">All Makes</option>' +
+        makes.map(mk => `<option value="${escapeHtml(mk)}">${escapeHtml(mk)}</option>`).join('');
+      makeSel.value = state.makeFilter;
+
+      document.getElementById('group-by').value = state.groupBy;
+      document.getElementById('sort-by').value = state.sortBy;
+      document.getElementById('view-label').textContent = DENSITY_LABELS[state.density];
+
+      document.querySelectorAll('#density-seg button').forEach(b => {
+        b.classList.toggle('active', b.dataset.density === state.density);
+      });
+
+      return { months, makes };
+    }
+
+    function renderQuickPills() {
+      const stockCount = state.vehicles.filter(v => v.sell <= 0).length;
+      const soldCount = state.vehicles.filter(v => v.sell > 0).length;
+      const el = document.getElementById('quick-pills');
+      el.innerHTML = [
+        `<button type="button" role="tab" aria-selected="${state.filter === 'all'}" class="status-seg-btn ${state.filter === 'all' ? 'active' : ''}" data-qfilter="all">All (${state.vehicles.length})</button>`,
+        `<button type="button" role="tab" aria-selected="${state.filter === 'stock'}" class="status-seg-btn ${state.filter === 'stock' ? 'active' : ''}" data-qfilter="stock">In Stock (${stockCount})</button>`,
+        `<button type="button" role="tab" aria-selected="${state.filter === 'sold'}" class="status-seg-btn ${state.filter === 'sold' ? 'active' : ''}" data-qfilter="sold">Sold (${soldCount})</button>`
+      ].join('');
+      el.querySelectorAll('[data-qfilter]').forEach(b => {
+        b.addEventListener('click', () => { state.filter = b.dataset.qfilter; renderInventory(); });
+      });
+    }
+
+    function getFilteredVehicles() {
+      const q = state.search.trim().toLowerCase();
+      return state.vehicles
+        .filter(v => {
+          if (state.filter === 'stock' && v.sell > 0) return false;
+          if (state.filter === 'sold' && v.sell <= 0) return false;
+          if (state.monthFilter !== 'all' && getMonthKey(v.date) !== state.monthFilter) return false;
+          if (state.makeFilter !== 'all' && getVehicleMake(v.vehicle) !== state.makeFilter) return false;
+          if (!q) return true;
+          const costSearch = (v.costs || []).map(c =>
+            [c.label, c.paymentMethod, c.checkNumber].filter(Boolean).join(' ').toLowerCase()
+          ).join(' ');
+          return v.vehicle.toLowerCase().includes(q) ||
+            v.vin.toLowerCase().includes(q) ||
+            formatFullDate(v.date).includes(q) ||
+            costSearch.includes(q);
+        })
+        .sort((a, b) => {
+          if (state.sortBy === 'date-asc') return (a.date || '').localeCompare(b.date || '');
+          if (state.sortBy === 'profit-desc') return getProfit(b) - getProfit(a);
+          if (state.sortBy === 'make-asc') {
+            const cmp = getVehicleMake(a.vehicle).localeCompare(getVehicleMake(b.vehicle));
+            return cmp !== 0 ? cmp : a.vehicle.localeCompare(b.vehicle);
+          }
+          if (state.sortBy === 'make-desc') {
+            const cmp = getVehicleMake(b.vehicle).localeCompare(getVehicleMake(a.vehicle));
+            return cmp !== 0 ? cmp : b.vehicle.localeCompare(a.vehicle);
+          }
+          return (b.date || '').localeCompare(a.date || '');
+        });
+    }
+
+    function buildMiniRow(v) {
+      const profit = getProfit(v);
+      const isSold = v.sell > 0;
+      const profitColor = profit > 0 ? 'var(--green)' : profit < 0 ? 'var(--red)' : 'var(--text)';
+      const invested = v.price + v.cost;
+      const stk = getStockNumber(v.vin);
+      const vinChip = stk
+        ? `<button type="button" class="mr-vin-chip mono vin-copy-btn-inline" data-copy-vin="${escapeHtml(v.vin)}" title="Copy full VIN"><span class="mr-vin-text">#${escapeHtml(stk)}</span>${COPY_ICON_SVG}</button>`
+        : '';
+
+      return `
+        <div role="button" tabindex="0" data-edit-id="${escapeHtml(v.id)}" class="mini-row ${isSold ? 'sold-row' : ''}">
+          <div class="mr-left">
+            <span class="status-dot ${isSold ? 'sold' : ''}"></span>
+            <div class="mr-info">
+              <p class="mr-name">${escapeHtml(v.vehicle)}</p>
+              <div class="mr-sub-row">
+                <span class="mr-date tabular">${escapeHtml(formatShortDate(v.date))}</span>
+                ${vinChip}
+              </div>
+            </div>
+          </div>
+          <div class="mr-right">
+            <p class="mr-profit tabular" style="color:${profitColor};">${formatCompactUSD(profit)}</p>
+            <p class="mr-cost-sub tabular">${formatCompactUSD(invested)}${isSold ? '→' + formatCompactUSD(v.sell) : ''}</p>
+          </div>
+        </div>`;
+    }
+
+    function buildListRow(v) {
+      const profit = getProfit(v);
+      const isSold = v.sell > 0;
+      const profitColor = profit > 0 ? 'var(--green)' : profit < 0 ? 'var(--red)' : 'var(--text)';
+      const invested = v.price + v.cost;
+      const copyBtn = v.vin
+        ? `<button type="button" class="vin-copy-btn" data-copy-vin="${escapeHtml(v.vin)}" aria-label="Copy VIN">${COPY_ICON_SVG}</button>`
+        : '';
+
+      return `
+        <div role="button" tabindex="0" data-edit-id="${escapeHtml(v.id)}" class="list-item ${isSold ? 'sold-row' : ''}">
+          <div class="li-left">
+            <span class="status-dot ${isSold ? 'sold' : ''}"></span>
+            <div style="min-width:0;flex:1;">
+              <p class="li-name">${escapeHtml(v.vehicle)}</p>
+              <div class="li-vin-row">
+                ${getStockNumber(v.vin) ? `<span class="stk-badge mono">Stock# ${escapeHtml(getStockNumber(v.vin))}</span>` : ''}
+                <span class="mr-date tabular">${escapeHtml(formatFullDate(v.date))}</span>
+                <span class="li-vin mono">${v.vin ? escapeHtml(v.vin) : 'No VIN'}</span>
+                ${copyBtn}
+              </div>
+            </div>
+          </div>
+          <div class="mr-right">
+            <p class="mr-profit tabular" style="color:${profitColor};">${formatUSD(profit)}</p>
+            <p class="mr-cost-sub tabular">${formatCompactUSD(invested)}${isSold ? ' → ' + formatCompactUSD(v.sell) : ''}</p>
+          </div>
+        </div>`;
+    }
+
+    function buildCardRow(v) {
+      const profit = getProfit(v);
+      const isSold = v.sell > 0;
+      const profitColor = profit > 0 ? 'var(--green)' : profit < 0 ? 'var(--red)' : 'var(--text)';
+      const copyBtn = v.vin
+        ? `<button type="button" class="vin-copy-btn" data-copy-vin="${escapeHtml(v.vin)}" aria-label="Copy VIN">${COPY_ICON_SVG}</button>`
+        : '';
+
+      return `
+        <div role="button" tabindex="0" data-edit-id="${escapeHtml(v.id)}" class="card vehicle-card ${isSold ? 'sold-card' : ''}">
+          <div class="vc-top">
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="badge ${isSold ? 'badge-sold' : 'badge-stock'}">${isSold ? '✓ Sold' : 'In Stock'}</span>
+                ${getStockNumber(v.vin) ? `<span class="stk-badge mono">Stock# ${escapeHtml(getStockNumber(v.vin))}</span>` : ''}
+                <span class="mr-date tabular">${escapeHtml(formatFullDate(v.date))}</span>
+              </div>
+              <h3 class="vc-name">${escapeHtml(v.vehicle)}</h3>
+              <div class="li-vin-row">
+                <span class="li-vin mono">${v.vin ? escapeHtml(v.vin) : 'No VIN'}</span>
+                ${copyBtn}
+              </div>
+            </div>
+            <p class="vc-profit tabular" style="color:${profitColor};">${formatUSD(profit)}</p>
+          </div>
+          <div class="vc-footer">
+            <div><span class="vc-metric-label">Price</span><strong class="tabular">${formatUSD(v.price)}</strong></div>
+            <div><span class="vc-metric-label">Cost</span><strong class="tabular">${formatUSD(v.cost)}</strong></div>
+            <div style="text-align:right;"><span class="vc-metric-label">Sell</span><strong class="tabular" ${isSold ? 'style="color:var(--green);"' : ''}>${formatUSD(v.sell)}</strong></div>
+          </div>
+        </div>`;
+    }
+
+    function groupVehicles(items) {
+      if (state.groupBy === 'none') return [{ key: 'all', title: '', items, isSoldGroup: false }];
+      if (state.groupBy === 'status') {
+        const stock = items.filter(v => v.sell <= 0);
+        const sold = items.filter(v => v.sell > 0);
+        const out = [];
+        if (stock.length) out.push({ key: 'stock', title: 'In Stock', items: stock, isSoldGroup: false });
+        if (sold.length) out.push({ key: 'sold', title: 'Sold', items: sold, isSoldGroup: true });
+        return out;
+      }
+      const map = new Map();
+      items.forEach(v => {
+        const k = (state.groupBy === 'month' ? getMonthKey(v.date) : getVehicleMake(v.vehicle)) || 'Other';
+        if (!map.has(k)) map.set(k, []);
+        map.get(k).push(v);
+      });
+      const keys = [...map.keys()];
+      if (state.groupBy === 'month') keys.sort((a, b) => state.sortBy === 'date-asc' ? a.localeCompare(b) : b.localeCompare(a));
+      else keys.sort((a, b) => state.sortBy === 'make-desc' ? b.localeCompare(a) : a.localeCompare(b));
+      return keys.map(k => ({
+        key: state.groupBy + ':' + k,
+        title: state.groupBy === 'month' ? (k === 'Other' ? 'No Date' : formatMonthLabel(k)) : k,
+        items: map.get(k),
+        isSoldGroup: false
+      }));
+    }
+
+    function renderGroupBody(items) {
+      if (state.density === 'mini') return `<div class="ledger-card">${items.map(buildMiniRow).join('')}</div>`;
+      if (state.density === 'list') return `<div class="ledger-card">${items.map(buildListRow).join('')}</div>`;
+      return `<div class="cards-stack">${items.map(buildCardRow).join('')}</div>`;
+    }
+
+    function renderInventory() {
+      const { months, makes } = populateFilterSelects();
+      renderQuickPills(months, makes);
+
+      const items = getFilteredVehicles();
+      const hasSubFilter = state.monthFilter !== 'all' || state.makeFilter !== 'all' || state.search.trim().length > 0;
+      const totals = computeTotals(hasSubFilter ? items : state.vehicles);
+      const invested = totals.price + totals.cost;
+      const roi = invested > 0 ? (totals.profit / invested) * 100 : 0;
+
+      document.getElementById('kpi-invested').textContent = formatCompactUSD(invested);
+      document.getElementById('kpi-sell').textContent = formatCompactUSD(totals.sell);
+      const kp = document.getElementById('kpi-profit');
+      kp.textContent = formatCompactUSD(totals.profit);
+      kp.style.color = totals.profit > 0 ? 'var(--green)' : totals.profit < 0 ? 'var(--red)' : 'var(--text)';
+      const kr = document.getElementById('kpi-roi');
+      kr.textContent = invested > 0 ? roi.toFixed(0) + '%' : '0%';
+      kr.style.color = roi > 0 ? 'var(--green)' : roi < 0 ? 'var(--red)' : 'var(--text)';
+
+      const hasOrgFilter = state.monthFilter !== 'all' || state.makeFilter !== 'all' || state.sortBy !== 'date-desc' || state.groupBy !== 'status';
+      document.getElementById('filter-active-dot').classList.toggle('hidden', !hasOrgFilter);
+      document.getElementById('btn-open-org').classList.toggle('active', hasOrgFilter);
+
+      const listEl = document.getElementById('vehicle-list');
+      const emptyEl = document.getElementById('empty-state');
+      if (!items.length) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      const groups = groupVehicles(items);
+      if (state.groupBy === 'none') {
+        listEl.innerHTML = renderGroupBody(items);
+      } else {
+        listEl.innerHTML = groups.map(g => {
+          const gt = computeTotals(g.items);
+          const pc = gt.profit > 0 ? 'var(--green)' : gt.profit < 0 ? 'var(--red)' : 'var(--text-secondary)';
+          const collapsed = Boolean(state.collapsedGroups[g.key]);
+          return `
+            <div class="group-block ${collapsed ? 'collapsed' : ''}">
+              <button type="button" class="group-header-btn tap" data-toggle-group="${escapeHtml(g.key)}">
+                <div class="group-title-wrap">
+                  ${CHEVRON_SVG}
+                  <h2 class="group-title ${g.isSoldGroup ? 'sold-title' : ''}">${escapeHtml(g.title)}</h2>
+                  <span class="group-count tabular">(${g.items.length})</span>
+                </div>
+                <span class="group-subtotal tabular" style="color:${pc};">${formatCompactUSD(gt.profit)}</span>
+              </button>
+              <div class="group-body">${renderGroupBody(g.items)}</div>
+            </div>`;
+        }).join('');
+      }
+
+      listEl.querySelectorAll('[data-toggle-group]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.toggleGroup;
+          state.collapsedGroups[k] = !state.collapsedGroups[k];
+          renderInventory();
+        });
+      });
+
+      listEl.querySelectorAll('[data-copy-vin]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const vin = btn.dataset.copyVin;
+          if (!vin) return;
+          const isChip = btn.classList.contains('mr-vin-chip');
+          copyText(vin, 'VIN copied', () => {
+            btn.classList.add('copied');
+            if (isChip) {
+              const orig = btn.innerHTML;
+              btn.innerHTML = `<span class="mr-vin-text">Copied</span>${CHECK_ICON_SVG}`;
+              setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = orig; }, 1200);
+            } else {
+              btn.innerHTML = CHECK_ICON_SVG;
+              setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = COPY_ICON_SVG; }, 1200);
+            }
+          });
+        });
+      });
+
+      listEl.querySelectorAll('[data-edit-id]').forEach(row => {
+        row.addEventListener('click', e => {
+          if (e.target.closest('[data-copy-vin]')) return;
+          openEditModal(row.dataset.editId);
+        });
+      });
+    }
+
+    function getYearKey(isoDate) {
+      const m = String(isoDate || '').match(/^(\d{4})/);
+      return m ? m[1] : '';
+    }
+
+    function getTotalsFilteredVehicles() {
+      if (state.totalsPeriod === 'monthly') {
+        const months = [...new Set(state.vehicles.map(v => getMonthKey(v.date)).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+        if (!months.includes(state.totalsValue)) state.totalsValue = months[0] || '';
+        return {
+          items: state.totalsValue ? state.vehicles.filter(v => getMonthKey(v.date) === state.totalsValue) : [],
+          options: months.map(m => ({ value: m, label: formatMonthLabel(m) })),
+          title: state.totalsValue ? formatMonthLabel(state.totalsValue) + ' Totals' : 'Monthly Totals'
+        };
+      }
+      if (state.totalsPeriod === 'yearly') {
+        const years = [...new Set(state.vehicles.map(v => getYearKey(v.date)).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+        if (!years.includes(state.totalsValue)) state.totalsValue = years[0] || '';
+        return {
+          items: state.totalsValue ? state.vehicles.filter(v => getYearKey(v.date) === state.totalsValue) : [],
+          options: years.map(y => ({ value: y, label: y })),
+          title: state.totalsValue ? state.totalsValue + ' Totals' : 'Yearly Totals'
+        };
+      }
+      return { items: state.vehicles, options: [], title: 'Sheet Totals' };
+    }
+
+    function renderChart(list) {
+      const data = Array.isArray(list) ? list : getTotalsFilteredVehicles().items;
+      const container = document.getElementById('chart-container');
+      if (!data.length) {
+        container.innerHTML = '<p style="text-align:center;color:var(--text-secondary);font-size:14px;padding:18px 0;">No vehicles in this period.</p>';
+        return;
+      }
+      const maxVal = Math.max(100, ...data.map(v => Math.max(v.price + v.cost, v.sell, Math.abs(getProfit(v)))));
+      container.innerHTML = data.map(v => {
+        const inv = v.price + v.cost, sell = v.sell, p = getProfit(v);
+        const pc = p >= 0 ? 'var(--green)' : 'var(--red)';
+        return `
+          <div style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:3px;">
+              <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px;">${escapeHtml(v.vehicle)}</strong>
+              <span class="tabular" style="font-weight:700;color:${pc};flex-shrink:0;">${formatCompactUSD(p)}</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:3px;">
+              <div style="display:flex;align-items:center;gap:6px;"><span style="width:28px;font-size:11.5px;color:var(--text-tertiary);">In</span><div style="flex:1;height:7px;border-radius:999px;background:var(--fill);overflow:hidden;"><div style="width:${Math.min(100, Math.round(inv / maxVal * 100))}%;height:100%;background:var(--accent);border-radius:999px;"></div></div><span class="tabular" style="width:52px;text-align:right;font-size:11.5px;color:var(--text-secondary);">${formatCompactUSD(inv)}</span></div>
+              <div style="display:flex;align-items:center;gap:6px;"><span style="width:28px;font-size:11.5px;color:var(--text-tertiary);">Sell</span><div style="flex:1;height:7px;border-radius:999px;background:var(--fill);overflow:hidden;"><div style="width:${Math.min(100, Math.round(sell / maxVal * 100))}%;height:100%;background:var(--green);border-radius:999px;"></div></div><span class="tabular" style="width:52px;text-align:right;font-size:11.5px;color:var(--text-secondary);">${formatCompactUSD(sell)}</span></div>
+              <div style="display:flex;align-items:center;gap:6px;"><span style="width:28px;font-size:11.5px;color:var(--text-tertiary);">${p >= 0 ? 'Gain' : 'Loss'}</span><div style="flex:1;height:7px;border-radius:999px;background:var(--fill);overflow:hidden;"><div style="width:${Math.min(100, Math.round(Math.abs(p) / maxVal * 100))}%;height:100%;background:${pc};border-radius:999px;"></div></div><span class="tabular" style="width:52px;text-align:right;font-size:11.5px;color:${pc};">${formatCompactUSD(p)}</span></div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderTotals() {
+      const { items, options, title } = getTotalsFilteredVehicles();
+
+      document.querySelectorAll('#totals-period-seg button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tperiod === state.totalsPeriod);
+      });
+
+      const subWrap = document.getElementById('totals-subfilter-wrap');
+      const subSel = document.getElementById('totals-subfilter');
+      if (state.totalsPeriod === 'all' || !options.length) {
+        subWrap.classList.add('hidden');
+      } else {
+        subWrap.classList.remove('hidden');
+        subSel.innerHTML = options.map(o => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`).join('');
+        subSel.value = state.totalsValue;
+      }
+
+      document.getElementById('totals-card-title').textContent = title;
+
+      const totals = computeTotals(items);
+      const invested = totals.price + totals.cost;
+      const roi = invested > 0 ? (totals.profit / invested) * 100 : 0;
+
+      document.getElementById('totals-units-badge').textContent = items.length + (items.length === 1 ? ' vehicle' : ' vehicles');
+      document.getElementById('tot-price').textContent = formatUSD(totals.price);
+      document.getElementById('tot-cost').textContent = formatUSD(totals.cost);
+      document.getElementById('tot-invested').textContent = formatUSD(invested);
+      document.getElementById('tot-sell').textContent = formatUSD(totals.sell);
+      const tp = document.getElementById('tot-profit');
+      tp.textContent = formatUSD(totals.profit);
+      tp.style.color = totals.profit > 0 ? 'var(--green)' : totals.profit < 0 ? 'var(--red)' : 'var(--text)';
+      const tr = document.getElementById('tot-roi');
+      tr.textContent = invested > 0 ? roi.toFixed(1) + '%' : '0.0%';
+      tr.style.color = roi > 0 ? 'var(--green)' : roi < 0 ? 'var(--red)' : 'var(--text)';
+
+      const bd = document.getElementById('totals-breakdown');
+      if (!items.length) {
+        bd.innerHTML = '<p style="text-align:center;color:var(--text-secondary);font-size:14px;padding:18px;">No vehicles in this period.</p>';
+      } else {
+        bd.innerHTML = [...items].sort((a, b) => getProfit(b) - getProfit(a)).map(v => {
+          const p = getProfit(v), isSold = v.sell > 0;
+          const pc = p > 0 ? 'var(--green)' : p < 0 ? 'var(--red)' : 'var(--text)';
+          return `
+            <button type="button" data-edit-id="${escapeHtml(v.id)}" class="list-row tap ${isSold ? 'sold-row' : ''}">
+              <div style="min-width:0;">
+                <p class="row-title" style="display:flex;align-items:center;gap:5px;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(v.vehicle)}</span>${isSold ? '<span class="badge badge-sold">Sold</span>' : ''}</p>
+                <p class="row-sub tabular">${formatCompactUSD(v.price + v.cost)} → ${formatCompactUSD(v.sell)}</p>
+              </div>
+              <strong class="tabular" style="color:${pc};flex-shrink:0;">${formatUSD(p)}</strong>
+            </button>`;
+        }).join('');
+        bd.querySelectorAll('[data-edit-id]').forEach(b => b.addEventListener('click', () => openEditModal(b.dataset.editId)));
+      }
+      renderChart(items);
+    }
+
+    function renderAll() {
+      renderInventory();
+      if (state.tab === 'totals') renderTotals();
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      document.getElementById('tab-inventory').classList.toggle('hidden', tab !== 'inventory');
+      document.getElementById('tab-totals').classList.toggle('hidden', tab !== 'totals');
+      document.getElementById('tab-data').classList.toggle('hidden', tab !== 'data');
+      document.getElementById('header-ticker').classList.toggle('hidden', tab !== 'inventory');
+      document.getElementById('btn-add-top').classList.toggle('hidden', tab !== 'inventory');
+      document.getElementById('header-title').textContent = ({ inventory: 'Shine Auto Brokers', totals: 'Totals', data: 'Data' })[tab] || 'Shine Auto Brokers';
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+      if (tab === 'totals') renderTotals();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function updateVinCounter() {
+      const val = document.getElementById('field-vin').value.trim();
+      const len = val.length;
+      const el = document.getElementById('vin-char-count');
+      el.textContent = len === 17 ? '17/17 ✓' : len + '/17';
+      el.classList.toggle('complete', len === 17);
+      const stk = getStockNumber(val);
+      const stkEl = document.getElementById('modal-stock-badge');
+      if (stkEl) {
+        if (stk) {
+          stkEl.textContent = 'Stock# ' + stk;
+          stkEl.classList.remove('hidden');
+        } else {
+          stkEl.textContent = '';
+          stkEl.classList.add('hidden');
+        }
+      }
+    }
+
+    let expandedCostIdx = -1;
+
+    function renderModalCosts() {
+      const listEl = document.getElementById('cost-items-list');
+      const emptyEl = document.getElementById('cost-items-empty');
+      const countEl = document.getElementById('modal-costs-count');
+      if (countEl) countEl.textContent = String(modalCosts.length);
+
+      if (!modalCosts.length) {
+        listEl.innerHTML = '';
+        listEl.classList.remove('cost-ledger');
+        emptyEl.classList.remove('hidden');
+      } else {
+        emptyEl.classList.add('hidden');
+        listEl.classList.add('cost-ledger');
+        listEl.innerHTML = modalCosts.map((item, idx) => {
+          const isOpen = expandedCostIdx === idx;
+          const opts = PAYMENT_METHODS.map(m =>
+            `<option value="${escapeHtml(m)}" ${item.paymentMethod === m ? 'selected' : ''}>${m || 'None'}</option>`
+          ).join('');
+          const title = item.label ? escapeHtml(item.label) : 'Untitled expense';
+          const metaPills = [];
+          if (item.paymentMethod) metaPills.push(`<span class="cost-pay-pill">${escapeHtml(item.paymentMethod)}</span>`);
+          if (item.checkNumber) metaPills.push(`<span class="cost-pay-pill mono">#${escapeHtml(item.checkNumber)}</span>`);
+          const chevron = `<svg class="chevron" style="transform:${isOpen ? 'rotate(0deg)' : 'rotate(-90deg)'};" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>`;
+
+          return `
+            <div class="cost-entry">
+              <div role="button" tabindex="0" data-toggle-cost="${idx}" class="cost-summary-row tap">
+                <div class="cost-summary-left">
+                  <span class="cost-idx tabular">${idx + 1}</span>
+                  <div style="min-width:0;flex:1;">
+                    <p class="cost-sum-title" data-sum-title="${idx}">${title}</p>
+                    ${metaPills.length ? `<div class="cost-sum-meta" data-sum-meta="${idx}">${metaPills.join('')}</div>` : `<div class="cost-sum-meta hidden" data-sum-meta="${idx}"></div>`}
+                  </div>
+                </div>
+                <div class="cost-sum-right">
+                  <span class="cost-sum-amt tabular" data-sum-amt="${idx}">${formatUSD(item.amount)}</span>
+                  ${chevron}
+                </div>
+              </div>
+              ${isOpen ? `
+              <div class="cost-edit-drawer">
+                <div class="cost-drawer-grid">
+                  <div>
+                    <label class="cost-micro-label">Description</label>
+                    <input type="text" data-cost-field="label" data-cost-idx="${idx}" value="${escapeHtml(item.label)}" placeholder="Tires, Engine, Transport" class="input" />
+                  </div>
+                  <div>
+                    <label class="cost-micro-label">Amount ($)</label>
+                    <input type="number" step="0.01" min="0" inputmode="decimal" data-cost-field="amount" data-cost-idx="${idx}" value="${item.amount ? item.amount : ''}" placeholder="0.00" class="input tabular" style="text-align:right;" />
+                  </div>
+                </div>
+                <div class="grid-2">
+                  <div>
+                    <label class="cost-micro-label">Payment Method</label>
+                    <select data-cost-field="paymentMethod" data-cost-idx="${idx}" class="select">${opts}</select>
+                  </div>
+                  <div>
+                    <label class="cost-micro-label">${item.paymentMethod === 'Check' ? 'Check #' : 'Check # / Ref'}</label>
+                    <input type="text" data-cost-field="checkNumber" data-cost-idx="${idx}" value="${escapeHtml(item.checkNumber || '')}" placeholder="${item.paymentMethod === 'Check' ? 'e.g. 1042' : 'Optional'}" class="input" />
+                  </div>
+                </div>
+                <div class="cost-drawer-actions">
+                  <button type="button" data-remove-cost="${idx}" class="cost-btn-del tap">Delete</button>
+                  <button type="button" data-done-cost="${idx}" class="cost-btn-done tap">Done</button>
+                </div>
+              </div>` : ''}
+            </div>`;
+        }).join('');
+
+        listEl.querySelectorAll('[data-toggle-cost]').forEach(row => {
+          row.addEventListener('click', () => {
+            const idx = parseInt(row.dataset.toggleCost, 10);
+            expandedCostIdx = expandedCostIdx === idx ? -1 : idx;
+            renderModalCosts();
+          });
+        });
+
+        listEl.querySelectorAll('[data-done-cost]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            expandedCostIdx = -1;
+            renderModalCosts();
+          });
+        });
+
+        listEl.querySelectorAll('input[data-cost-field]').forEach(inp => {
+          inp.addEventListener('input', e => {
+            const idx = parseInt(e.target.dataset.costIdx, 10);
+            if (!modalCosts[idx]) return;
+            const f = e.target.dataset.costField;
+            modalCosts[idx][f] = f === 'amount' ? parseMoney(e.target.value) : e.target.value;
+            if (f === 'label') {
+              const tEl = listEl.querySelector(`[data-sum-title="${idx}"]`);
+              if (tEl) tEl.textContent = modalCosts[idx].label || 'Untitled expense';
+            }
+            if (f === 'amount') {
+              const aEl = listEl.querySelector(`[data-sum-amt="${idx}"]`);
+              if (aEl) aEl.textContent = formatUSD(modalCosts[idx].amount);
+            }
+            updateModalProfitPreview();
+          });
+        });
+
+        listEl.querySelectorAll('select[data-cost-field="paymentMethod"]').forEach(sel => {
+          sel.addEventListener('change', e => {
+            const idx = parseInt(e.target.dataset.costIdx, 10);
+            if (!modalCosts[idx]) return;
+            modalCosts[idx].paymentMethod = e.target.value;
+            renderModalCosts();
+          });
+        });
+
+        listEl.querySelectorAll('[data-remove-cost]').forEach(b => {
+          b.addEventListener('click', e => {
+            const idx = parseInt(e.currentTarget.dataset.removeCost, 10);
+            modalCosts.splice(idx, 1);
+            expandedCostIdx = -1;
+            renderModalCosts();
+          });
+        });
+      }
+      updateModalProfitPreview();
+    }
+
+    function updateModalProfitPreview() {
+      const price = parseMoney(document.getElementById('field-price').value);
+      const cost = modalCosts.reduce((sum, item) => sum + parseMoney(item.amount), 0);
+      const sell = parseMoney(document.getElementById('field-sell').value);
+      const profit = sell - price - cost;
+      document.getElementById('modal-costs-total').textContent = formatUSD(cost);
+      const el = document.getElementById('modal-profit-preview');
+      el.textContent = formatUSD(profit);
+      el.style.color = profit > 0 ? 'var(--green)' : profit < 0 ? 'var(--red)' : 'var(--text)';
+    }
+
+    function openAddModal() {
+      document.getElementById('modal-title').textContent = 'Add Vehicle';
+      document.getElementById('field-id').value = '';
+      const today = new Date();
+      document.getElementById('field-date').value = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+      document.getElementById('field-vin').value = '';
+      setYmmFields('', '', '');
+      document.getElementById('field-price').value = '';
+      document.getElementById('field-sell').value = '0';
+      modalCosts = [];
+      document.getElementById('modal-delete').classList.add('hidden');
+      document.getElementById('btn-scan-vin').classList.remove('hidden');
+      document.getElementById('btn-decode-vin').classList.remove('hidden');
+      document.getElementById('btn-copy-modal-vin').classList.add('hidden');
+      document.getElementById('modal-sell-wrap').classList.add('hidden');
+      document.getElementById('modal-price-grid').style.gridTemplateColumns = '1fr';
+      document.getElementById('modal-costs-box').classList.add('hidden');
+      document.getElementById('modal-profit-box').classList.add('hidden');
+      updateVinCounter();
+      setDecodeStatus('');
+      renderModalCosts();
+      document.getElementById('vehicle-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('field-vin').focus(), 80);
+    }
+
+    function openEditModal(id) {
+      const v = state.vehicles.find(item => item.id === id);
+      if (!v) return;
+      document.getElementById('modal-title').textContent = 'Edit Vehicle';
+      document.getElementById('field-id').value = v.id;
+      document.getElementById('field-date').value = v.date;
+      document.getElementById('field-vin').value = v.vin;
+      const parts = splitVehicleName(v.vehicle);
+      setYmmFields(parts.year, parts.make, parts.model);
+      document.getElementById('field-price').value = v.price.toFixed(2);
+      document.getElementById('field-sell').value = v.sell.toFixed(2);
+      modalCosts = (Array.isArray(v.costs) ? v.costs : []).map(c => ({ ...c }));
+      expandedCostIdx = -1;
+      document.getElementById('modal-delete').classList.remove('hidden');
+      document.getElementById('btn-scan-vin').classList.add('hidden');
+      document.getElementById('btn-decode-vin').classList.add('hidden');
+      document.getElementById('btn-copy-modal-vin').classList.remove('hidden');
+      document.getElementById('modal-sell-wrap').classList.remove('hidden');
+      document.getElementById('modal-price-grid').style.gridTemplateColumns = '';
+      document.getElementById('modal-costs-box').classList.remove('hidden');
+      document.getElementById('modal-profit-box').classList.remove('hidden');
+      updateVinCounter();
+      setDecodeStatus('');
+      renderModalCosts();
+      document.getElementById('vehicle-modal').classList.remove('hidden');
+    }
+
+    function closeModal() { document.getElementById('vehicle-modal').classList.add('hidden'); }
+
+    function handleSaveVehicle() {
+      const id = document.getElementById('field-id').value.trim();
+      const name = getComposedVehicleName();
+      if (!name) { showToast('Enter year, make, or model'); document.getElementById('field-make').focus(); return; }
+      const cleanedCosts = modalCosts.map((c, i) => sanitizeCostItem(c, i)).filter(c => c.label || c.amount > 0 || c.paymentMethod || c.checkNumber);
+      const entry = sanitizeVehicle({
+        id: id || 'cc-' + Date.now(),
+        date: document.getElementById('field-date').value.trim(),
+        vehicle: name,
+        vin: document.getElementById('field-vin').value.trim().toUpperCase(),
+        price: document.getElementById('field-price').value,
+        cost: cleanedCosts.reduce((s, c) => s + c.amount, 0),
+        costs: cleanedCosts,
+        sell: document.getElementById('field-sell').value
+      });
+      if (id) {
+        const idx = state.vehicles.findIndex(v => v.id === id);
+        if (idx !== -1) state.vehicles[idx] = entry;
+        showToast('Saved');
+      } else {
+        state.vehicles.unshift(entry);
+        showToast('Added');
+      }
+      saveVehicles();
+      closeModal();
+      renderAll();
+    }
+
+    function formatCostForCsv(c) {
+      const base = (c.label || 'Cost') + ': $' + c.amount.toFixed(2);
+      const parts = [];
+      if (c.paymentMethod) parts.push(c.paymentMethod);
+      if (c.checkNumber) parts.push('#' + c.checkNumber);
+      return parts.length ? base + ' [' + parts.join(' ') + ']' : base;
+    }
+
+    function csvEscape(val) {
+      const s = String(val ?? '');
+      return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    }
+
+    function exportCSV() {
+      const headers = ['Date', 'Vehicle', 'Stock #', 'VIN', 'Price', 'Cost', 'Sell', 'Profit', 'Cost Breakdown'];
+      const rows = state.vehicles.map(v => [
+        formatFullDate(v.date), v.vehicle, getStockNumber(v.vin), v.vin,
+        v.price.toFixed(2), v.cost.toFixed(2), v.sell.toFixed(2), getProfit(v).toFixed(2),
+        (v.costs || []).map(formatCostForCsv).join(' | ')
+      ]);
+      const t = computeTotals(state.vehicles);
+      rows.push(['', '', '', 'Total', t.price.toFixed(2), t.cost.toFixed(2), t.sell.toFixed(2), t.profit.toFixed(2), '']);
+      const csv = [headers, ...rows].map(r => r.map(csvEscape).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'shine-auto-brokers-vehicles.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV exported');
+    }
+
+    function copyTSV() {
+      const headers = ['Date', 'Vehicle', 'Stock #', 'VIN', 'Price', 'Cost', 'Sell', 'Profit'];
+      const rows = state.vehicles.map(v => [formatFullDate(v.date), v.vehicle, getStockNumber(v.vin), v.vin, v.price.toFixed(2), v.cost.toFixed(2), v.sell.toFixed(2), getProfit(v).toFixed(2)]);
+      copyText([headers, ...rows].map(r => r.join('\t')).join('\n'), 'Copied for Google Sheets');
+    }
+
+    function parseCSVLine(line) {
+      const res = []; let cur = '', q = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') { if (q && line[i + 1] === '"') { cur += '"'; i++; } else q = !q; }
+        else if (ch === ',' && !q) { res.push(cur); cur = ''; }
+        else cur += ch;
+      }
+      res.push(cur); return res;
+    }
+
+    function parseCostBreakdown(raw) {
+      const s = String(raw || '').trim(); if (!s) return [];
+      return s.split('|').map((part, idx) => {
+        const m = part.trim().match(/^(.*?):\s*\$([0-9.,-]+)(?:\s*\[(.*?)\])?$/);
+        if (!m) return null;
+        let paymentMethod = '', checkNumber = '';
+        if (m[3]) {
+          const meta = m[3].trim(), hi = meta.indexOf('#');
+          if (hi !== -1) { paymentMethod = meta.slice(0, hi).trim(); checkNumber = meta.slice(hi + 1).trim(); }
+          else paymentMethod = meta;
+        }
+        return sanitizeCostItem({ label: m[1].trim(), amount: parseMoney(m[2]), paymentMethod, checkNumber }, idx);
+      }).filter(Boolean);
+    }
+
+    function normalizeDate(raw) {
+      const s = String(raw || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      return m ? m[3] + '-' + m[1].padStart(2, '0') + '-' + m[2].padStart(2, '0') : s;
+    }
+
+    function handleImportCSV(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const lines = String(e.target.result || '').split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (lines.length < 2) { showToast('CSV appears empty'); return; }
+        const imported = [];
+        const headerCols = parseCSVLine(lines[0]).map(c => c.trim().toLowerCase());
+        const hasStockCol = headerCols.includes('stock #') || headerCols.includes('stock');
+        const vinIdx = hasStockCol ? 3 : 2;
+        const priceIdx = hasStockCol ? 4 : 3;
+        const costIdx = hasStockCol ? 5 : 4;
+        const sellIdx = hasStockCol ? 6 : 5;
+        const breakdownIdx = hasStockCol ? 8 : 7;
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCSVLine(lines[i]);
+          const name = (cols[1] || '').trim(), vin = (cols[vinIdx] || '').trim();
+          if (!name || vin.toLowerCase() === 'total' || name.toLowerCase() === 'total') continue;
+          imported.push(sanitizeVehicle({
+            id: 'cc-imp-' + Date.now() + '-' + i,
+            date: normalizeDate(cols[0]), vehicle: name, vin,
+            price: cols[priceIdx], cost: cols[costIdx], costs: parseCostBreakdown(cols[breakdownIdx] || ''), sell: cols[sellIdx]
+          }));
+        }
+        if (!imported.length) { showToast('No rows found'); return; }
+        state.vehicles = imported; saveVehicles(); switchTab('inventory'); renderAll();
+        showToast('Imported ' + imported.length);
+      };
+      reader.readAsText(file);
+    }
+
+    function updateOfflineChip(text, ready) {
+      const chip = document.getElementById('offline-status-chip');
+      if (!chip) return;
+      chip.textContent = text;
+      chip.classList.toggle('pending', !ready);
+    }
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(() => updateOfflineChip('Ready', true))
+          .catch(() => updateOfflineChip('Needs HTTPS', false));
+      });
+    } else {
+      updateOfflineChip('Local File', false);
+    }
+
+    // VIN Decoder: NHTSA vPIC API (online, free) + local Model Year fallback (offline)
+    const VIN_YEAR_MAP = {
+      A: 1980, B: 1981, C: 1982, D: 1983, E: 1984, F: 1985, G: 1986, H: 1987,
+      J: 1988, K: 1989, L: 1990, M: 1991, N: 1992, P: 1993, R: 1994, S: 1995,
+      T: 1996, V: 1997, W: 1998, X: 1999, Y: 2000,
+      '1': 2001, '2': 2002, '3': 2003, '4': 2004, '5': 2005, '6': 2006, '7': 2007, '8': 2008, '9': 2009
+    };
+
+    function decodeVinYearOffline(vin) {
+      if (!vin || vin.length < 10) return '';
+      const ch7 = vin[6];
+      const ch10 = vin[9];
+      const base = VIN_YEAR_MAP[ch10];
+      if (!base) return '';
+      // If 7th character is a letter (standard NHTSA rule), shift +30 years (2010–2039)
+      if (/[A-Z]/.test(ch7) && base <= 2009) return String(base + 30);
+      // If 10th is A–Y (1980–2000) and 7th is numeric, keep 1980–2000; otherwise modern A=2010
+      return String(base);
+    }
+
+    function smartTitleCase(str) {
+      const keepUpper = new Set(['BMW', 'GMC', 'RAM', 'VW', 'MINI', 'SUV', 'GT', 'EX', 'LX', 'EX-L', 'SE', 'LE', 'XLE', 'XSE', 'SR', 'SR5', 'LT', 'LS', 'LTZ', 'SS', 'RS', 'ST', 'SV', 'SL', 'SXT', 'RT', 'R/T', 'AWD', 'FWD', 'RWD', '4WD', 'EV', 'HEV', 'PHEV', 'SI', 'TRD']);
+      return String(str || '').trim().split(/\s+/).filter(Boolean).map(word => {
+        const up = word.toUpperCase();
+        if (keepUpper.has(up)) return up;
+        if (word.includes('-')) return word.split('-').map(p => keepUpper.has(p.toUpperCase()) ? p.toUpperCase() : p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join('-');
+        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+      }).join(' ');
+    }
+
+    function setDecodeStatus(msg, colorVar) {
+      const el = document.getElementById('vin-decode-status');
+      if (!el) return;
+      if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
+      el.textContent = msg;
+      el.style.color = colorVar ? `var(${colorVar})` : 'var(--text-secondary)';
+      el.classList.remove('hidden');
+    }
+
+    let decodeInFlight = false;
+    async function decodeVin(forceOverwrite) {
+      const vinInput = document.getElementById('field-vin');
+      const vehicleInput = document.getElementById('field-vehicle');
+      const vin = cleanScannedVin(vinInput.value);
+      vinInput.value = vin;
+      updateVinCounter();
+
+      if (vin.length !== 17) {
+        if (forceOverwrite) {
+          setDecodeStatus('Enter a full 17-character VIN to decode.', '--amber');
+          showToast('Need 17-character VIN');
+        }
+        return;
+      }
+      if (decodeInFlight) return;
+      if (!forceOverwrite && getComposedVehicleName()) return;
+
+      const offlineYear = decodeVinYearOffline(vin);
+      if (!navigator.onLine) {
+        if (offlineYear && !document.getElementById('field-year').value.trim()) {
+          document.getElementById('field-year').value = offlineYear;
+          vehicleInput.value = getComposedVehicleName();
+        }
+        setDecodeStatus(offlineYear ? 'Offline · Decoded year: ' + offlineYear : 'Offline · Connect once to decode full model.', '--amber');
+        if (forceOverwrite) showToast(offlineYear ? 'Offline · Year ' + offlineYear : 'Offline');
+        return;
+      }
+
+      decodeInFlight = true;
+      setDecodeStatus('Decoding VIN…', '--accent');
+      try {
+        const res = await fetch('https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/' + encodeURIComponent(vin) + '?format=json');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const r = data && data.Results && data.Results[0];
+        if (!r || (!r.Make && !r.Model && !r.ModelYear)) {
+          throw new Error('No match');
+        }
+        const year = String(r.ModelYear || offlineYear || '').trim();
+        const make = smartTitleCase(r.Make || '');
+        const model = smartTitleCase(r.Model || '');
+        const trimRaw = String(r.Trim || '').trim();
+        const trim = trimRaw && !model.toLowerCase().includes(trimRaw.toLowerCase()) ? smartTitleCase(trimRaw) : '';
+        const modelWithTrim = [model, trim].filter(Boolean).join(' ');
+        const built = [year, make, modelWithTrim].filter(Boolean).join(' ');
+        if (built) {
+          setYmmFields(year, make, modelWithTrim);
+          const extra = [r.BodyClass, r.EngineCylinders ? r.EngineCylinders + '-cyl' : '', r.FuelTypePrimary].filter(Boolean).join(' · ');
+          setDecodeStatus('Decoded: ' + built + (extra ? ' (' + extra + ')' : ''), '--green');
+          showToast('Decoded: ' + built);
+        } else {
+          setDecodeStatus('No vehicle details returned for this VIN.', '--amber');
+        }
+      } catch (e) {
+        if (offlineYear && (!document.getElementById('field-year').value.trim() || forceOverwrite)) {
+          if (!document.getElementById('field-year').value.trim()) document.getElementById('field-year').value = offlineYear;
+          vehicleInput.value = getComposedVehicleName();
+          setDecodeStatus('Offline/unavailable · Year: ' + offlineYear, '--amber');
+        } else {
+          setDecodeStatus('Could not decode online right now.', '--amber');
+        }
+      } finally {
+        decodeInFlight = false;
+      }
+    }
+
+    // VIN Scanner (100% offline: BarcodeDetector + Photo + iOS Live Text helper)
+    let scannerStream = null;
+    let scannerRaf = null;
+    let scannerActive = false;
+    let vinDetector = null;
+
+    function cleanScannedVin(raw) {
+      let s = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      // Many windshield Code-39 VIN barcodes prepend a leading "I" (18 chars total)
+      if (s.length === 18 && s.startsWith('I')) s = s.slice(1);
+      if (s.length > 17) {
+        const match = s.match(/[A-HJ-NPR-Z0-9]{17}/);
+        if (match) s = match[0];
+        else s = s.slice(0, 17);
+      }
+      return s;
+    }
+
+    function applyScannedVin(raw) {
+      const cleaned = cleanScannedVin(raw);
+      if (!cleaned) { showToast('No VIN found'); return false; }
+      const inp = document.getElementById('field-vin');
+      inp.value = cleaned;
+      updateVinCounter();
+      closeVinScanner();
+      showToast(cleaned.length === 17 ? 'VIN scanned (17/17)' : 'VIN captured (' + cleaned.length + ' chars)');
+      if (cleaned.length === 17) {
+        decodeVin(false);
+      }
+      return true;
+    }
+
+    function stopScannerCamera() {
+      scannerActive = false;
+      if (scannerRaf) { cancelAnimationFrame(scannerRaf); scannerRaf = null; }
+      if (scannerStream) {
+        scannerStream.getTracks().forEach(t => t.stop());
+        scannerStream = null;
+      }
+      const video = document.getElementById('scanner-video');
+      if (video) video.srcObject = null;
+      torchOn = false;
+      const tb = document.getElementById('scanner-torch-btn');
+      if (tb) tb.classList.remove('active');
+    }
+
+    function closeVinScanner() {
+      stopScannerCamera();
+      document.getElementById('vin-scanner-modal').classList.add('hidden');
+    }
+
+    const ZXING_CDN = 'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
+    let zxingLoadPromise = null;
+    let zxingReader = null;
+    let scanCanvas = null;
+    let scanCtx = null;
+    let torchOn = false;
+
+    function loadZxingLibrary() {
+      if (window.ZXing && window.ZXing.MultiFormatReader) return Promise.resolve(window.ZXing);
+      if (zxingLoadPromise) return zxingLoadPromise;
+      zxingLoadPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = ZXING_CDN;
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.onload = () => (window.ZXing && window.ZXing.MultiFormatReader) ? resolve(window.ZXing) : reject(new Error('ZXing unavailable'));
+        s.onerror = () => { zxingLoadPromise = null; reject(new Error('Offline')); };
+        document.head.appendChild(s);
+      });
+      return zxingLoadPromise;
+    }
+
+    async function ensureZxingReader() {
+      if (zxingReader) return zxingReader;
+      const Z = await loadZxingLibrary();
+      const hints = new Map();
+      hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [
+        Z.BarcodeFormat.CODE_39,
+        Z.BarcodeFormat.CODE_128,
+        Z.BarcodeFormat.PDF_417,
+        Z.BarcodeFormat.DATA_MATRIX,
+        Z.BarcodeFormat.QR_CODE
+      ]);
+      hints.set(Z.DecodeHintType.TRY_HARDER, true);
+      const reader = new Z.MultiFormatReader();
+      reader.setHints(hints);
+      zxingReader = { reader, Z };
+      return zxingReader;
+    }
+
+    function decodeCanvasWithZxing(canvas) {
+      if (!zxingReader) return null;
+      const { reader, Z } = zxingReader;
+      try {
+        const lum = new Z.HTMLCanvasElementLuminanceSource(canvas);
+        const bitmap = new Z.BinaryBitmap(new Z.HybridBinarizer(lum));
+        const res = reader.decode(bitmap);
+        return res && res.getText ? res.getText() : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function ensureCanvas() {
+      if (!scanCanvas) {
+        scanCanvas = document.createElement('canvas');
+        scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
+      }
+      return { canvas: scanCanvas, ctx: scanCtx };
+    }
+
+    function decodeImageElementWithZxing(source, width, height) {
+      if (!zxingReader || !width || !height) return null;
+      const { canvas, ctx } = ensureCanvas();
+      const maxDim = 960;
+      const scale = Math.min(1, maxDim / Math.max(width, height));
+      const w = Math.max(1, Math.round(width * scale));
+      const h = Math.max(1, Math.round(height * scale));
+
+      // Pass 1: natural orientation
+      canvas.width = w;
+      canvas.height = h;
+      ctx.drawImage(source, 0, 0, w, h);
+      let hit = decodeCanvasWithZxing(canvas);
+      if (hit) return hit;
+
+      // Pass 2: 90-degree rotated (catches vertical windshield/door-jamb barcodes!)
+      canvas.width = h;
+      canvas.height = w;
+      ctx.save();
+      ctx.translate(h / 2, w / 2);
+      ctx.rotate(Math.PI / 2);
+      ctx.drawImage(source, -w / 2, -h / 2, w, h);
+      ctx.restore();
+      hit = decodeCanvasWithZxing(canvas);
+      return hit || null;
+    }
+
+    async function ensureDetector() {
+      if (vinDetector) return vinDetector;
+      if (!('BarcodeDetector' in window)) return null;
+      try {
+        vinDetector = new BarcodeDetector({
+          formats: ['code_39', 'code_128', 'pdf417', 'data_matrix', 'qr_code']
+        });
+        return vinDetector;
+      } catch (e) {
+        try { vinDetector = new BarcodeDetector(); return vinDetector; } catch (_) { return null; }
+      }
+    }
+
+    let lastZxingTick = 0;
+    async function scanFrameLoop(ts) {
+      if (!scannerActive) return;
+      const video = document.getElementById('scanner-video');
+      if (video && video.readyState >= 2) {
+        // Native BarcodeDetector (ultra-fast where supported)
+        if (vinDetector) {
+          try {
+            const codes = await vinDetector.detect(video);
+            if (codes && codes.length) {
+              const found = codes.find(c => cleanScannedVin(c.rawValue).length >= 8) || codes[0];
+              if (found && found.rawValue) {
+                if (navigator.vibrate) try { navigator.vibrate(60); } catch (_) {}
+                if (applyScannedVin(found.rawValue)) return;
+              }
+            }
+          } catch (e) {}
+        } else if (zxingReader && (!ts || ts - lastZxingTick > 220)) {
+          // ZXing fallback for iPhone Safari (horizontal + 90-deg rotated passes)
+          lastZxingTick = ts || performance.now();
+          const raw = decodeImageElementWithZxing(video, video.videoWidth, video.videoHeight);
+          if (raw && cleanScannedVin(raw).length >= 8) {
+            if (navigator.vibrate) try { navigator.vibrate(60); } catch (_) {}
+            if (applyScannedVin(raw)) return;
+          }
+        }
+      }
+      scannerRaf = requestAnimationFrame(scanFrameLoop);
+    }
+
+    async function toggleScannerTorch() {
+      if (!scannerStream) { showToast('Flashlight unavailable'); return; }
+      const track = scannerStream.getVideoTracks && scannerStream.getVideoTracks()[0];
+      if (!track || !track.applyConstraints) { showToast('Flashlight not supported'); return; }
+      try {
+        torchOn = !torchOn;
+        await track.applyConstraints({ advanced: [{ torch: torchOn }] });
+        document.getElementById('scanner-torch-btn').classList.toggle('active', torchOn);
+      } catch (e) {
+        torchOn = false;
+        document.getElementById('scanner-torch-btn').classList.remove('active');
+        showToast('Flashlight not supported here');
+      }
+    }
+
+    async function openVinScanner() {
+      const modal = document.getElementById('vin-scanner-modal');
+      const status = document.getElementById('scanner-status');
+      const video = document.getElementById('scanner-video');
+      torchOn = false;
+      document.getElementById('scanner-torch-btn').classList.remove('active');
+      modal.classList.remove('hidden');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        status.textContent = 'Camera unavailable. Tap Keyboard for iPhone Scan Text, or use Photo / Paste.';
+        return;
+      }
+
+      status.textContent = 'Starting camera…';
+      try {
+        scannerStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+          audio: false
+        });
+        video.srcObject = scannerStream;
+        await video.play();
+      } catch (e) {
+        status.textContent = 'Camera permission denied. Tap Photo, Paste, or Keyboard.';
+        return;
+      }
+
+      const detector = await ensureDetector();
+      if (detector) {
+        status.textContent = 'Align the vehicle barcode inside the frame.';
+        scannerActive = true;
+        scanFrameLoop();
+        return;
+      }
+
+      // iPhone Safari path: load ZXing barcode engine once (cached by sw.js for offline use!)
+      status.textContent = 'Loading barcode scanner…';
+      try {
+        await ensureZxingReader();
+        status.textContent = 'Align the vehicle barcode inside the frame.';
+        scannerActive = true;
+        lastZxingTick = 0;
+        scanFrameLoop();
+      } catch (e) {
+        status.textContent = 'Connect once to enable auto-barcode—or tap Keyboard → Scan Text offline.';
+      }
+    }
+
+    async function handleScannerPhoto(file) {
+      if (!file) return;
+      try {
+        const bitmap = await createImageBitmap(file);
+        const detector = await ensureDetector();
+        if (detector) {
+          const codes = await detector.detect(bitmap);
+          if (codes && codes.length) {
+            const found = codes.find(c => cleanScannedVin(c.rawValue).length >= 8) || codes[0];
+            if (found && found.rawValue && applyScannedVin(found.rawValue)) return;
+          }
+        }
+        await ensureZxingReader();
+        const raw = decodeImageElementWithZxing(bitmap, bitmap.width, bitmap.height);
+        if (raw && applyScannedVin(raw)) return;
+        showToast('No barcode found in photo');
+      } catch (e) {
+        showToast('Could not read barcode — try Keyboard → Scan Text');
+      }
+    }
+
+    // Events
+    document.getElementById('btn-add-top').addEventListener('click', openAddModal);
+    document.getElementById('modal-cancel').addEventListener('click', closeModal);
+    document.getElementById('modal-backdrop').addEventListener('click', closeModal);
+    document.getElementById('modal-save').addEventListener('click', handleSaveVehicle);
+    document.getElementById('vehicle-form').addEventListener('submit', e => { e.preventDefault(); handleSaveVehicle(); });
+
+    document.getElementById('btn-open-org').addEventListener('click', () => {
+      document.getElementById('org-panel').classList.toggle('hidden');
+    });
+    document.getElementById('org-done').addEventListener('click', () => {
+      document.getElementById('org-panel').classList.add('hidden');
+    });
+    document.getElementById('org-reset').addEventListener('click', () => {
+      state.filter = 'all'; state.monthFilter = 'all'; state.makeFilter = 'all';
+      state.sortBy = 'date-desc'; state.groupBy = 'status'; state.search = '';
+      document.getElementById('search-input').value = '';
+      saveGroupBy('status');
+      renderInventory();
+    });
+
+    document.getElementById('btn-cycle-view').addEventListener('click', () => {
+      const idx = DENSITIES.indexOf(state.density);
+      state.density = DENSITIES[(idx + 1) % DENSITIES.length];
+      saveDensity(state.density);
+      renderInventory();
+      showToast(DENSITY_LABELS[state.density] + ' view');
+    });
+
+    document.querySelectorAll('#density-seg button').forEach(b => {
+      b.addEventListener('click', () => {
+        state.density = b.dataset.density;
+        saveDensity(state.density);
+        renderInventory();
+      });
+    });
+
+    document.getElementById('field-vin').addEventListener('input', () => {
+      updateVinCounter();
+      const len = document.getElementById('field-vin').value.trim().length;
+      if (len === 17 && !getComposedVehicleName()) {
+        decodeVin(false);
+      }
+    });
+    document.getElementById('btn-decode-vin').addEventListener('click', () => decodeVin(true));
+    document.getElementById('btn-scan-vin').addEventListener('click', openVinScanner);
+    document.getElementById('scanner-close').addEventListener('click', closeVinScanner);
+    document.getElementById('scanner-torch-btn').addEventListener('click', toggleScannerTorch);
+    document.getElementById('scanner-live-text').addEventListener('click', () => {
+      closeVinScanner();
+      setTimeout(() => { document.getElementById('field-vin').focus(); }, 100);
+    });
+    document.getElementById('scanner-photo-input').addEventListener('change', e => {
+      handleScannerPhoto(e.target.files && e.target.files[0]);
+      e.target.value = '';
+    });
+    document.getElementById('scanner-paste-btn').addEventListener('click', async () => {
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        try {
+          const txt = await navigator.clipboard.readText();
+          applyScannedVin(txt);
+        } catch (e) { showToast('Paste directly into the VIN box'); }
+      } else {
+        showToast('Paste directly into the VIN box');
+      }
+    });
+
+    document.getElementById('btn-copy-modal-vin').addEventListener('click', () => {
+      const vin = document.getElementById('field-vin').value.trim().toUpperCase();
+      if (!vin) { showToast('Enter a VIN first'); return; }
+      const btn = document.getElementById('btn-copy-modal-vin');
+      copyText(vin, 'VIN copied', () => {
+        btn.classList.add('copied');
+        const orig = btn.innerHTML;
+        btn.innerHTML = CHECK_ICON_SVG;
+        setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = orig; }, 1200);
+      });
+    });
+
+    ['field-price', 'field-sell'].forEach(id => document.getElementById(id).addEventListener('input', updateModalProfitPreview));
+    document.getElementById('btn-add-cost-item').addEventListener('click', () => {
+      modalCosts.push({ id: 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5), label: '', amount: 0, paymentMethod: '', checkNumber: '' });
+      expandedCostIdx = modalCosts.length - 1;
+      renderModalCosts();
+      const inputs = document.querySelectorAll('#cost-items-list input[data-cost-field="label"]');
+      if (inputs.length) inputs[inputs.length - 1].focus();
+    });
+
+    document.getElementById('modal-delete').addEventListener('click', () => {
+      const id = document.getElementById('field-id').value;
+      const v = state.vehicles.find(item => item.id === id);
+      if (!v) return;
+      openConfirm('Delete Vehicle', 'Remove "' + v.vehicle + '"?', () => {
+        state.vehicles = state.vehicles.filter(item => item.id !== id);
+        saveVehicles(); closeConfirm(); closeModal(); renderAll(); showToast('Deleted');
+      }, 'Delete');
+    });
+
+    document.getElementById('confirm-cancel').addEventListener('click', closeConfirm);
+    document.getElementById('confirm-backdrop').addEventListener('click', closeConfirm);
+    document.getElementById('confirm-ok').addEventListener('click', () => { if (typeof confirmCallback === 'function') confirmCallback(); });
+
+    document.getElementById('search-input').addEventListener('input', e => { state.search = e.target.value; renderInventory(); });
+    document.getElementById('filter-month').addEventListener('change', e => { state.monthFilter = e.target.value; renderInventory(); });
+    document.getElementById('filter-make').addEventListener('change', e => { state.makeFilter = e.target.value; renderInventory(); });
+    document.getElementById('sort-by').addEventListener('change', e => { state.sortBy = e.target.value; renderInventory(); });
+    document.getElementById('group-by').addEventListener('change', e => {
+      state.groupBy = e.target.value; state.collapsedGroups = {};
+      saveGroupBy(state.groupBy); renderInventory();
+    });
+    document.getElementById('btn-collapse-all').addEventListener('click', () => {
+      const groups = groupVehicles(getFilteredVehicles());
+      const anyOpen = groups.some(g => !state.collapsedGroups[g.key]);
+      groups.forEach(g => { state.collapsedGroups[g.key] = anyOpen; });
+      renderInventory();
+    });
+    document.getElementById('btn-empty-clear').addEventListener('click', () => {
+      state.filter = 'all'; state.monthFilter = 'all'; state.makeFilter = 'all'; state.search = '';
+      document.getElementById('search-input').value = '';
+      renderInventory();
+    });
+
+    document.querySelectorAll('#totals-period-seg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.totalsPeriod = btn.dataset.tperiod;
+        state.totalsValue = '';
+        renderTotals();
+      });
+    });
+    document.getElementById('totals-subfilter').addEventListener('change', e => {
+      state.totalsValue = e.target.value;
+      renderTotals();
+    });
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.getElementById('theme-toggle-top').addEventListener('click', () => { state.dark = !state.dark; saveTheme(state.dark); applyTheme(); });
+    document.getElementById('theme-switch').addEventListener('click', () => { state.dark = !state.dark; saveTheme(state.dark); applyTheme(); });
+    document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+    document.getElementById('btn-copy-tsv').addEventListener('click', copyTSV);
+    document.getElementById('csv-import-input').addEventListener('change', e => { handleImportCSV(e.target.files && e.target.files[0]); e.target.value = ''; });
+    document.getElementById('btn-reset-data').addEventListener('click', () => {
+      openConfirm('Clear All Vehicles', 'Remove all saved vehicles from this device?', () => {
+        state.vehicles = DEFAULT_VEHICLES.map(v => ({ ...v, costs: [] }));
+        saveVehicles(); closeConfirm(); switchTab('inventory'); renderAll(); showToast('Reset complete');
+      }, 'Reset');
+    });
+
+    applyTheme();
+    renderAll();
+  </script>
+</body>
+</html>
