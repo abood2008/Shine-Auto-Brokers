@@ -1,5 +1,6 @@
-const CACHE_NAME = 'shine-auto-v6';
+const CACHE_NAME = 'shine-auto-v7';
 const ZXING_URL = 'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
+const XLSX_URL = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
 const ASSETS = [
   './',
   './index.html',

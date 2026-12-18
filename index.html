@@ -1535,6 +1535,69 @@
       0%   { top: 10%; opacity: 0.75; }
       100% { top: 88%; opacity: 0.95; }
     }
+
+    /* Days in Stock aging pill + Checklist pills */
+    .days-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .days-badge.fresh { background: var(--green-bg); color: var(--green); }
+    .days-badge.warn  { background: var(--amber-bg); color: var(--amber); }
+    .days-badge.old   { background: var(--red-bg);   color: var(--red); }
+    .days-badge.sold  { background: var(--fill);     color: var(--text-secondary); }
+    .title-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--accent-bg);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .chk-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .chk-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 9px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--fill);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chk-pill.on {
+      background: var(--green-bg);
+      border-color: rgba(48, 209, 88, 0.45);
+      color: var(--green);
+    }
+    .chk-pill input { display: none; }
+    .edit-extra-box {
+      background: var(--fill);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .edit-extra-box .input {
+      background: var(--card);
+    }
   </style>
 </head>
 <body>
@@ -1750,6 +1813,19 @@
 
 
         <div class="card" style="overflow:hidden;">
+          <button id="btn-export-xlsx" type="button" class="list-row tap">
+            <div class="row-left">
+              <span class="row-icon" style="background:var(--green-bg);color:var(--green);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+              </span>
+              <div>
+                <p class="row-title">Export Excel (.xlsx)</p>
+                <p class="row-sub">Full sheet with sold date, buyer, split &amp; checklist</p>
+              </div>
+            </div>
+            <span style="color:var(--text-tertiary);">›</span>
+          </button>
+
           <button id="btn-export-csv" type="button" class="list-row tap">
             <div class="row-left">
               <span class="row-icon" style="background:var(--green-bg);color:var(--green);">
@@ -1769,12 +1845,12 @@
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               </span>
               <div>
-                <p class="row-title">Import CSV</p>
+                <p class="row-title">Import Excel / CSV</p>
                 <p class="row-sub">Restore or load spreadsheet rows</p>
               </div>
             </div>
             <span style="color:var(--text-tertiary);">›</span>
-            <input id="csv-import-input" type="file" accept=".csv,text/csv" class="hidden" />
+            <input id="csv-import-input" type="file" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" class="hidden" />
           </label>
 
           <button id="btn-copy-tsv" type="button" class="list-row tap">
@@ -1918,10 +1994,42 @@
           <p id="cost-items-empty" style="margin:0;font-size:13.5px;text-align:center;color:var(--text-tertiary);padding:3px 0;">Tap + Cost to log repairs, payment method, or check #.</p>
         </div>
 
+        <div id="modal-edit-extras" class="edit-extra-box hidden">
+          <div class="grid-2">
+            <div>
+              <label for="field-sold-date" class="field-label">Sold Date</label>
+              <input id="field-sold-date" type="date" class="input" />
+            </div>
+            <div>
+              <label for="field-split-pct" class="field-label">Partner Split (%)</label>
+              <input id="field-split-pct" type="number" step="1" min="0" max="100" inputmode="numeric" placeholder="0 (Solo)" class="input tabular" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="field-buyer-name" class="field-label">Buyer Name</label>
+              <input id="field-buyer-name" type="text" placeholder="Optional" class="input" />
+            </div>
+            <div>
+              <label for="field-buyer-phone" class="field-label">Buyer Phone</label>
+              <input id="field-buyer-phone" type="tel" inputmode="tel" placeholder="Optional" class="input" />
+            </div>
+          </div>
+          <div>
+            <span class="field-label">Quick Checklist</span>
+            <div class="chk-grid">
+              <label class="chk-pill tap" id="chk-wrap-title"><input id="chk-title" type="checkbox" /><span>Title</span></label>
+              <label class="chk-pill tap" id="chk-wrap-inspection"><input id="chk-inspection" type="checkbox" /><span>Inspect</span></label>
+              <label class="chk-pill tap" id="chk-wrap-detail"><input id="chk-detail" type="checkbox" /><span>Detail</span></label>
+              <label class="chk-pill tap" id="chk-wrap-listed"><input id="chk-listed" type="checkbox" /><span>Listed</span></label>
+            </div>
+          </div>
+        </div>
+
         <div id="modal-profit-box" class="profit-box">
           <div>
             <p style="margin:0;font-size:13.5px;font-weight:500;color:var(--text-secondary);">Profit</p>
-            <p style="margin:0;font-size:12px;color:var(--text-tertiary);">Sell − Price − Cost</p>
+            <p id="modal-split-preview" style="margin:0;font-size:12px;color:var(--text-tertiary);">Sell − Price − Cost</p>
           </div>
           <p id="modal-profit-preview" style="margin:0;font-size:19.5px;font-weight:700;" class="tabular">$0.00</p>
         </div>
@@ -2101,7 +2209,16 @@
         price: parseMoney(v.price),
         cost: totalCost,
         costs: rawCosts,
-        sell: parseMoney(v.sell)
+        sell: parseMoney(v.sell),
+        updatedAt: v.updatedAt ? String(v.updatedAt) : '',
+        soldDate: String(v.soldDate || ''),
+        buyerName: String(v.buyerName || ''),
+        buyerPhone: String(v.buyerPhone || ''),
+        partnerSplit: Math.min(100, Math.max(0, parseMoney(v.partnerSplit))),
+        chkTitle: !!v.chkTitle,
+        chkInspection: !!v.chkInspection,
+        chkDetail: !!v.chkDetail,
+        chkListed: !!v.chkListed
       };
     }
 
@@ -2251,7 +2368,7 @@
       const monthSel = document.getElementById('filter-month');
       const makeSel = document.getElementById('filter-make');
 
-      const months = [...new Set(state.vehicles.map(v => getMonthKey(v.date)).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+      const months = [...new Set(state.vehicles.map(v => getMonthKey(getTotalsDate(v))).filter(Boolean))].sort((a, b) => b.localeCompare(a));
       if (state.monthFilter !== 'all' && !months.includes(state.monthFilter)) state.monthFilter = 'all';
       monthSel.innerHTML = '<option value="all">All Months</option>' +
         months.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(formatMonthLabel(m))}</option>`).join('');
@@ -2338,6 +2455,8 @@
               <p class="mr-name">${escapeHtml(v.vehicle)}</p>
               <div class="mr-sub-row">
                 <span class="mr-date tabular">${escapeHtml(formatShortDate(v.date))}</span>
+                ${buildDaysBadge(v)}
+                ${buildTitlePill(v)}
                 ${vinChip}
               </div>
             </div>
@@ -2367,6 +2486,8 @@
               <div class="li-vin-row">
                 ${getStockNumber(v.vin) ? `<span class="stk-badge mono">Stock# ${escapeHtml(getStockNumber(v.vin))}</span>` : ''}
                 <span class="mr-date tabular">${escapeHtml(formatFullDate(v.date))}</span>
+                ${buildDaysBadge(v)}
+                ${buildTitlePill(v)}
                 <span class="li-vin mono">${v.vin ? escapeHtml(v.vin) : 'No VIN'}</span>
                 ${copyBtn}
               </div>
@@ -2393,6 +2514,8 @@
             <div style="min-width:0;flex:1;">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <span class="badge ${isSold ? 'badge-sold' : 'badge-stock'}">${isSold ? '✓ Sold' : 'In Stock'}</span>
+                ${buildDaysBadge(v)}
+                ${buildTitlePill(v)}
                 ${getStockNumber(v.vin) ? `<span class="stk-badge mono">Stock# ${escapeHtml(getStockNumber(v.vin))}</span>` : ''}
                 <span class="mr-date tabular">${escapeHtml(formatFullDate(v.date))}</span>
               </div>
@@ -2543,19 +2666,19 @@
 
     function getTotalsFilteredVehicles() {
       if (state.totalsPeriod === 'monthly') {
-        const months = [...new Set(state.vehicles.map(v => getMonthKey(v.date)).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+        const months = [...new Set(state.vehicles.map(v => getMonthKey(getTotalsDate(v))).filter(Boolean))].sort((a, b) => b.localeCompare(a));
         if (!months.includes(state.totalsValue)) state.totalsValue = months[0] || '';
         return {
-          items: state.totalsValue ? state.vehicles.filter(v => getMonthKey(v.date) === state.totalsValue) : [],
+          items: state.totalsValue ? state.vehicles.filter(v => getMonthKey(getTotalsDate(v)) === state.totalsValue) : [],
           options: months.map(m => ({ value: m, label: formatMonthLabel(m) })),
           title: state.totalsValue ? formatMonthLabel(state.totalsValue) + ' Totals' : 'Monthly Totals'
         };
       }
       if (state.totalsPeriod === 'yearly') {
-        const years = [...new Set(state.vehicles.map(v => getYearKey(v.date)).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+        const years = [...new Set(state.vehicles.map(v => getYearKey(getTotalsDate(v))).filter(Boolean))].sort((a, b) => b.localeCompare(a));
         if (!years.includes(state.totalsValue)) state.totalsValue = years[0] || '';
         return {
-          items: state.totalsValue ? state.vehicles.filter(v => getYearKey(v.date) === state.totalsValue) : [],
+          items: state.totalsValue ? state.vehicles.filter(v => getYearKey(getTotalsDate(v)) === state.totalsValue) : [],
           options: years.map(y => ({ value: y, label: y })),
           title: state.totalsValue ? state.totalsValue + ' Totals' : 'Yearly Totals'
         };
@@ -2815,6 +2938,16 @@
       const sell = parseMoney(document.getElementById('field-sell').value);
       const profit = sell - price - cost;
       document.getElementById('modal-costs-total').textContent = formatUSD(cost);
+      const splitPct = Math.min(100, Math.max(0, parseMoney((document.getElementById('field-split-pct') || {}).value)));
+      const subEl = document.getElementById('modal-split-preview');
+      if (subEl) {
+        if (splitPct > 0) {
+          const share = profit * (1 - splitPct / 100);
+          subEl.textContent = `Your share (${100 - splitPct}%): ${formatUSD(share)}`;
+        } else {
+          subEl.textContent = 'Sell − Price − Cost';
+        }
+      }
       const el = document.getElementById('modal-profit-preview');
       el.textContent = formatUSD(profit);
       el.style.color = profit > 0 ? 'var(--green)' : profit < 0 ? 'var(--red)' : 'var(--text)';
@@ -2837,6 +2970,13 @@
       document.getElementById('modal-sell-wrap').classList.add('hidden');
       document.getElementById('modal-price-grid').style.gridTemplateColumns = '1fr';
       document.getElementById('modal-costs-box').classList.add('hidden');
+      document.getElementById('modal-edit-extras').classList.add('hidden');
+      document.getElementById('field-sold-date').value = '';
+      document.getElementById('field-split-pct').value = '';
+      document.getElementById('field-buyer-name').value = '';
+      document.getElementById('field-buyer-phone').value = '';
+      ['title','inspection','detail','listed'].forEach(k => { document.getElementById('chk-' + k).checked = false; });
+      syncChecklistPillUI();
       document.getElementById('modal-profit-box').classList.add('hidden');
       updateVinCounter();
       setDecodeStatus('');
@@ -2865,6 +3005,16 @@
       document.getElementById('modal-sell-wrap').classList.remove('hidden');
       document.getElementById('modal-price-grid').style.gridTemplateColumns = '';
       document.getElementById('modal-costs-box').classList.remove('hidden');
+      document.getElementById('modal-edit-extras').classList.remove('hidden');
+      document.getElementById('field-sold-date').value = v.soldDate || '';
+      document.getElementById('field-split-pct').value = v.partnerSplit > 0 ? String(v.partnerSplit) : '';
+      document.getElementById('field-buyer-name').value = v.buyerName || '';
+      document.getElementById('field-buyer-phone').value = v.buyerPhone || '';
+      document.getElementById('chk-title').checked = !!v.chkTitle;
+      document.getElementById('chk-inspection').checked = !!v.chkInspection;
+      document.getElementById('chk-detail').checked = !!v.chkDetail;
+      document.getElementById('chk-listed').checked = !!v.chkListed;
+      syncChecklistPillUI();
       document.getElementById('modal-profit-box').classList.remove('hidden');
       updateVinCounter();
       setDecodeStatus('');
@@ -2887,7 +3037,16 @@
         price: document.getElementById('field-price').value,
         cost: cleanedCosts.reduce((s, c) => s + c.amount, 0),
         costs: cleanedCosts,
-        sell: document.getElementById('field-sell').value
+        sell: document.getElementById('field-sell').value,
+        soldDate: document.getElementById('field-sold-date').value.trim(),
+        buyerName: document.getElementById('field-buyer-name').value.trim(),
+        buyerPhone: document.getElementById('field-buyer-phone').value.trim(),
+        partnerSplit: document.getElementById('field-split-pct').value,
+        chkTitle: document.getElementById('chk-title').checked,
+        chkInspection: document.getElementById('chk-inspection').checked,
+        chkDetail: document.getElementById('chk-detail').checked,
+        chkListed: document.getElementById('chk-listed').checked,
+        updatedAt: new Date().toISOString()
       });
       if (id) {
         const idx = state.vehicles.findIndex(v => v.id === id);
@@ -3895,6 +4054,203 @@
       if (!document.hidden && navigator.onLine && loadSyncCfg().url) syncNow(true);
     }, 10000);
     initSyncUI();
+
+  
+    // === DAYS IN STOCK, CHECKLIST & EXCEL (.XLSX / .XLS) SUPPORT ===
+    function parseIsoDay(iso) {
+      const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return null;
+      return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    }
+    function getDaysInStock(v) {
+      const start = parseIsoDay(v.date);
+      if (start === null) return null;
+      const isSold = v.sell > 0;
+      let end;
+      if (isSold && v.soldDate) {
+        end = parseIsoDay(v.soldDate);
+        if (end === null) return null;
+      } else if (!isSold) {
+        const now = new Date();
+        end = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      } else {
+        return null;
+      }
+      return Math.max(0, Math.round((end - start) / 86400000));
+    }
+    function buildDaysBadge(v) {
+      const d = getDaysInStock(v);
+      if (d === null) return '';
+      if (v.sell > 0) return `<span class="days-badge sold tabular">${d}d</span>`;
+      const cls = d < 30 ? 'fresh' : (d < 60 ? 'warn' : 'old');
+      return `<span class="days-badge ${cls} tabular">${d}d</span>`;
+    }
+    function buildTitlePill(v) {
+      return v.chkTitle ? '<span class="title-pill" title="Title in hand">T</span>' : '';
+    }
+    function getTotalsDate(v) {
+      return (v.sell > 0 && v.soldDate) ? v.soldDate : v.date;
+    }
+    function syncChecklistPillUI() {
+      ['title', 'inspection', 'detail', 'listed'].forEach(k => {
+        const cb = document.getElementById('chk-' + k);
+        const wrap = document.getElementById('chk-wrap-' + k);
+        if (cb && wrap) wrap.classList.toggle('on', !!cb.checked);
+      });
+    }
+    function getPartnerShare(v) {
+      const profit = getProfit(v);
+      const pct = Math.min(100, Math.max(0, Number(v.partnerSplit) || 0));
+      return pct > 0 ? profit * (1 - pct / 100) : profit;
+    }
+
+    const XLSX_CDN = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+    let xlsxLoadPromise = null;
+    function loadSheetJS() {
+      if (window.XLSX && window.XLSX.utils) return Promise.resolve(window.XLSX);
+      if (xlsxLoadPromise) return xlsxLoadPromise;
+      xlsxLoadPromise = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = XLSX_CDN;
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.onload = () => (window.XLSX && window.XLSX.utils) ? resolve(window.XLSX) : reject(new Error('XLSX missing'));
+        s.onerror = () => { xlsxLoadPromise = null; reject(new Error('Offline')); };
+        document.head.appendChild(s);
+      });
+      return xlsxLoadPromise;
+    }
+
+    function buildExportRows() {
+      const header = [
+        'Date', 'Sold Date', 'Days in Stock', 'Status', 'Vehicle', 'Stock#', 'Full VIN',
+        'Price', 'Cost', 'Sell', 'Profit', 'Partner Split %', 'Your Share',
+        'Buyer Name', 'Buyer Phone', 'Title', 'Inspection', 'Detail', 'Listed', 'Expenses'
+      ];
+      const rows = [header];
+      state.vehicles.forEach(v => {
+        const isSold = v.sell > 0;
+        const profit = getProfit(v);
+        const d = getDaysInStock(v);
+        const expText = (v.costs || []).map(c =>
+          [c.label || 'Cost', '$' + parseMoney(c.amount).toFixed(2), c.paymentMethod || '', c.checkNumber ? '#' + c.checkNumber : ''].filter(Boolean).join(' ')
+        ).join('; ');
+        rows.push([
+          v.date || '',
+          v.soldDate || '',
+          d !== null ? d : '',
+          isSold ? 'Sold' : 'In Stock',
+          v.vehicle || '',
+          getStockNumber(v.vin),
+          v.vin || '',
+          Number(v.price || 0),
+          Number(v.cost || 0),
+          Number(v.sell || 0),
+          Number(profit.toFixed(2)),
+          Number(v.partnerSplit || 0),
+          Number(getPartnerShare(v).toFixed(2)),
+          v.buyerName || '',
+          v.buyerPhone || '',
+          v.chkTitle ? 'Yes' : 'No',
+          v.chkInspection ? 'Yes' : 'No',
+          v.chkDetail ? 'Yes' : 'No',
+          v.chkListed ? 'Yes' : 'No',
+          expText
+        ]);
+      });
+      return rows;
+    }
+
+    function downloadFallbackXLS(rows, baseName) {
+      const escXml = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const xmlRows = rows.map(r => '<Row>' + r.map(c => {
+        const t = typeof c === 'number' ? 'Number' : 'String';
+        return `<Cell><Data ss:Type="${t}">${escXml(c)}</Data></Cell>`;
+      }).join('') + '</Row>').join('');
+      const xml = '<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Inventory"><Table>' + xmlRows + '</Table></Worksheet></Workbook>';
+      const blob = new Blob([xml], { type: 'application/vnd.ms-excel' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = baseName + '.xls';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function exportExcel() {
+      const rows = buildExportRows();
+      const baseName = STORAGE_KEY.replace(/_vehicles_v1$/, '').replace(/_/g, '-') + '-inventory';
+      try {
+        const X = await loadSheetJS();
+        const ws = X.utils.aoa_to_sheet(rows);
+        const wb = X.utils.book_new();
+        X.utils.book_append_sheet(wb, ws, 'Inventory');
+        X.writeFile(wb, baseName + '.xlsx');
+        showToast('Exported Excel (.xlsx)');
+      } catch (e) {
+        downloadFallbackXLS(rows, baseName);
+        showToast('Exported Excel (.xls offline)');
+      }
+    }
+
+    document.getElementById('btn-export-xlsx').addEventListener('click', exportExcel);
+    document.getElementById('field-split-pct').addEventListener('input', updateModalProfitPreview);
+    ['title', 'inspection', 'detail', 'listed'].forEach(k => {
+      const cb = document.getElementById('chk-' + k);
+      if (cb) cb.addEventListener('change', syncChecklistPillUI);
+    });
+    // Support importing .xlsx / .xls files alongside .csv
+    const origImportInput = document.getElementById('csv-import-input');
+    const newImportInput = origImportInput.cloneNode(true);
+    origImportInput.parentNode.replaceChild(newImportInput, origImportInput);
+    newImportInput.addEventListener('change', async e => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const nm = String(file.name || '').toLowerCase();
+      if (nm.endsWith('.xlsx') || nm.endsWith('.xls')) {
+        try {
+          const X = await loadSheetJS();
+          const buf = await file.arrayBuffer();
+          const wb = X.read(buf, { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = X.utils.sheet_to_json(ws, { defval: '' });
+          if (!rows.length) { showToast('No rows found in Excel file'); return; }
+          const imported = rows.map((r, i) => {
+            const g = (...keys) => { for (const k of keys) { if (r[k] !== undefined && r[k] !== '') return r[k]; } return ''; };
+            const name = String(g('Vehicle', 'vehicle', 'Car')).trim();
+            if (!name) return null;
+            return sanitizeVehicle({
+              id: 'imp-' + Date.now() + '-' + i,
+              date: String(g('Date', 'date')).trim(),
+              soldDate: String(g('Sold Date', 'soldDate')).trim(),
+              vehicle: name,
+              vin: String(g('Full VIN', 'VIN', 'vin')).trim().toUpperCase(),
+              price: g('Price', 'price'),
+              cost: g('Cost', 'cost'),
+              sell: g('Sell', 'sell'),
+              partnerSplit: g('Partner Split %', 'partnerSplit'),
+              buyerName: String(g('Buyer Name', 'buyerName')).trim(),
+              buyerPhone: String(g('Buyer Phone', 'buyerPhone')).trim(),
+              chkTitle: /^y(es)?|true|1$/i.test(String(g('Title', 'chkTitle'))),
+              chkInspection: /^y(es)?|true|1$/i.test(String(g('Inspection', 'chkInspection'))),
+              chkDetail: /^y(es)?|true|1$/i.test(String(g('Detail', 'chkDetail'))),
+              chkListed: /^y(es)?|true|1$/i.test(String(g('Listed', 'chkListed'))),
+              updatedAt: new Date().toISOString()
+            });
+          }).filter(Boolean);
+          if (!imported.length) { showToast('No matching vehicle rows'); return; }
+          state.vehicles = imported;
+          saveVehicles();
+          switchTab('inventory');
+          renderAll();
+          showToast('Imported ' + imported.length + ' from Excel');
+        } catch (err) {
+          showToast('Could not read Excel — try CSV or connect online once');
+        }
+        return;
+      }
+      handleImportCSV(file);
+    });
 
   </script>
 </body>
