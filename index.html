@@ -1715,6 +1715,35 @@
           </div>
         </div>
 
+        <div class="card" style="padding:12px 13px;display:flex;flex-direction:column;gap:9px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+              <div class="row-icon" style="background:var(--accent-bg);color:var(--accent);">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+              </div>
+              <div style="min-width:0;">
+                <h2 style="margin:0;font-size:15.5px;font-weight:600;">Shared Cloud Sync</h2>
+                <p id="sync-sub-status" class="row-sub">Offline-first · auto-uploads when online</p>
+              </div>
+            </div>
+            <span id="sync-status-chip" class="status-chip pending">Local Only</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <input id="sync-url-input" type="url" inputmode="url" placeholder="Paste Google Apps Script Web App URL..." class="input" style="font-size:13.5px;padding:9px 11px;" />
+            <div style="display:flex;gap:6px;">
+              <input id="sync-pin-input" type="password" inputmode="numeric" placeholder="Optional PIN" class="input" style="width:128px;flex-shrink:0;font-size:13.5px;padding:9px 11px;" />
+              <button id="btn-sync-save" type="button" class="btn-add tap" style="flex:1;justify-content:center;height:38px;border-radius:10px;font-size:14px;">Save &amp; Sync</button>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button id="btn-sync-now" type="button" class="input tap" style="flex:1;text-align:center;font-weight:600;color:var(--accent);font-size:13.5px;padding:8px;">Sync Now</button>
+              <button id="btn-sync-copy-script" type="button" class="input tap" style="flex:1;text-align:center;font-weight:600;font-size:13.5px;padding:8px;">Copy Setup Script</button>
+            </div>
+            <p id="sync-last-line" style="margin:0;font-size:12px;color:var(--text-tertiary);text-align:center;"></p>
+          </div>
+        </div>
+
+
+
         <div class="card" style="overflow:hidden;">
           <button id="btn-export-csv" type="button" class="list-row tap">
             <div class="row-left">
@@ -2009,7 +2038,7 @@
         return DEFAULT_VEHICLES.map(v => ({ ...v, costs: [] }));
       }
     }
-    function saveVehicles() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.vehicles)); } catch (e) {} }
+    function saveVehicles(skipSync) { const nowIso = new Date().toISOString(); state.vehicles.forEach(v => { if (v && !v.updatedAt) v.updatedAt = nowIso; }); try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.vehicles)); } catch (e) {} if (!skipSync && typeof markSyncPending === 'function') { markSyncPending(true); scheduleSync(1200); } }
     function loadTheme() { try { return localStorage.getItem(THEME_KEY) === 'dark'; } catch (e) { return false; } }
     function saveTheme(dark) { try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (e) {} }
     function loadGroupBy() {
@@ -2863,6 +2892,8 @@
         state.vehicles.unshift(entry);
         showToast('Added');
       }
+      const editedId = document.getElementById('field-id').value;
+      if (editedId) { const ev = state.vehicles.find(x => x.id === editedId); if (ev) ev.updatedAt = new Date().toISOString(); }
       saveVehicles();
       closeModal();
       renderAll();
@@ -3521,6 +3552,7 @@
       const v = state.vehicles.find(item => item.id === id);
       if (!v) return;
       openConfirm('Delete Vehicle', 'Remove "' + v.vehicle + '"?', () => {
+        if (typeof recordTombstone === 'function') recordTombstone(id);
         state.vehicles = state.vehicles.filter(item => item.id !== id);
         saveVehicles(); closeConfirm(); closeModal(); renderAll(); showToast('Deleted');
       }, 'Delete');
@@ -3576,6 +3608,265 @@
 
     applyTheme();
     renderAll();
+  
+    const SYNC_SCRIPT_SRC = "/**\n * Shared Offline-First Sync Backend (Google Apps Script)\n * Paste into your Google Sheet: Extensions -> Apps Script -> Code.gs\n * Then click Deploy -> New deployment -> Web app:\n *   Execute as: Me\n *   Who has access: Anyone\n * Copy the Web App URL and paste it in the app under Data -> Cloud Sync.\n */\nconst SHEET_NAME = 'SyncData';\n// Optional: set a passcode (e.g. '1234') that matches the PIN in the app, or leave '' for none.\nconst SECRET_PIN = '';\n\nfunction getOrCreateSheet_() {\n  const ss = SpreadsheetApp.getActiveSpreadsheet();\n  let sh = ss.getSheetByName(SHEET_NAME);\n  if (!sh) {\n    sh = ss.insertSheet(SHEET_NAME);\n    sh.appendRow(['ID', 'Date', 'Vehicle', 'VIN', 'Stock#', 'Price', 'Cost', 'Sell', 'Profit', 'UpdatedAt', 'DeletedAt', 'JSON']);\n    sh.setFrozenRows(1);\n  }\n  return sh;\n}\n\nfunction readAll_(sh) {\n  const values = sh.getDataRange().getValues();\n  const map = {};\n  for (let i = 1; i < values.length; i++) {\n    const row = values[i];\n    const id = String(row[0] || '').trim();\n    if (!id) continue;\n    let obj = null;\n    try { obj = row[11] ? JSON.parse(String(row[11])) : null; } catch (e) {}\n    const updatedAt = String(row[9] || '');\n    const deletedAt = String(row[10] || '');\n    map[id] = { id, updatedAt, deletedAt, vehicle: obj };\n  }\n  return map;\n}\n\nfunction writeAll_(sh, map) {\n  const rows = [['ID', 'Date', 'Vehicle', 'VIN', 'Stock#', 'Price', 'Cost', 'Sell', 'Profit', 'UpdatedAt', 'DeletedAt', 'JSON']];\n  const ids = Object.keys(map);\n  for (let i = 0; i < ids.length; i++) {\n    const rec = map[ids[i]];\n    const v = rec.vehicle || {};\n    const vin = String(v.vin || '');\n    const stock = vin.length >= 8 ? vin.slice(-8) : vin;\n    const price = Number(v.price || 0);\n    const cost = Number(v.cost || 0);\n    const sell = Number(v.sell || 0);\n    const profit = sell - price - cost;\n    rows.push([\n      rec.id,\n      v.date || '',\n      v.vehicle || '',\n      vin,\n      stock,\n      price,\n      cost,\n      sell,\n      profit,\n      rec.updatedAt || '',\n      rec.deletedAt || '',\n      rec.deletedAt ? '' : JSON.stringify(v)\n    ]);\n  }\n  sh.clearContents();\n  sh.getRange(1, 1, rows.length, rows[0].length).setValues(rows);\n}\n\nfunction jsonOut_(obj) {\n  return ContentService\n    .createTextOutput(JSON.stringify(obj))\n    .setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction doGet() {\n  return jsonOut_({ ok: true, message: 'Vehicle Sync Backend Ready' });\n}\n\nfunction doPost(e) {\n  const lock = LockService.getScriptLock();\n  lock.waitLock(15000);\n  try {\n    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');\n    if (SECRET_PIN && String(body.pin || '') !== SECRET_PIN) {\n      return jsonOut_({ ok: false, error: 'Wrong PIN' });\n    }\n    const sh = getOrCreateSheet_();\n    const db = readAll_(sh);\n    let dirty = false;\n\n    const incomingVehicles = Array.isArray(body.vehicles) ? body.vehicles : [];\n    const incomingTombstones = Array.isArray(body.tombstones) ? body.tombstones : [];\n\n    // Merge incoming vehicles (last-write-wins by updatedAt)\n    for (let i = 0; i < incomingVehicles.length; i++) {\n      const v = incomingVehicles[i];\n      if (!v || !v.id) continue;\n      const incUpd = String(v.updatedAt || '');\n      const cur = db[v.id];\n      const curTs = cur ? (cur.deletedAt > cur.updatedAt ? cur.deletedAt : cur.updatedAt) : '';\n      if (!cur || incUpd > curTs) {\n        db[v.id] = { id: v.id, updatedAt: incUpd || new Date().toISOString(), deletedAt: '', vehicle: v };\n        dirty = true;\n      }\n    }\n\n    // Merge incoming deletions (tombstones)\n    for (let i = 0; i < incomingTombstones.length; i++) {\n      const t = incomingTombstones[i];\n      if (!t || !t.id || !t.deletedAt) continue;\n      const cur = db[t.id];\n      const curTs = cur ? (cur.deletedAt > cur.updatedAt ? cur.deletedAt : cur.updatedAt) : '';\n      if (!cur || String(t.deletedAt) > curTs) {\n        db[t.id] = { id: t.id, updatedAt: '', deletedAt: String(t.deletedAt), vehicle: null };\n        dirty = true;\n      }\n    }\n\n    if (dirty) writeAll_(sh, db);\n\n    const outVehicles = [];\n    const outTombstones = [];\n    const ids = Object.keys(db);\n    for (let i = 0; i < ids.length; i++) {\n      const rec = db[ids[i]];\n      if (rec.deletedAt) outTombstones.push({ id: rec.id, deletedAt: rec.deletedAt });\n      else if (rec.vehicle) outVehicles.push(rec.vehicle);\n    }\n\n    return jsonOut_({\n      ok: true,\n      vehicles: outVehicles,\n      tombstones: outTombstones,\n      serverTime: new Date().toISOString()\n    });\n  } catch (err) {\n    return jsonOut_({ ok: false, error: String(err && err.message ? err.message : err) });\n  } finally {\n    lock.releaseLock();\n  }\n}\n";
+
+    // === OFFLINE-FIRST SHARED CLOUD SYNC (Google Sheets Apps Script) ===
+    const SYNC_CFG_KEY = STORAGE_KEY + '_sync_cfg';
+    const SYNC_TOMB_KEY = STORAGE_KEY + '_tombstones';
+    const SYNC_PENDING_KEY = STORAGE_KEY + '_sync_pending';
+    const SYNC_LAST_KEY = STORAGE_KEY + '_sync_last';
+
+    let syncInFlight = false;
+    const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbxWAQZ7BK0sQhSw_aurTeTFjPmH7pTKaRNraf7SUrMlYsD5CkktDw21X1MyonElMffG/exec';
+    function loadSyncCfg() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || '{}') || {};
+        if (saved.disabled) return {};
+        return saved.url ? saved : { url: DEFAULT_SYNC_URL, pin: '' };
+      } catch (e) {
+        return { url: DEFAULT_SYNC_URL, pin: '' };
+      }
+    }
+    function saveSyncCfg(cfg) {
+      try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+    }
+    function loadTombstones() {
+      try { const a = JSON.parse(localStorage.getItem(SYNC_TOMB_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    }
+    function saveTombstones(arr) {
+      try { localStorage.setItem(SYNC_TOMB_KEY, JSON.stringify(arr.slice(-500))); } catch (e) {}
+    }
+    function recordTombstone(id) {
+      const ts = new Date().toISOString();
+      const list = loadTombstones().filter(t => t && t.id !== id);
+      list.push({ id, deletedAt: ts });
+      saveTombstones(list);
+      markSyncPending(true);
+    }
+    function isSyncPending() {
+      try { return localStorage.getItem(SYNC_PENDING_KEY) === '1'; } catch (e) { return false; }
+    }
+    function markSyncPending(flag) {
+      try { localStorage.setItem(SYNC_PENDING_KEY, flag ? '1' : '0'); } catch (e) {}
+      updateSyncUI();
+    }
+    function getLastSync() {
+      try { return localStorage.getItem(SYNC_LAST_KEY) || ''; } catch (e) { return ''; }
+    }
+    function setLastSync(iso) {
+      try { localStorage.setItem(SYNC_LAST_KEY, iso || ''); } catch (e) {}
+    }
+
+    function updateSyncUI(tempState, msg) {
+      const chip = document.getElementById('sync-status-chip');
+      const sub = document.getElementById('sync-sub-status');
+      const lastEl = document.getElementById('sync-last-line');
+      if (!chip || !sub || !lastEl) return;
+      const cfg = loadSyncCfg();
+      const pending = isSyncPending();
+      const lastIso = getLastSync();
+      if (lastIso) {
+        try {
+          const d = new Date(lastIso);
+          lastEl.textContent = 'Last synced: ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + (pending ? ' · Changes waiting to upload' : '');
+        } catch (e) { lastEl.textContent = ''; }
+      } else {
+        lastEl.textContent = cfg.url ? (pending ? 'Changes waiting for internet…' : 'Ready to sync') : 'No Sync URL set yet — data stays on this phone.';
+      }
+      if (!cfg.url) {
+        chip.textContent = 'Local Only';
+        chip.className = 'status-chip pending';
+        sub.textContent = 'Add a Sync URL to share across phones';
+        return;
+      }
+      if (tempState === 'syncing') {
+        chip.textContent = 'Syncing…';
+        chip.className = 'status-chip pending';
+        sub.textContent = 'Uploading & checking for new vehicles…';
+        return;
+      }
+      if (tempState === 'error') {
+        chip.textContent = navigator.onLine ? 'Retry Soon' : 'Offline';
+        chip.className = 'status-chip pending';
+        sub.textContent = msg || 'Saved locally — will upload when online';
+        return;
+      }
+      if (!navigator.onLine) {
+        chip.textContent = pending ? 'Queued' : 'Offline';
+        chip.className = 'status-chip pending';
+        sub.textContent = pending ? 'Saved on phone · uploads when online' : 'Viewing saved offline copy';
+        return;
+      }
+      if (pending) {
+        chip.textContent = 'Uploading…';
+        chip.className = 'status-chip pending';
+        sub.textContent = 'Pending local changes queued';
+        return;
+      }
+      chip.textContent = 'Synced';
+      chip.className = 'status-chip ready';
+      sub.textContent = 'Live shared list · auto-syncs every 45s';
+    }
+
+    function mergeVehiclesAndTombstones(remoteVehicles, remoteTombstones) {
+      const localMap = {};
+      const tombMap = {};
+      let changed = false;
+
+      // Combine tombstones
+      [...loadTombstones(), ...(Array.isArray(remoteTombstones) ? remoteTombstones : [])].forEach(t => {
+        if (!t || !t.id || !t.deletedAt) return;
+        if (!tombMap[t.id] || String(t.deletedAt) > String(tombMap[t.id])) {
+          tombMap[t.id] = String(t.deletedAt);
+        }
+      });
+
+      // Index local vehicles
+      state.vehicles.forEach(v => {
+        if (!v || !v.id) return;
+        if (!v.updatedAt) v.updatedAt = '2026-01-01T00:00:00.000Z';
+        localMap[v.id] = v;
+      });
+
+      // Merge remote vehicles (last-write-wins by updatedAt)
+      (Array.isArray(remoteVehicles) ? remoteVehicles : []).forEach(rv => {
+        if (!rv || !rv.id) return;
+        const rvClean = sanitizeVehicle(rv);
+        rvClean.updatedAt = String(rv.updatedAt || '2026-01-01T00:00:00.000Z');
+        const td = tombMap[rvClean.id] || '';
+        if (td && td >= rvClean.updatedAt) return; // deleted newer than remote edit
+        const lv = localMap[rvClean.id];
+        if (!lv || rvClean.updatedAt > String(lv.updatedAt || '')) {
+          localMap[rvClean.id] = rvClean;
+          changed = true;
+        }
+      });
+
+      // Remove vehicles with newer tombstone
+      const merged = [];
+      Object.keys(localMap).forEach(id => {
+        const v = localMap[id];
+        const td = tombMap[id] || '';
+        if (td && td >= String(v.updatedAt || '')) {
+          changed = true;
+          return;
+        }
+        merged.push(v);
+      });
+
+      const mergedTombs = Object.keys(tombMap).map(id => ({ id, deletedAt: tombMap[id] }));
+      saveTombstones(mergedTombs);
+      if (changed) {
+        state.vehicles = merged;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.vehicles)); } catch (e) {}
+        renderAll();
+      }
+      return changed;
+    }
+
+    let syncTimer = null;
+    function scheduleSync(delayMs = 1500) {
+      const cfg = loadSyncCfg();
+      if (!cfg.url) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => { syncNow(true); }, delayMs);
+    }
+
+    async function syncNow(silent = false) {
+      const cfg = loadSyncCfg();
+      if (!cfg.url || syncInFlight) return;
+      if (!navigator.onLine) {
+        updateSyncUI();
+        if (!silent) showToast('Offline — saved locally, will upload when online');
+        return;
+      }
+      syncInFlight = true;
+      updateSyncUI('syncing');
+      try {
+        const payload = {
+          action: 'sync',
+          pin: cfg.pin || '',
+          vehicles: state.vehicles.map(v => ({ ...v, updatedAt: v.updatedAt || new Date().toISOString() })),
+          tombstones: loadTombstones()
+        };
+        const resp = await fetch(cfg.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        if (!data || !data.ok) {
+          throw new Error((data && data.error) || 'Sync failed');
+        }
+        const changed = mergeVehiclesAndTombstones(data.vehicles, data.tombstones);
+        markSyncPending(false);
+        setLastSync(data.serverTime || new Date().toISOString());
+        updateSyncUI();
+        if (!silent || changed) {
+          showToast(changed ? 'Synced latest updates' : 'Up to date');
+        }
+      } catch (e) {
+        updateSyncUI('error', String(e && e.message ? e.message : 'Will retry when online'));
+        if (!silent) showToast('Sync error — saved locally, will retry');
+      } finally {
+        syncInFlight = false;
+      }
+    }
+
+    function initSyncUI() {
+      const cfg = loadSyncCfg();
+      const urlEl = document.getElementById('sync-url-input');
+      const pinEl = document.getElementById('sync-pin-input');
+      if (urlEl) urlEl.value = cfg.url || '';
+      if (pinEl) pinEl.value = cfg.pin || '';
+      updateSyncUI();
+      if (cfg.url && navigator.onLine) scheduleSync(900);
+    }
+
+    document.getElementById('btn-sync-save').addEventListener('click', () => {
+      const url = document.getElementById('sync-url-input').value.trim();
+      const pin = document.getElementById('sync-pin-input').value.trim();
+      if (!url) {
+        saveSyncCfg({ disabled: true });
+        markSyncPending(false);
+        updateSyncUI();
+        showToast('Cloud Sync disabled (Local Only)');
+        return;
+      }
+      if (!/^https:\/\/script\.google\.com\//i.test(url)) {
+        showToast('Paste your Google Apps Script Web App URL');
+        return;
+      }
+      saveSyncCfg({ url, pin });
+      markSyncPending(true);
+      syncNow(false);
+    });
+    document.getElementById('btn-sync-now').addEventListener('click', () => syncNow(false));
+    document.getElementById('btn-sync-copy-script').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(SYNC_SCRIPT_SRC);
+        showToast('Setup script copied — paste in Apps Script');
+      } catch (e) {
+        showToast('Open google-apps-script.js inside your zip');
+      }
+    });
+
+    // Auto-upload queued changes the instant internet returns or app reopens!
+    window.addEventListener('online', () => {
+      updateSyncUI();
+      const cfg = loadSyncCfg();
+      if (cfg.url) syncNow(false);
+    });
+    window.addEventListener('offline', () => updateSyncUI());
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && navigator.onLine && loadSyncCfg().url) scheduleSync(500);
+    });
+    setInterval(() => {
+      if (!document.hidden && navigator.onLine && loadSyncCfg().url) syncNow(true);
+    }, 45000);
+    initSyncUI();
+
   </script>
 </body>
 </html>
