@@ -1495,6 +1495,46 @@
       border-radius: 7px;
       background: var(--accent-bg);
     }
+
+    /* Responsive landscape viewfinder: wide clear horizontal barcode slot! */
+    @media (orientation: landscape) {
+      .fs-mask-left, .fs-mask-right {
+        width: 8vw;
+      }
+      .fs-target-box {
+        top: 26%;
+        bottom: 28%;
+        left: 10vw;
+        right: 10vw;
+        width: auto;
+        height: auto;
+        transform: none;
+      }
+      .fs-guide-top, .fs-guide-bottom { display: none; }
+      .fs-align-label {
+        right: auto;
+        left: 50%;
+        top: -26px;
+        transform: translateX(-50%);
+        writing-mode: horizontal-tb;
+      }
+    }
+    /* Live active scan line */
+    .fs-target-box::after {
+      content: "";
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #38bdf8, #e0f2fe, #38bdf8, transparent);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
+      animation: fsScanLine 2.1s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes fsScanLine {
+      0%   { top: 10%; opacity: 0.75; }
+      100% { top: 88%; opacity: 0.95; }
+    }
   </style>
 </head>
 <body>
@@ -3147,14 +3187,45 @@
     function decodeCanvasWithZxing(canvas) {
       if (!zxingReader) return null;
       const { reader, Z } = zxingReader;
+      const lum = new Z.HTMLCanvasElementLuminanceSource(canvas);
+      // Try GlobalHistogramBinarizer FIRST (much stronger on 1D Code-39/128 glossy VIN stickers!)
       try {
-        const lum = new Z.HTMLCanvasElementLuminanceSource(canvas);
-        const bitmap = new Z.BinaryBitmap(new Z.HybridBinarizer(lum));
-        const res = reader.decode(bitmap);
-        return res && res.getText ? res.getText() : null;
+        const res = reader.decode(new Z.BinaryBitmap(new Z.GlobalHistogramBinarizer(lum)));
+        if (res && res.getText) return res.getText();
       } catch (e) {
-        return null;
+        try { reader.reset && reader.reset(); } catch (_) {}
       }
+      // Fallback: HybridBinarizer
+      try {
+        const res = reader.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(lum)));
+        if (res && res.getText) return res.getText();
+      } catch (e) {
+        try { reader.reset && reader.reset(); } catch (_) {}
+      }
+      return null;
+    }
+
+    function boostCanvasContrast(ctx, w, h) {
+      try {
+        const img = ctx.getImageData(0, 0, w, h);
+        const d = img.data;
+        // Fast luminance stretch for dark/glossy door-jamb stickers
+        let min = 255, max = 0;
+        for (let i = 0; i < d.length; i += 16) {
+          const g = (d[i] * 77 + d[i+1] * 150 + d[i+2] * 29) >> 8;
+          if (g < min) min = g;
+          if (g > max) max = g;
+        }
+        const span = Math.max(24, max - min);
+        for (let i = 0; i < d.length; i += 4) {
+          const g = (d[i] * 77 + d[i+1] * 150 + d[i+2] * 29) >> 8;
+          let v = ((g - min) * 255) / span;
+          v = v < 128 ? v * 0.85 : 255 - (255 - v) * 0.85;
+          v = v < 0 ? 0 : (v > 255 ? 255 : v);
+          d[i] = d[i+1] = d[i+2] = v;
+        }
+        ctx.putImageData(img, 0, 0);
+      } catch (_) {}
     }
 
     function ensureCanvas() {
@@ -3165,30 +3236,55 @@
       return { canvas: scanCanvas, ctx: scanCtx };
     }
 
+    function tryCropAndDecode(source, sx, sy, sw, sh, maxOut, rotate90, boost) {
+      const { canvas, ctx } = ensureCanvas();
+      const scale = Math.min(1, maxOut / Math.max(sw, sh));
+      const w = Math.max(1, Math.round(sw * scale));
+      const h = Math.max(1, Math.round(sh * scale));
+      if (rotate90) {
+        canvas.width = h;
+        canvas.height = w;
+        ctx.save();
+        ctx.translate(h / 2, w / 2);
+        ctx.rotate(Math.PI / 2);
+        ctx.drawImage(source, sx, sy, sw, sh, -w / 2, -h / 2, w, h);
+        ctx.restore();
+        if (boost) boostCanvasContrast(ctx, h, w);
+      } else {
+        canvas.width = w;
+        canvas.height = h;
+        ctx.drawImage(source, sx, sy, sw, sh, 0, 0, w, h);
+        if (boost) boostCanvasContrast(ctx, w, h);
+      }
+      return decodeCanvasWithZxing(canvas);
+    }
+
     function decodeImageElementWithZxing(source, width, height) {
       if (!zxingReader || !width || !height) return null;
-      const { canvas, ctx } = ensureCanvas();
-      const maxDim = 960;
-      const scale = Math.min(1, maxDim / Math.max(width, height));
-      const w = Math.max(1, Math.round(width * scale));
-      const h = Math.max(1, Math.round(height * scale));
+      const isLandscape = width >= height;
+      // Pass 1: High-res center strip (preserves thin 1-pixel Code-39 bars!)
+      const cw = Math.round(width * (isLandscape ? 0.92 : 0.72));
+      const ch = Math.round(height * (isLandscape ? 0.48 : 0.80));
+      const cx = Math.round((width - cw) / 2);
+      const cy = Math.round((height - ch) / 2);
 
-      // Pass 1: natural orientation
-      canvas.width = w;
-      canvas.height = h;
-      ctx.drawImage(source, 0, 0, w, h);
-      let hit = decodeCanvasWithZxing(canvas);
+      let hit = tryCropAndDecode(source, cx, cy, cw, ch, 1600, false, false);
       if (hit) return hit;
 
-      // Pass 2: 90-degree rotated (catches vertical windshield/door-jamb barcodes!)
-      canvas.width = h;
-      canvas.height = w;
-      ctx.save();
-      ctx.translate(h / 2, w / 2);
-      ctx.rotate(Math.PI / 2);
-      ctx.drawImage(source, -w / 2, -h / 2, w, h);
-      ctx.restore();
-      hit = decodeCanvasWithZxing(canvas);
+      // Pass 2: High-res center strip with contrast boost (cuts through glossy sticker glare)
+      hit = tryCropAndDecode(source, cx, cy, cw, ch, 1600, false, true);
+      if (hit) return hit;
+
+      // Pass 3: 90-deg rotated center strip (vertical windshield/door-jamb barcodes)
+      hit = tryCropAndDecode(source, cx, cy, cw, ch, 1400, true, false);
+      if (hit) return hit;
+
+      // Pass 4: Full frame (wider barcodes / zoomed out photos)
+      hit = tryCropAndDecode(source, 0, 0, width, height, 1400, false, false);
+      if (hit) return hit;
+
+      // Pass 5: Full frame rotated + contrast boost
+      hit = tryCropAndDecode(source, 0, 0, width, height, 1280, true, true);
       return hit || null;
     }
 
@@ -3222,8 +3318,9 @@
               }
             }
           } catch (e) {}
-        } else if (zxingReader && (!ts || ts - lastZxingTick > 220)) {
-          // ZXing fallback for iPhone Safari (horizontal + 90-deg rotated passes)
+        }
+        // Always run ZXing too when loaded (fixes iOS Safari returning [] on Code-39)
+        if (zxingReader && (!ts || ts - lastZxingTick > 240)) {
           lastZxingTick = ts || performance.now();
           const raw = decodeImageElementWithZxing(video, video.videoWidth, video.videoHeight);
           if (raw && cleanScannedVin(raw).length >= 8) {
@@ -3277,18 +3374,20 @@
       }
 
       const detector = await ensureDetector();
+      // Always preload ZXing on top of BarcodeDetector for rock-solid Code-39 VIN stickers
       if (detector) {
-        status.textContent = 'Align the vehicle barcode inside the frame.';
+        status.textContent = 'Align barcode inside frame — scanning…';
         scannerActive = true;
+        ensureZxingReader().catch(() => {});
+        lastZxingTick = 0;
         scanFrameLoop();
         return;
       }
 
-      // iPhone Safari path: load ZXing barcode engine once (cached by sw.js for offline use!)
       status.textContent = 'Loading barcode scanner…';
       try {
         await ensureZxingReader();
-        status.textContent = 'Align the vehicle barcode inside the frame.';
+        status.textContent = 'Align barcode inside frame — scanning…';
         scannerActive = true;
         lastZxingTick = 0;
         scanFrameLoop();
