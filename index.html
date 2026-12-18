@@ -126,6 +126,91 @@
       flex-shrink: 0;
     }
 
+    .shine-logo {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      line-height: 1;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      overflow: hidden;
+      padding: 2px 3px 2px 0;
+      border-radius: 6px;
+      --sh-word: #1c1917;
+      --sh-sub: #78716c;
+      --sh-gold-1: #b45309;
+      --sh-gold-2: #f59e0b;
+      --sh-gleam: rgba(255, 251, 235, 0.9);
+    }
+    html.dark .shine-logo {
+      --sh-word: #fafaf9;
+      --sh-sub: #d6d3d1;
+      --sh-gold-1: #f59e0b;
+      --sh-gold-2: #fef08a;
+      --sh-gleam: rgba(254, 249, 195, 0.95);
+    }
+    .shine-star-svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+      flex-shrink: 0;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+    }
+    html.dark .shine-star-svg {
+      filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.55));
+    }
+    .shine-word-wrap {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+    .shine-logo-word {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: var(--sh-word);
+      text-transform: uppercase;
+    }
+    .shine-logo-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--sh-gold-1);
+      text-transform: uppercase;
+    }
+    html.dark .shine-logo-sub {
+      color: var(--sh-gold-2);
+    }
+    /* Interactive touch shimmer sweep */
+    .shine-logo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 20%, var(--sh-gleam) 50%, transparent 80%);
+      transform: translateX(-130%);
+      pointer-events: none;
+      opacity: 0;
+    }
+    .shine-logo.glint::after {
+      animation: shineSweep 0.72s ease-out forwards;
+    }
+    .shine-logo.glint .shine-star-svg {
+      transform: scale(1.22) rotate(18deg);
+    }
+    @keyframes shineSweep {
+      0% { transform: translateX(-130%); opacity: 0.85; }
+      100% { transform: translateX(130%); opacity: 0; }
+    }
+    .brand-dot.shine-dot {
+      background: #d97706;
+    }
+    html.dark .brand-dot.shine-dot {
+      background: #fbbf24;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.65);
+    }
+
     .header-title {
       margin: 0;
       font-size: 20px;
@@ -1418,8 +1503,8 @@
     <header class="header">
       <div class="header-top">
         <div class="brand">
-          <span class="brand-dot"></span>
-          <h1 id="header-title" class="header-title">Shine Auto Brokers</h1>
+          <span class="brand-dot shine-dot"></span>
+          <h1 id="header-title" class="header-title"><span class="shine-logo" id="shine-brand-tap" role="button" tabindex="0" aria-label="Shine Auto Brokers"><svg class="shine-star-svg" viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="shineStarGrad" x1="16" y1="2" x2="16" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0%" style="stop-color:var(--sh-gold-2)"/><stop offset="100%" style="stop-color:var(--sh-gold-1)"/></linearGradient></defs><path d="M16 1 C17.1 11.2, 20.8 14.9, 31 16 C20.8 17.1, 17.1 20.8, 16 31 C14.9 20.8, 11.2 17.1, 1 16 C11.2 14.9, 14.9 11.2, 16 1 Z" fill="url(#shineStarGrad)"/><path d="M25.5 4.2 C25.9 6.6, 26.7 7.4, 29.1 7.8 C26.7 8.2, 25.9 9.0, 25.5 11.4 C25.1 9.0, 24.3 8.2, 21.9 7.8 C24.3 7.4, 25.1 6.6, 25.5 4.2 Z" style="fill:var(--sh-gold-2);"/></svg><span class="shine-word-wrap"><span class="shine-logo-word">SHINE</span><span class="shine-logo-sub">AUTO</span></span></span></h1>
         </div>
         <div class="header-actions">
           <button id="theme-toggle-top" type="button" aria-label="Toggle theme" class="icon-btn tap"></button>
@@ -2498,7 +2583,9 @@
       document.getElementById('tab-data').classList.toggle('hidden', tab !== 'data');
       document.getElementById('header-ticker').classList.toggle('hidden', tab !== 'inventory');
       document.getElementById('btn-add-top').classList.toggle('hidden', tab !== 'inventory');
-      document.getElementById('header-title').textContent = ({ inventory: 'Shine Auto Brokers', totals: 'Totals', data: 'Data' })[tab] || 'Shine Auto Brokers';
+      const hdrEl = document.getElementById('header-title');
+      if (tab === 'inventory') { hdrEl.innerHTML = '<span class="shine-logo" id="shine-brand-tap" role="button" tabindex="0" aria-label="Shine Auto Brokers"><svg class="shine-star-svg" viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="shineStarGrad" x1="16" y1="2" x2="16" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0%" style="stop-color:var(--sh-gold-2)"/><stop offset="100%" style="stop-color:var(--sh-gold-1)"/></linearGradient></defs><path d="M16 1 C17.1 11.2, 20.8 14.9, 31 16 C20.8 17.1, 17.1 20.8, 16 31 C14.9 20.8, 11.2 17.1, 1 16 C11.2 14.9, 14.9 11.2, 16 1 Z" fill="url(#shineStarGrad)"/><path d="M25.5 4.2 C25.9 6.6, 26.7 7.4, 29.1 7.8 C26.7 8.2, 25.9 9.0, 25.5 11.4 C25.1 9.0, 24.3 8.2, 21.9 7.8 C24.3 7.4, 25.1 6.6, 25.5 4.2 Z" style="fill:var(--sh-gold-2);"/></svg><span class="shine-word-wrap"><span class="shine-logo-word">SHINE</span><span class="shine-logo-sub">AUTO</span></span></span>'; }
+      else { hdrEl.textContent = ({ totals: 'Totals', data: 'Data' })[tab] || 'Shine Auto'; }
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
       if (tab === 'totals') renderTotals();
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -3232,6 +3319,17 @@
     }
 
     // Events
+    
+    // Interactive tap shimmer on Shine Auto logo
+    document.getElementById('header-title').addEventListener('click', () => {
+      const el = document.getElementById('shine-brand-tap');
+      if (!el) return;
+      el.classList.remove('glint');
+      void el.offsetWidth;
+      el.classList.add('glint');
+      if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
+    });
+
     document.getElementById('btn-add-top').addEventListener('click', openAddModal);
     document.getElementById('modal-cancel').addEventListener('click', closeModal);
     document.getElementById('modal-backdrop').addEventListener('click', closeModal);
