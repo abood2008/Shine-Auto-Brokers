@@ -1922,6 +1922,22 @@
       letter-spacing: -0.015em !important;
     }
 
+  
+    /* === Full Edge-to-Edge 2x2 KPI Cards on Totals Tab === */
+    #tab-totals .kpi-ticker {
+      max-width: none !important;
+      width: 100% !important;
+      margin: 0 0 2px !important;
+      padding: 0 !important;
+      gap: 10px !important;
+    }
+    #tab-totals .kt-cell {
+      padding: 11px 14px !important;
+      border-radius: 14px !important;
+      gap: 3px !important;
+    }
+    .header-top { padding-bottom: 0 !important; }
+
   </style>
 </head>
 <body>
@@ -1943,24 +1959,7 @@
         </div>
       </div>
 
-      <div id="header-ticker" class="kpi-ticker">
-        <div class="kt-cell">
-          <span class="kt-label">Invested</span>
-          <span id="kpi-invested" class="kt-val tabular">$0</span>
-        </div>
-        <div class="kt-cell">
-          <span class="kt-label">Sell</span>
-          <span id="kpi-sell" class="kt-val tabular">$0</span>
-        </div>
-        <div class="kt-cell">
-          <span class="kt-label">Profit</span>
-          <span id="kpi-profit" class="kt-val tabular">$0</span>
-        </div>
-        <div class="kt-cell" style="text-align:right;">
-          <span class="kt-label">ROI</span>
-          <span id="kpi-roi" class="kt-val tabular">0%</span>
-        </div>
-      </div>
+
     </header>
 
     <main class="main">
@@ -2045,6 +2044,24 @@
 
       <!-- TAB 2: TOTALS -->
       <section id="tab-totals" class="section hidden">
+      <div id="header-ticker" class="kpi-ticker">
+        <div class="kt-cell">
+          <span class="kt-label">Invested</span>
+          <span id="kpi-invested" class="kt-val tabular">$0</span>
+        </div>
+        <div class="kt-cell">
+          <span class="kt-label">Sell</span>
+          <span id="kpi-sell" class="kt-val tabular">$0</span>
+        </div>
+        <div class="kt-cell">
+          <span class="kt-label">Profit</span>
+          <span id="kpi-profit" class="kt-val tabular">$0</span>
+        </div>
+        <div class="kt-cell" style="text-align:right;">
+          <span class="kt-label">ROI</span>
+          <span id="kpi-roi" class="kt-val tabular">0%</span>
+        </div>
+      </div>
         <div class="status-seg" id="totals-period-seg" role="tablist" aria-label="Totals period">
           <button type="button" data-tperiod="all" class="status-seg-btn active">All Time</button>
           <button type="button" data-tperiod="monthly" class="status-seg-btn">Monthly</button>
@@ -3000,7 +3017,7 @@
           <div class="vc-top">
             <div style="min-width:0;flex:1;">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <span class="badge ${isSold ? 'badge-sold' : 'badge-stock'}">${isSold ? '✓ Sold' : 'In Stock'}</span>
+                ${state.filter === 'all' ? `<span class="badge ${isSold ? 'badge-sold' : 'badge-stock'}">${isSold ? '✓ Sold' : 'In Stock'}</span>` : ''}
                 ${buildDaysBadge(v)}
                 ${buildTitlePill(v)}
                 ${getStockNumber(v.vin) ? `<span class="stk-badge mono">Stock# ${escapeHtml(getStockNumber(v.vin))}</span>` : ''}
@@ -3265,7 +3282,9 @@
       document.getElementById('tab-inventory').classList.toggle('hidden', tab !== 'inventory');
       document.getElementById('tab-totals').classList.toggle('hidden', tab !== 'totals');
       document.getElementById('tab-data').classList.toggle('hidden', tab !== 'data');
-      document.getElementById('header-ticker').classList.toggle('hidden', tab !== 'inventory');
+      const _eyeBtn = document.getElementById('btn-toggle-ticker');
+      if (_eyeBtn) _eyeBtn.classList.toggle('hidden', tab !== 'totals');
+      if (tab === 'totals' && typeof applyTickerVisibility === 'function') applyTickerVisibility();
       document.getElementById('btn-add-top').classList.toggle('hidden', tab !== 'inventory');
       const hdrEl = document.getElementById('header-title');
       if (tab === 'inventory') { hdrEl.innerHTML = '<span class="shine-logo" id="shine-brand-tap" role="button" tabindex="0" aria-label="Shine Auto Brokers"><svg class="shine-star-svg" viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="shineStarGrad" x1="16" y1="2" x2="16" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0%" style="stop-color:var(--sh-gold-2)"/><stop offset="100%" style="stop-color:var(--sh-gold-1)"/></linearGradient></defs><path d="M16 1 C17.1 11.2, 20.8 14.9, 31 16 C20.8 17.1, 17.1 20.8, 16 31 C14.9 20.8, 11.2 17.1, 1 16 C11.2 14.9, 14.9 11.2, 16 1 Z" fill="url(#shineStarGrad)"/><path d="M25.5 4.2 C25.9 6.6, 26.7 7.4, 29.1 7.8 C26.7 8.2, 25.9 9.0, 25.5 11.4 C25.1 9.0, 24.3 8.2, 21.9 7.8 C24.3 7.4, 25.1 6.6, 25.5 4.2 Z" style="fill:var(--sh-gold-2);"/></svg><span class="shine-word-wrap"><span class="shine-logo-word">SHINE</span><span class="shine-logo-sub">AUTO</span></span></span>'; }
@@ -5456,18 +5475,21 @@
       const eyeOpen = document.getElementById('icon-eye-open');
       const eyeOff = document.getElementById('icon-eye-off');
       if (!btn || !bar) return;
-      const apply = (hidden) => {
+      window.applyTickerVisibility = () => {
+        let hidden = false;
+        try { hidden = localStorage.getItem(KEY) === '1'; } catch (e) {}
         bar.classList.toggle('hidden', !!hidden);
         if (eyeOpen) eyeOpen.classList.toggle('hidden', !!hidden);
         if (eyeOff) eyeOff.classList.toggle('hidden', !hidden);
       };
-      let isHidden = false;
-      try { isHidden = localStorage.getItem(KEY) === '1'; } catch (e) {}
-      apply(isHidden);
+      btn.classList.toggle('hidden', state.tab !== 'totals');
+      window.applyTickerVisibility();
       btn.addEventListener('click', () => {
-        isHidden = !isHidden;
-        try { localStorage.setItem(KEY, isHidden ? '1' : '0'); } catch (e) {}
-        apply(isHidden);
+        let hidden = false;
+        try { hidden = localStorage.getItem(KEY) === '1'; } catch (e) {}
+        hidden = !hidden;
+        try { localStorage.setItem(KEY, hidden ? '1' : '0'); } catch (e) {}
+        window.applyTickerVisibility();
       });
     })();
 
