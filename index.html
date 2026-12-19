@@ -2293,11 +2293,14 @@
 
         <div id="modal-warranty-box" class="recall-box hidden">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-            <div>
-              <p style="margin:0;font-size:14.5px;font-weight:700;">Extended Warranty</p>
-              <p id="modal-warranty-sub" style="margin:1px 0 0;font-size:12px;color:var(--text-secondary);">Track coverage &amp; estimate factory term</p>
+            <div style="min-width:0;">
+              <p style="margin:0;font-size:14.5px;font-weight:700;">Warranty &amp; Special Coverage</p>
+              <p id="modal-warranty-sub" style="margin:1px 0 0;font-size:12px;color:var(--text-secondary);">Check OEM portal or estimate factory term</p>
             </div>
             <button id="btn-check-warranty" type="button" class="btn-small-add tap" style="white-space:nowrap;flex-shrink:0;height:34px;padding:0 12px;">Estimate</button>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <button id="btn-oem-warranty" type="button" class="btn-small-add tap" style="flex:1;height:36px;background:var(--accent-soft,rgba(0,122,255,0.12));color:var(--accent);font-weight:700;border-radius:10px;">Check Manufacturer (Copy VIN)</button>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
             <select id="field-warranty-status" class="input" style="font-size:13.5px;padding:8px 10px;">
@@ -4880,6 +4883,64 @@
       }, 40);
     });
 
+
+
+    // Official manufacturer owner / recall / special-coverage portals
+    const OEM_PORTALS = {
+      ford: 'https://www.ford.com/support/recalls/',
+      lincoln: 'https://www.lincoln.com/support/recalls/',
+      toyota: 'https://www.toyota.com/recall',
+      lexus: 'https://www.lexus.com/recall',
+      honda: 'https://owners.honda.com/service-maintenance/recalls',
+      acura: 'https://owners.acura.com/service-maintenance/recalls',
+      kia: 'https://owners.kia.com/us/en/recalls.html',
+      hyundai: 'https://autoservice.hyundaiusa.com/campaignhome',
+      genesis: 'https://autoservice.genesis.com/campaignhome',
+      chevrolet: 'https://experience.gm.com/ownercenter/recalls',
+      chevy: 'https://experience.gm.com/ownercenter/recalls',
+      gmc: 'https://experience.gm.com/ownercenter/recalls',
+      buick: 'https://experience.gm.com/ownercenter/recalls',
+      cadillac: 'https://experience.gm.com/ownercenter/recalls',
+      bmw: 'https://www.bmwusa.com/safety-and-emission-recalls.html',
+      mini: 'https://www.miniusa.com/owners/tools-support/recall.html',
+      mercedes: 'https://www.mbusa.com/en/recall',
+      'mercedes-benz': 'https://www.mbusa.com/en/recall',
+      audi: 'https://web.audiusa.com/recall/',
+      volkswagen: 'https://www.vw.com/en/recalls.html',
+      vw: 'https://www.vw.com/en/recalls.html',
+      nissan: 'https://www.nissanusa.com/recalls-vin.html',
+      infiniti: 'https://www.infinitiusa.com/recalls-vin.html',
+      subaru: 'https://www.subaru.com/recalls.html',
+      mazda: 'https://www.mazdausa.com/owners/recalls',
+      dodge: 'https://www.mopar.com/en-us/my-vehicle/recalls/search.html',
+      jeep: 'https://www.mopar.com/en-us/my-vehicle/recalls/search.html',
+      chrysler: 'https://www.mopar.com/en-us/my-vehicle/recalls/search.html',
+      ram: 'https://www.mopar.com/en-us/my-vehicle/recalls/search.html',
+      tesla: 'https://www.tesla.com/vin-recall-search',
+      volvo: 'https://www.volvocars.com/us/l/recall-information/',
+      porsche: 'https://recall.porsche.com/',
+      'land rover': 'https://www.landroverusa.com/ownership/recalls.html',
+      jaguar: 'https://www.jaguarusa.com/owners/vin-recall.html',
+      mitsubishi: 'https://www.mitsubishicars.com/owners/recalls'
+    };
+    (function(){
+      const btn = document.getElementById('btn-oem-warranty');
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        const vin = (document.getElementById('field-vin').value || '').trim().toUpperCase();
+        const mkRaw = (document.getElementById('field-make').value || '').trim().toLowerCase();
+        const matchedKey = Object.keys(OEM_PORTALS).find(k => mkRaw === k || mkRaw.startsWith(k + ' '));
+        const url = matchedKey
+          ? OEM_PORTALS[matchedKey]
+          : (vin.length === 17 ? `https://www.nhtsa.gov/recalls?vin=${encodeURIComponent(vin)}` : 'https://www.nhtsa.gov/recalls');
+        if (vin && typeof copyText === 'function') {
+          copyText(vin, 'VIN copied — paste it on manufacturer page');
+        } else {
+          showToast('Opening manufacturer portal');
+        }
+        window.open(url, '_blank', 'noopener');
+      });
+    })();
 
     // Extended Warranty quick estimator (typical 3yr/36k bumper & 5yr/60k powertrain)
     (function(){
