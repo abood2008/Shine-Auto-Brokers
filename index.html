@@ -1715,6 +1715,61 @@
       position: absolute; top: 4px; right: calc(50% - 14px);
       width: 7px; height: 7px; border-radius: 50%; background: var(--red);
     }
+  
+    .fancy-preset-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0 12px;
+      height: 44px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.045);
+      transition: border-color .15s ease, box-shadow .15s ease, transform .1s ease;
+    }
+    html.dark .fancy-preset-wrap {
+      background: rgba(255,255,255,0.06);
+      border-color: rgba(255,255,255,0.12);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+    }
+    .fancy-preset-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.16);
+    }
+    .fancy-preset-icon {
+      width: 26px; height: 26px; border-radius: 8px;
+      background: var(--accent-soft, rgba(0,122,255,0.12));
+      color: var(--accent);
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-right: 10px;
+    }
+    .fancy-preset-select {
+      -webkit-appearance: none;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      width: 100%;
+      height: 100%;
+      padding-right: 26px;
+      cursor: pointer;
+      outline: none;
+    }
+    .fancy-preset-chevron {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--accent);
+      pointer-events: none;
+      opacity: 0.9;
+    }
+
   </style>
 </head>
 <body>
@@ -2137,13 +2192,32 @@
             </div>
             <button id="btn-add-cost-item" type="button" class="btn-small-add tap">+ Cost</button>
           </div>
-          <div class="preset-row" id="expense-preset-row">
-            <button type="button" class="preset-chip tap" data-preset="Tow">Tow</button>
-            <button type="button" class="preset-chip tap" data-preset="Detail">Detail</button>
-            <button type="button" class="preset-chip tap" data-preset="Oil Change">Oil Change</button>
-            <button type="button" class="preset-chip tap" data-preset="Tires">Tires</button>
-            <button type="button" class="preset-chip tap" data-preset="Inspection">Inspection</button>
-            <button type="button" class="preset-chip tap" data-preset="Auction Fee">Auction Fee</button>
+          <div class="fancy-preset-wrap">
+            <span class="fancy-preset-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            </span>
+            <select id="expense-preset-select" class="fancy-preset-select" aria-label="Quick add expense category">
+              <option value="">Quick add expense…</option>
+              <optgroup label="Transport &amp; Prep">
+                <option value="Tow">Tow</option>
+                <option value="Transportation">Transportation</option>
+                <option value="Detail">Detail</option>
+                <option value="Inspection">Inspection</option>
+              </optgroup>
+              <optgroup label="Service &amp; Repairs">
+                <option value="Oil Change">Oil Change</option>
+                <option value="Tires">Tires</option>
+                <option value="Engine / Repair">Engine / Repair</option>
+                <option value="Body / Paint">Body / Paint</option>
+                <option value="Parts">Parts</option>
+              </optgroup>
+              <optgroup label="Fees &amp; Paperwork">
+                <option value="Auction Fee">Auction Fee</option>
+                <option value="Title / Tag">Title / Tag</option>
+                <option value="Other">Other / Custom</option>
+              </optgroup>
+            </select>
+            <svg class="fancy-preset-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           </div>
           <div id="cost-items-list" class="costs-list"></div>
           <p id="cost-items-empty" style="margin:0;font-size:13.5px;text-align:center;color:var(--text-tertiary);padding:3px 0;">Tap + Cost to log repairs, payment method, or check #.</p>
@@ -2180,10 +2254,10 @@
               <p style="margin:0;font-size:14px;font-weight:600;">Safety Recalls</p>
               <p id="modal-recall-sub" style="margin:1px 0 0;font-size:12px;color:var(--text-secondary);">Free NHTSA check</p>
             </div>
-            <button id="btn-check-recalls" type="button" class="btn-small-add tap">Check Recalls</button>
+            <button id="btn-check-recalls" type="button" class="btn-small-add tap" style="white-space:nowrap;flex-shrink:0;height:34px;padding:0 14px;">Check Recalls</button>
           </div>
           <div id="modal-recall-result" class="recall-result hidden"></div>
-          <p id="modal-last-edited" style="margin:0;font-size:12px;color:var(--text-tertiary);" class="hidden"></p>
+          
         </div>
 
         <button id="modal-delete" type="button" class="btn-danger tap hidden">Delete Vehicle</button>
@@ -4153,9 +4227,21 @@
         localMap[v.id] = v;
       });
 
-      // Merge remote vehicles (last-write-wins by updatedAt)
+      // Separate metadata records (team users & activity notifications) from vehicles
+      const remoteMetaUsers = [];
+      let remoteActivity = null;
       (Array.isArray(remoteVehicles) ? remoteVehicles : []).forEach(rv => {
         if (!rv || !rv.id) return;
+        const rid = String(rv.id);
+        if (rv._meta === 'user' || rid.startsWith('__USER__')) {
+          remoteMetaUsers.push(rv);
+          return;
+        }
+        if (rv._meta === 'activity' || rid === '__ACTIVITY__') {
+          remoteActivity = rv;
+          return;
+        }
+        if (rv._meta || rid.startsWith('__')) return;
         const rvClean = sanitizeVehicle(rv);
         rvClean.updatedAt = String(rv.updatedAt || '2026-01-01T00:00:00.000Z');
         const td = tombMap[rvClean.id] || '';
@@ -4164,13 +4250,75 @@
         if (!lv || rvClean.updatedAt > String(lv.updatedAt || '')) {
           const myName = (typeof getActiveUserName === 'function') ? getActiveUserName() : '';
           if (rvClean.lastEditedBy && rvClean.lastEditedBy !== myName && typeof pushActivity === 'function') {
-            pushActivity(rvClean.lastEditedBy, rvClean.lastAction || ('Updated ' + rvClean.vehicle), true);
+            pushActivity(rvClean.lastEditedBy, rvClean.lastAction || ('Updated ' + rvClean.vehicle), true, true);
             showToast('🔔 ' + rvClean.lastEditedBy + ': ' + (rvClean.lastAction || rvClean.vehicle));
           }
           localMap[rvClean.id] = rvClean;
           changed = true;
         }
       });
+
+      // Merge synced team users (respecting tombstones & last-write-wins)
+      if (typeof loadPinUsers === 'function' && typeof savePinUsers === 'function' && typeof userMetaId === 'function') {
+        const localUsers = loadPinUsers();
+        const uMap = {};
+        let usersChanged = false;
+        localUsers.forEach(u => {
+          if (!u || !u.name) return;
+          const uid = userMetaId(u.name);
+          const upd = String(u.updatedAt || '2026-01-01T00:00:00.000Z');
+          const td = tombMap[uid] || '';
+          if (td && td >= upd) { usersChanged = true; return; }
+          uMap[uid] = { name: u.name, pin: u.pin || '', updatedAt: upd };
+        });
+        remoteMetaUsers.forEach(ru => {
+          if (!ru || !ru.name) return;
+          const uid = userMetaId(ru.name);
+          const upd = String(ru.updatedAt || '2026-01-01T00:00:00.000Z');
+          const td = tombMap[uid] || '';
+          if (td && td >= upd) return;
+          const lu = uMap[uid];
+          if (!lu || upd > String(lu.updatedAt || '')) {
+            uMap[uid] = { name: String(ru.name), pin: String(ru.pin || ''), updatedAt: upd };
+            usersChanged = true;
+          }
+        });
+        if (usersChanged) {
+          savePinUsers(Object.values(uMap));
+          if (typeof renderPinUsersUI === 'function') renderPinUsersUI();
+          changed = true;
+        }
+      }
+
+      // Merge synced activity notifications (union newest-first, respecting Clear timestamp)
+      if (remoteActivity && Array.isArray(remoteActivity.items) && typeof loadActivityLog === 'function' && typeof saveActivityLog === 'function') {
+        const localCleared = (typeof getActivityClearedAt === 'function') ? getActivityClearedAt() : '';
+        const remoteCleared = String(remoteActivity.clearedAt || '');
+        const maxCleared = remoteCleared > localCleared ? remoteCleared : localCleared;
+        if (maxCleared > localCleared && typeof setActivityClearedAt === 'function') setActivityClearedAt(maxCleared);
+        const localLog = loadActivityLog();
+        const seen = {};
+        const combined = [];
+        const addItem = (it) => {
+          if (!it || !it.text || !it.ts) return;
+          if (maxCleared && String(it.ts) <= maxCleared) return;
+          const k = String(it.ts) + '|' + String(it.who || '') + '|' + String(it.text || '');
+          if (seen[k]) return;
+          seen[k] = true;
+          combined.push({ who: String(it.who || 'Device'), text: String(it.text), ts: String(it.ts), remote: !!it.remote });
+        };
+        localLog.forEach(addItem);
+        remoteActivity.items.forEach(addItem);
+        combined.sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+        const trimmed = combined.slice(0, 30);
+        const prevSig = localLog.slice(0, 30).map(i => i.ts + '|' + i.text).join(';');
+        const nextSig = trimmed.map(i => i.ts + '|' + i.text).join(';');
+        if (prevSig !== nextSig) {
+          saveActivityLog(trimmed);
+          if (typeof renderActivityLog === 'function') renderActivityLog();
+          changed = true;
+        }
+      }
 
       // Remove vehicles with newer tombstone
       const merged = [];
@@ -4217,7 +4365,39 @@
       const hadPendingAtStart = isSyncPending();
       if (!silent || hadPendingAtStart) updateSyncUI('syncing');
       try {
-        const snapshotVehicles = state.vehicles.map(v => ({ ...v, updatedAt: v.updatedAt || '2026-01-01T00:00:00.000Z' }));
+        const snapshotVehicles = state.vehicles
+          .filter(v => v && v.id && !v._meta && !String(v.id).startsWith('__'))
+          .map(v => ({ ...v, updatedAt: v.updatedAt || '2026-01-01T00:00:00.000Z' }));
+        // Include team users & activity log as metadata records so Safari, Home Screen PWA, and all phones stay in sync
+        if (typeof loadPinUsers === 'function' && typeof userMetaId === 'function') {
+          loadPinUsers().forEach(u => {
+            if (!u || !u.name) return;
+            snapshotVehicles.push({
+              id: userMetaId(u.name),
+              _meta: 'user',
+              name: u.name,
+              pin: u.pin || '',
+              vehicle: '[Team User] ' + u.name,
+              updatedAt: u.updatedAt || '2026-01-01T00:00:00.000Z'
+            });
+          });
+        }
+        if (typeof loadActivityLog === 'function') {
+          const actItems = loadActivityLog().slice(0, 30);
+          const clearedAt = (typeof getActivityClearedAt === 'function') ? getActivityClearedAt() : '';
+          const newestTs = actItems[0] ? String(actItems[0].ts || '') : '';
+          const actUpd = (newestTs > clearedAt ? newestTs : clearedAt) || '2026-01-01T00:00:00.000Z';
+          if (actItems.length || clearedAt) {
+            snapshotVehicles.push({
+              id: '__ACTIVITY__',
+              _meta: 'activity',
+              vehicle: '[Activity Log]',
+              items: actItems,
+              clearedAt: clearedAt,
+              updatedAt: actUpd
+            });
+          }
+        }
         const snapshotTombs = loadTombstones();
         const payload = {
           action: 'sync',
@@ -4545,11 +4725,12 @@
       _origShowToast(msg);
     };
 
-    // 2. Expense presets
-    document.getElementById('expense-preset-row').addEventListener('click', e => {
-      const btn = e.target.closest('[data-preset]');
-      if (!btn) return;
-      const label = btn.dataset.preset;
+    // 2. Expense presets (fancy dropdown)
+    document.getElementById('expense-preset-select').addEventListener('change', e => {
+      const sel = e.target;
+      const label = sel.value;
+      if (!label) return;
+      sel.value = '';
       modalCosts.push({ id: 'c-' + Date.now() + '-' + Math.floor(Math.random() * 1000), category: label, customDesc: '', label, amount: 0, paymentMethod: '', checkNumber: '' });
       expandedCostIdx = modalCosts.length - 1;
       renderModalCosts();
@@ -4611,10 +4792,10 @@
         }
         const mdShort = md.split(/\s+/)[0];
         if (!y || !mk || !mdShort) { showToast('Enter Year, Make & Model first'); subEl.textContent = 'Free NHTSA check'; return; }
-        let url = `https://api.nhtsa.dot.gov/recalls/recallsByVehicle?make=${encodeURIComponent(mk)}&model=${encodeURIComponent(md)}&modelYear=${encodeURIComponent(y)}`;
+        let url = `https://api.nhtsa.gov/recalls/recallsByVehicle?make=${encodeURIComponent(mk)}&model=${encodeURIComponent(md)}&modelYear=${encodeURIComponent(y)}`;
         let r = await fetch(url);
         if (!r.ok && md !== mdShort) {
-          url = `https://api.nhtsa.dot.gov/recalls/recallsByVehicle?make=${encodeURIComponent(mk)}&model=${encodeURIComponent(mdShort)}&modelYear=${encodeURIComponent(y)}`;
+          url = `https://api.nhtsa.gov/recalls/recallsByVehicle?make=${encodeURIComponent(mk)}&model=${encodeURIComponent(mdShort)}&modelYear=${encodeURIComponent(y)}`;
           r = await fetch(url);
         }
         if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -4635,7 +4816,10 @@
         }
         renderRecallResult(obj);
       } catch (e) {
-        subEl.textContent = 'Recall lookup blocked by network — try Safari refresh';
+        const nhtsaUrl = vin.length === 17
+          ? `https://www.nhtsa.gov/recalls?vin=${encodeURIComponent(vin)}`
+          : 'https://www.nhtsa.gov/recalls';
+        subEl.innerHTML = 'Blocked on this network · <a href="' + nhtsaUrl + '" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;text-decoration:none;">Open NHTSA.gov</a>';
         showToast('Could not reach NHTSA (' + (e && e.message ? e.message : 'network') + ')');
       }
     });
@@ -4660,14 +4844,28 @@
     function saveActivityLog(arr) {
       try { localStorage.setItem(ACTIVITY_KEY, JSON.stringify(arr.slice(0, 30))); } catch (e) {}
     }
-    function pushActivity(who, text, isRemote) {
+    function userMetaId(name) {
+      return '__USER__' + String(name || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '_');
+    }
+    function getActivityClearedAt() {
+      try { return localStorage.getItem(ACTIVITY_KEY + '_cleared') || ''; } catch (e) { return ''; }
+    }
+    function setActivityClearedAt(ts) {
+      try { localStorage.setItem(ACTIVITY_KEY + '_cleared', ts || ''); } catch (e) {}
+    }
+    function pushActivity(who, text, isRemote, skipSync) {
       const log = loadActivityLog();
-      log.unshift({ who: who || 'Device', text, ts: new Date().toISOString(), remote: !!isRemote });
+      const activeName = (typeof getActiveUserName === 'function') ? getActiveUserName() : '';
+      const displayWho = (!isRemote && who === 'You' && activeName) ? activeName : (who || activeName || 'Device');
+      log.unshift({ who: displayWho, text, ts: new Date().toISOString(), remote: !!isRemote });
       saveActivityLog(log);
       renderActivityLog();
       if (isRemote) {
         const dot = document.getElementById('data-tab-dot');
         if (dot && state.tab !== 'data') dot.classList.remove('hidden');
+      } else if (!skipSync && typeof scheduleSync === 'function') {
+        markSyncPending(true);
+        scheduleSync(200);
       }
     }
     function renderActivityLog() {
@@ -4722,9 +4920,18 @@
           const u = loadPinUsers();
           const removed = u.splice(idx, 1)[0];
           savePinUsers(u);
-          if (removed && getActiveUserName() === removed.name) setActiveUserName(u[0] ? u[0].name : '');
+          if (removed && removed.name) {
+            const tombs = loadTombstones();
+            const uid = userMetaId(removed.name);
+            const dt = (typeof nextTs === 'function') ? nextTs() : new Date().toISOString();
+            const ex = tombs.find(t => t && t.id === uid);
+            if (ex) ex.deletedAt = dt; else tombs.push({ id: uid, deletedAt: dt });
+            saveTombstones(tombs);
+            if (getActiveUserName() === removed.name) setActiveUserName(u[0] ? u[0].name : '');
+          }
           renderPinUsersUI();
-          showToast('Removed PIN user');
+          if (typeof scheduleSync === 'function') { markSyncPending(true); scheduleSync(150); }
+          showToast('Removed team user');
         });
       });
     }
@@ -4735,8 +4942,16 @@
       if (!name) { showToast('Enter a name'); return; }
       if (pin && !/^\d{4}$/.test(pin)) { showToast('PIN must be 4 digits (or leave blank)'); return; }
       const users = loadPinUsers().filter(u => u.name.toLowerCase() !== name.toLowerCase());
-      users.push({ name, pin: pin || '' });
+      const tsNow = (typeof nextTs === 'function') ? nextTs() : new Date().toISOString();
+      users.push({ name, pin: pin || '', updatedAt: tsNow });
       savePinUsers(users);
+      // Clear any previous deletion tombstone if re-adding the same name
+      if (typeof loadTombstones === 'function' && typeof saveTombstones === 'function') {
+        const uid = userMetaId(name);
+        const tombs = loadTombstones().filter(t => t && t.id !== uid);
+        saveTombstones(tombs);
+      }
+      if (typeof scheduleSync === 'function') { markSyncPending(true); scheduleSync(150); }
       if (!getActiveUserName()) setActiveUserName(name);
       document.getElementById('pin-new-name').value = '';
       document.getElementById('pin-new-code').value = '';
@@ -4750,7 +4965,10 @@
       copyText(shareUrl, 'Added ' + name + ' — link copied!');
     });
     document.getElementById('btn-clear-activity').addEventListener('click', () => {
-      saveActivityLog([]); renderActivityLog(); showToast('Activity cleared');
+      setActivityClearedAt((typeof nextTs === 'function') ? nextTs() : new Date().toISOString());
+      saveActivityLog([]); renderActivityLog();
+      if (typeof scheduleSync === 'function') { markSyncPending(true); scheduleSync(150); }
+      showToast('Activity cleared');
     });
 
     // PIN Keypad Logic
