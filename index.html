@@ -1945,9 +1945,10 @@
           <div id="pin-users-list" style="display:flex;flex-direction:column;gap:5px;"></div>
           <div style="display:flex;gap:6px;">
             <input id="pin-new-name" type="text" placeholder="Person name" class="input" style="flex:1;font-size:13.5px;padding:8px 10px;" />
-            <input id="pin-new-code" type="tel" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" class="input tabular" style="width:108px;flex-shrink:0;font-size:13.5px;padding:8px 10px;" />
+            <input id="pin-new-code" type="tel" inputmode="numeric" maxlength="4" placeholder="PIN (optional)" class="input tabular" style="width:112px;flex-shrink:0;font-size:13.5px;padding:8px 10px;" />
             <button id="btn-add-pin-user" type="button" class="btn-small-add tap" style="height:38px;padding:0 12px;">Add</button>
           </div>
+          <p id="pin-last-link" style="margin:0;font-size:12px;color:var(--text-secondary);word-break:break-all;" class="hidden"></p>
         </div>
 
         <div class="card" style="overflow:hidden;">
@@ -3004,6 +3005,26 @@
         listEl.classList.add('cost-ledger');
         listEl.innerHTML = modalCosts.map((item, idx) => {
           const isOpen = expandedCostIdx === idx;
+          const EXP_CATS = ['', 'Tow', 'Transportation', 'Detail', 'Oil Change', 'Tires', 'Inspection', 'Engine / Repair', 'Body / Paint', 'Auction Fee', 'Parts', 'Title / Tag', 'Other'];
+          const rawLbl = String(item.label || '');
+          let curCat = item.category || '';
+          let curDesc = rawLbl;
+          if (!curCat && rawLbl) {
+            const matched = EXP_CATS.find(c => c && (rawLbl === c || rawLbl.startsWith(c + ' · ')));
+            if (matched) {
+              curCat = matched;
+              curDesc = rawLbl === matched ? '' : rawLbl.slice(matched.length + 3);
+            }
+          } else if (curCat && rawLbl.startsWith(curCat + ' · ')) {
+            curDesc = rawLbl.slice(curCat.length + 3);
+          } else if (curCat && rawLbl === curCat) {
+            curDesc = '';
+          }
+          item.category = curCat;
+          item.customDesc = curDesc;
+          const catOpts = EXP_CATS.map(c =>
+            `<option value="${escapeHtml(c)}" ${curCat === c ? 'selected' : ''}>${c || 'Choose category…'}</option>`
+          ).join('');
           const opts = PAYMENT_METHODS.map(m =>
             `<option value="${escapeHtml(m)}" ${item.paymentMethod === m ? 'selected' : ''}>${m || 'None'}</option>`
           ).join('');
@@ -3032,13 +3053,17 @@
               <div class="cost-edit-drawer">
                 <div class="cost-drawer-grid">
                   <div>
-                    <label class="cost-micro-label">Description</label>
-                    <input type="text" data-cost-field="label" data-cost-idx="${idx}" value="${escapeHtml(item.label)}" placeholder="Tires, Engine, Transport" class="input" />
+                    <label class="cost-micro-label">Expense Category</label>
+                    <select data-cost-field="category" data-cost-idx="${idx}" class="select">${catOpts}</select>
                   </div>
                   <div>
                     <label class="cost-micro-label">Amount ($)</label>
                     <input type="number" step="0.01" min="0" inputmode="decimal" data-cost-field="amount" data-cost-idx="${idx}" value="${item.amount ? item.amount : ''}" placeholder="0.00" class="input tabular" style="text-align:right;" />
                   </div>
+                </div>
+                <div>
+                  <label class="cost-micro-label">Custom Description / Notes (Optional)</label>
+                  <input type="text" data-cost-field="label" data-cost-idx="${idx}" value="${escapeHtml(item.customDesc)}" placeholder="e.g. Josh, Front brakes, Midas..." class="input" />
                 </div>
                 <div class="grid-2">
                   <div>
@@ -3078,16 +3103,36 @@
             const idx = parseInt(e.target.dataset.costIdx, 10);
             if (!modalCosts[idx]) return;
             const f = e.target.dataset.costField;
-            modalCosts[idx][f] = f === 'amount' ? parseMoney(e.target.value) : e.target.value;
-            if (f === 'label') {
+            if (f === 'amount') {
+              modalCosts[idx].amount = parseMoney(e.target.value);
+            } else if (f === 'label') {
+              modalCosts[idx].customDesc = e.target.value;
+              const c = modalCosts[idx].category || '';
+              const d = e.target.value.trim();
+              modalCosts[idx].label = c && d ? (c + ' · ' + d) : (c || d);
               const tEl = listEl.querySelector(`[data-sum-title="${idx}"]`);
               if (tEl) tEl.textContent = modalCosts[idx].label || 'Untitled expense';
+            } else {
+              modalCosts[idx][f] = e.target.value;
             }
             if (f === 'amount') {
               const aEl = listEl.querySelector(`[data-sum-amt="${idx}"]`);
               if (aEl) aEl.textContent = formatUSD(modalCosts[idx].amount);
             }
             updateModalProfitPreview();
+          });
+        });
+
+        listEl.querySelectorAll('select[data-cost-field="category"]').forEach(sel => {
+          sel.addEventListener('change', e => {
+            const idx = parseInt(e.target.dataset.costIdx, 10);
+            if (!modalCosts[idx]) return;
+            const c = e.target.value;
+            modalCosts[idx].category = c;
+            const d = String(modalCosts[idx].customDesc || '').trim();
+            modalCosts[idx].label = c && d ? (c + ' · ' + d) : (c || d);
+            const tEl = listEl.querySelector(`[data-sum-title="${idx}"]`);
+            if (tEl) tEl.textContent = modalCosts[idx].label || 'Untitled expense';
           });
         });
 
@@ -4505,7 +4550,7 @@
       const btn = e.target.closest('[data-preset]');
       if (!btn) return;
       const label = btn.dataset.preset;
-      modalCosts.push({ id: 'c-' + Date.now() + '-' + Math.floor(Math.random() * 1000), label, amount: 0, paymentMethod: '', checkNumber: '' });
+      modalCosts.push({ id: 'c-' + Date.now() + '-' + Math.floor(Math.random() * 1000), category: label, customDesc: '', label, amount: 0, paymentMethod: '', checkNumber: '' });
       expandedCostIdx = modalCosts.length - 1;
       renderModalCosts();
       setTimeout(() => {
@@ -4537,15 +4582,42 @@
     }
 
     document.getElementById('btn-check-recalls').addEventListener('click', async () => {
-      const y = (document.getElementById('field-year').value || '').trim();
-      const mk = (document.getElementById('field-make').value || '').trim();
-      const md = (document.getElementById('field-model').value || '').trim().split(/\s+/)[0];
+      let y = (document.getElementById('field-year').value || '').trim();
+      let mk = (document.getElementById('field-make').value || '').trim();
+      let md = (document.getElementById('field-model').value || '').trim();
+      const vin = (document.getElementById('field-vin').value || '').trim().toUpperCase();
       const subEl = document.getElementById('modal-recall-sub');
-      if (!y || !mk || !md) { showToast('Enter Year, Make & Model first'); return; }
       subEl.textContent = 'Checking NHTSA…';
+      if (!navigator.onLine) {
+        subEl.textContent = 'Offline — connect to check recalls';
+        showToast('Offline — turn on Wi-Fi or cellular');
+        return;
+      }
       try {
-        const url = `https://api.nhtsa.dot.gov/recalls/recallsByVehicle?make=${encodeURIComponent(mk)}&model=${encodeURIComponent(md)}&modelYear=${encodeURIComponent(y)}`;
-        const r = await fetch(url);
+        // If we have a 17-digit VIN, resolve exact official Year/Make/Model first
+        if (vin.length === 17) {
+          try {
+            const vr = await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/${encodeURIComponent(vin)}?format=json`);
+            if (vr.ok) {
+              const vd = await vr.json();
+              const row = vd && vd.Results && vd.Results[0];
+              if (row && row.ModelYear && row.Make && row.Model) {
+                y = String(row.ModelYear).trim();
+                mk = String(row.Make).trim();
+                md = String(row.Model).trim();
+              }
+            }
+          } catch (_) {}
+        }
+        const mdShort = md.split(/\s+/)[0];
+        if (!y || !mk || !mdShort) { showToast('Enter Year, Make & Model first'); subEl.textContent = 'Free NHTSA check'; return; }
+        let url = `https://api.nhtsa.dot.gov/recalls/recallsByVehicle?make=${encodeURIComponent(mk)}&model=${encodeURIComponent(md)}&modelYear=${encodeURIComponent(y)}`;
+        let r = await fetch(url);
+        if (!r.ok && md !== mdShort) {
+          url = `https://api.nhtsa.dot.gov/recalls/recallsByVehicle?make=${encodeURIComponent(mk)}&model=${encodeURIComponent(mdShort)}&modelYear=${encodeURIComponent(y)}`;
+          r = await fetch(url);
+        }
+        if (!r.ok) throw new Error('HTTP ' + r.status);
         const data = await r.json();
         const results = Array.isArray(data.results) ? data.results : [];
         const obj = {
@@ -4563,8 +4635,8 @@
         }
         renderRecallResult(obj);
       } catch (e) {
-        subEl.textContent = 'Offline — connect to check recalls';
-        showToast('Need internet for NHTSA Recall check');
+        subEl.textContent = 'Recall lookup blocked by network — try Safari refresh';
+        showToast('Could not reach NHTSA (' + (e && e.message ? e.message : 'network') + ')');
       }
     });
 
@@ -4619,19 +4691,31 @@
       if (!list || !sub || !lockBtn) return;
       const users = loadPinUsers();
       const active = getActiveUserName();
+      const hasAnyPin = users.some(u => u.pin && /^\d{4}$/.test(u.pin));
       if (!users.length) {
-        sub.textContent = 'No PIN lock set';
+        sub.textContent = active ? 'Signed in as ' + active : 'Add names to get shareable links';
         lockBtn.classList.add('hidden');
         list.innerHTML = '';
         return;
       }
-      sub.textContent = active ? 'Signed in as ' + active : 'Locked · ' + users.length + ' user' + (users.length === 1 ? '' : 's');
-      lockBtn.classList.remove('hidden');
-      list.innerHTML = users.map((u, i) => `
-        <div class="pin-user-row">
-          <span><strong>${escapeHtml(u.name)}</strong> ${u.name === active ? '<span style="color:var(--green);font-size:12px;">● Active</span>' : ''}</span>
-          <button type="button" class="link-btn tap" data-del-pin="${i}" style="color:var(--red);font-size:12.5px;font-weight:600;">Remove</button>
-        </div>`).join('');
+      sub.textContent = active ? 'Signed in as ' + active : (users.length + ' team user' + (users.length === 1 ? '' : 's'));
+      lockBtn.classList.toggle('hidden', !hasAnyPin);
+      const baseUrl = location.origin + location.pathname;
+      list.innerHTML = users.map((u, i) => {
+        const shareUrl = baseUrl + '?user=' + encodeURIComponent(u.name);
+        const pinTag = u.pin ? ' · PIN set' : '';
+        return `
+        <div class="pin-user-row" style="gap:8px;">
+          <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>${escapeHtml(u.name)}</strong><span style="color:var(--text-tertiary);font-size:11.5px;">${pinTag}</span> ${u.name === active ? '<span style="color:var(--green);font-size:11.5px;">●</span>' : ''}</span>
+          <span style="display:inline-flex;gap:10px;flex-shrink:0;">
+            <button type="button" class="link-btn tap" data-copy-user-link="${escapeHtml(shareUrl)}" style="color:var(--accent);font-size:12.5px;font-weight:700;">Copy Link</button>
+            <button type="button" class="link-btn tap" data-del-pin="${i}" style="color:var(--red);font-size:12.5px;font-weight:600;">Remove</button>
+          </span>
+        </div>`;
+      }).join('');
+      list.querySelectorAll('[data-copy-user-link]').forEach(b => {
+        b.addEventListener('click', () => copyText(b.dataset.copyUserLink, 'Personal link copied!'));
+      });
       list.querySelectorAll('[data-del-pin]').forEach(b => {
         b.addEventListener('click', () => {
           const idx = parseInt(b.dataset.delPin, 10);
@@ -4649,15 +4733,21 @@
       const name = document.getElementById('pin-new-name').value.trim();
       const pin = document.getElementById('pin-new-code').value.trim();
       if (!name) { showToast('Enter a name'); return; }
-      if (!/^\d{4}$/.test(pin)) { showToast('Enter a 4-digit PIN'); return; }
-      const users = loadPinUsers().filter(u => u.pin !== pin);
-      users.push({ name, pin });
+      if (pin && !/^\d{4}$/.test(pin)) { showToast('PIN must be 4 digits (or leave blank)'); return; }
+      const users = loadPinUsers().filter(u => u.name.toLowerCase() !== name.toLowerCase());
+      users.push({ name, pin: pin || '' });
       savePinUsers(users);
-      setActiveUserName(name);
+      if (!getActiveUserName()) setActiveUserName(name);
       document.getElementById('pin-new-name').value = '';
       document.getElementById('pin-new-code').value = '';
       renderPinUsersUI();
-      showToast('Added PIN for ' + name);
+      const shareUrl = location.origin + location.pathname + '?user=' + encodeURIComponent(name);
+      const linkEl = document.getElementById('pin-last-link');
+      if (linkEl) {
+        linkEl.textContent = 'Share link for ' + name + ': ' + shareUrl;
+        linkEl.classList.remove('hidden');
+      }
+      copyText(shareUrl, 'Added ' + name + ' — link copied!');
     });
     document.getElementById('btn-clear-activity').addEventListener('click', () => {
       saveActivityLog([]); renderActivityLog(); showToast('Activity cleared');
@@ -4672,7 +4762,7 @@
       });
     }
     function openPinLock() {
-      const users = loadPinUsers();
+      const users = loadPinUsers().filter(u => u.pin && /^\d{4}$/.test(u.pin));
       if (!users.length) return;
       pinBuffer = '';
       updatePinDots(false);
@@ -4686,7 +4776,7 @@
         pinBuffer += btn.dataset.pdigit;
         updatePinDots(false);
         if (pinBuffer.length === 4) {
-          const users = loadPinUsers();
+          const users = loadPinUsers().filter(u => u.pin && /^\d{4}$/.test(u.pin));
           const hit = users.find(u => u.pin === pinBuffer);
           if (hit) {
             setActiveUserName(hit.name);
@@ -4714,9 +4804,18 @@
       });
     });
 
+    // Auto-identify person when opened via personal share link (?user=Name)
+    try {
+      const params = new URLSearchParams(location.search);
+      const urlUser = (params.get('user') || '').trim();
+      if (urlUser) {
+        setActiveUserName(urlUser);
+        showToast('Signed in as ' + urlUser);
+      }
+    } catch (e) {}
     renderPinUsersUI();
     renderActivityLog();
-    if (loadPinUsers().length > 0) openPinLock();
+    if (loadPinUsers().some(u => u.pin && /^\d{4}$/.test(u.pin))) openPinLock();
 
   </script>
 </body>
