@@ -2289,7 +2289,27 @@
             <button id="btn-check-recalls" type="button" class="btn-small-add tap" style="white-space:nowrap;flex-shrink:0;height:34px;padding:0 14px;">Check Recalls</button>
           </div>
           <div id="modal-recall-result" class="recall-result hidden"></div>
-          
+        </div>
+
+        <div id="modal-warranty-box" class="recall-box hidden">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div>
+              <p style="margin:0;font-size:14.5px;font-weight:700;">Extended Warranty</p>
+              <p id="modal-warranty-sub" style="margin:1px 0 0;font-size:12px;color:var(--text-secondary);">Track coverage &amp; estimate factory term</p>
+            </div>
+            <button id="btn-check-warranty" type="button" class="btn-small-add tap" style="white-space:nowrap;flex-shrink:0;height:34px;padding:0 12px;">Estimate</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+            <select id="field-warranty-status" class="input" style="font-size:13.5px;padding:8px 10px;">
+              <option value="">None / Unknown</option>
+              <option value="Factory">Factory Warranty</option>
+              <option value="Extended">Extended Warranty</option>
+              <option value="Eligible">Eligible / Quote</option>
+              <option value="Expired">Expired</option>
+            </select>
+            <input id="field-warranty-exp" type="text" placeholder="Exp (date or miles)" class="input" style="font-size:13.5px;padding:8px 10px;" />
+          </div>
+          <input id="field-warranty-provider" type="text" placeholder="Provider / plan (e.g. CarShield, OEM CPO)" class="input" style="font-size:13.5px;padding:8px 10px;" />
         </div>
 
         <button id="modal-delete" type="button" class="btn-danger tap hidden">Delete Vehicle</button>
@@ -2523,6 +2543,11 @@
         chkDetail: !!v.chkDetail,
         chkListed: !!v.chkListed,
         recallInfo: v.recallInfo || null,
+        warranty: v.warranty && typeof v.warranty === 'object' ? {
+          status: String(v.warranty.status || ''),
+          provider: String(v.warranty.provider || ''),
+          exp: String(v.warranty.exp || '')
+        } : null,
         lastEditedBy: String(v.lastEditedBy || ''),
         lastAction: String(v.lastAction || '')
       };
@@ -3373,6 +3398,7 @@
       document.getElementById('chk-title').checked = false;
       syncChecklistPillUI();
       document.getElementById('modal-recall-box').classList.add('hidden');
+      const wbA = document.getElementById('modal-warranty-box'); if (wbA) wbA.classList.add('hidden');
       document.getElementById('modal-profit-box').classList.add('hidden');
       updateVinCounter();
       setDecodeStatus('');
@@ -3408,6 +3434,19 @@
       document.getElementById('chk-title').checked = !!v.chkTitle;
       syncChecklistPillUI();
       document.getElementById('modal-recall-box').classList.remove('hidden');
+      const wbE = document.getElementById('modal-warranty-box');
+      if (wbE) {
+        wbE.classList.remove('hidden');
+        const w = v.warranty || {};
+        const ws = document.getElementById('field-warranty-status');
+        const wp = document.getElementById('field-warranty-provider');
+        const we = document.getElementById('field-warranty-exp');
+        const wsub = document.getElementById('modal-warranty-sub');
+        if (ws) ws.value = w.status || '';
+        if (wp) wp.value = w.provider || '';
+        if (we) we.value = w.exp || '';
+        if (wsub) wsub.textContent = w.status ? (w.status + (w.exp ? ' · Exp ' + w.exp : '')) : 'Track coverage & estimate factory term';
+      }
       renderRecallResult(v.recallInfo || null);
       const leEl = document.getElementById('modal-last-edited');
       if (leEl) {
@@ -3445,6 +3484,11 @@
         partnerSplit: document.getElementById('field-split-pct').value,
         chkTitle: document.getElementById('chk-title').checked,
         recallInfo: (id && state.vehicles.find(x => x.id === id) ? state.vehicles.find(x => x.id === id).recallInfo : null),
+        warranty: {
+          status: (document.getElementById('field-warranty-status') || {}).value || '',
+          provider: ((document.getElementById('field-warranty-provider') || {}).value || '').trim(),
+          exp: ((document.getElementById('field-warranty-exp') || {}).value || '').trim()
+        },
         lastEditedBy: (typeof getActiveUserName === 'function' && getActiveUserName()) ? getActiveUserName() : ((typeof loadPinUsers === 'function' && loadPinUsers()[0]) ? loadPinUsers()[0].name : 'Main Device'),
         lastAction: (id ? 'Updated ' : 'Added ') + name,
         updatedAt: new Date().toISOString()
@@ -4344,7 +4388,7 @@
         if (!lv || rvClean.updatedAt > String(lv.updatedAt || '')) {
           const myName = (typeof getActiveUserName === 'function') ? getActiveUserName() : '';
           if (rvClean.lastEditedBy && rvClean.lastEditedBy !== myName && typeof pushActivity === 'function') {
-            pushActivity(rvClean.lastEditedBy, rvClean.lastAction || ('Updated ' + rvClean.vehicle), true, true);
+            pushActivity(rvClean.lastEditedBy, rvClean.lastAction || ('Updated ' + rvClean.vehicle), true, true, rvClean.updatedAt);
             showToast('🔔 ' + rvClean.lastEditedBy + ': ' + (rvClean.lastAction || rvClean.vehicle));
           }
           localMap[rvClean.id] = rvClean;
@@ -4403,8 +4447,9 @@
         };
         localLog.forEach(addItem);
         remoteActivity.items.forEach(addItem);
-        combined.sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
-        const trimmed = combined.slice(0, 30);
+        const trimmed = (typeof dedupeActivityList === 'function')
+          ? dedupeActivityList(combined)
+          : combined.sort((a, b) => String(b.ts).localeCompare(String(a.ts))).slice(0, 30);
         const prevSig = localLog.slice(0, 30).map(i => i.ts + '|' + i.text).join(';');
         const nextSig = trimmed.map(i => i.ts + '|' + i.text).join(';');
         if (prevSig !== nextSig) {
@@ -4835,6 +4880,28 @@
       }, 40);
     });
 
+
+    // Extended Warranty quick estimator (typical 3yr/36k bumper & 5yr/60k powertrain)
+    (function(){
+      const btn = document.getElementById('btn-check-warranty');
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        const yr = parseInt((document.getElementById('field-year').value || '').trim(), 10);
+        const sub = document.getElementById('modal-warranty-sub');
+        if (!yr || yr < 1980 || yr > 2035) { showToast('Enter vehicle year first'); return; }
+        const curYr = new Date().getFullYear();
+        const age = curYr - yr;
+        const b2bEnd = yr + 3;
+        const ptEnd = yr + 5;
+        let msg = '';
+        if (age <= 3) msg = `Est. Factory ~${b2bEnd} (B2B) / ${ptEnd} (Powertrain)`;
+        else if (age <= 5) msg = `B2B likely ended · Est. Powertrain ~${ptEnd} (check miles)`;
+        else msg = `Likely out of factory term — confirm via OEM/provider`;
+        if (sub) sub.textContent = msg;
+        showToast('Estimate updated (verify with OEM/provider)');
+      });
+    })();
+
     // 3. Free NHTSA Recall Check
     function renderRecallResult(summaryObj) {
       const resEl = document.getElementById('modal-recall-result');
@@ -4948,12 +5015,34 @@
     function setActivityClearedAt(ts) {
       try { localStorage.setItem(ACTIVITY_KEY + '_cleared', ts || ''); } catch (e) {}
     }
-    function pushActivity(who, text, isRemote, skipSync) {
-      const log = loadActivityLog();
+    function dedupeActivityList(arr) {
+      const sorted = (Array.isArray(arr) ? arr : [])
+        .filter(it => it && it.text && it.ts)
+        .slice()
+        .sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
+      const out = [];
+      for (let i = 0; i < sorted.length; i++) {
+        const it = sorted[i];
+        const tMs = Date.parse(it.ts) || 0;
+        const keyWho = String(it.who || '').trim().toLowerCase();
+        const keyTxt = String(it.text || '').trim().toLowerCase();
+        const dup = out.find(ex => {
+          if (String(ex.who || '').trim().toLowerCase() !== keyWho) return false;
+          if (String(ex.text || '').trim().toLowerCase() !== keyTxt) return false;
+          const exMs = Date.parse(ex.ts) || 0;
+          return Math.abs(exMs - tMs) <= 120000;
+        });
+        if (!dup) out.push(it);
+      }
+      return out.slice(0, 30);
+    }
+    function pushActivity(who, text, isRemote, skipSync, customTs) {
+      const log = (typeof dedupeActivityList === 'function') ? dedupeActivityList(loadActivityLog()) : loadActivityLog();
       const activeName = (typeof getActiveUserName === 'function') ? getActiveUserName() : '';
       const displayWho = (!isRemote && who === 'You' && activeName) ? activeName : (who || activeName || 'Device');
-      log.unshift({ who: displayWho, text, ts: new Date().toISOString(), remote: !!isRemote });
-      saveActivityLog(log);
+      const entryTs = customTs ? String(customTs) : new Date().toISOString();
+      const merged = dedupeActivityList([{ who: displayWho, text, ts: entryTs, remote: !!isRemote }, ...log]);
+      saveActivityLog(merged);
       renderActivityLog();
       if (isRemote) {
         const dot = document.getElementById('data-tab-dot');
