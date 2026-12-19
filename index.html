@@ -2166,6 +2166,850 @@
       box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.16) !important;
     }
 
+  
+    /* === Fancy Cross Country Logo === */
+    .cc-logo {
+      display: inline-flex; align-items: center; gap: 7px;
+      cursor: pointer; user-select: none;
+    }
+    .cc-crest-svg { width: 28px; height: 25px; flex-shrink: 0; }
+    .cc-word-wrap { display: inline-flex; align-items: baseline; gap: 5px; }
+    .cc-logo-word {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 16.5px; font-weight: 700; letter-spacing: 0.12em;
+      color: var(--text);
+    }
+    .cc-logo-sub {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.11em;
+      color: var(--accent);
+    }
+
+    /* === Lot Aging Pills === */
+    .aging-bar {
+      display: flex; align-items: center; gap: 6px;
+      padding: 0 2px;
+    }
+    .aging-bar.hidden { display: none !important; }
+    .aging-pill {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .aging-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .aging-pill.warn { color: #B45309; border-color: rgba(217,119,6,0.28); background: rgba(217,119,6,0.09); }
+    .aging-pill.warn.active { background: #D97706; border-color: #D97706; color: #fff; }
+    .aging-pill.crit { color: #DC2626; border-color: rgba(220,38,38,0.28); background: rgba(220,38,38,0.09); }
+    .aging-pill.crit.active { background: #DC2626; border-color: #DC2626; color: #fff; }
+
+    /* === Photo Upload Thumbnail === */
+    .vphoto-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .vphoto-thumb-wrap {
+      display: flex; align-items: center; gap: 10px; margin-top: 8px;
+    }
+    .vphoto-thumb-wrap.hidden { display: none !important; }
+    .vphoto-thumb {
+      width: 68px; height: 52px; border-radius: 10px; object-fit: cover;
+      border: 1px solid var(--border); cursor: pointer;
+    }
+
+    /* === Expenses by Category Bars === */
+    .cat-exp-row { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+    .cat-exp-row:last-child { border-bottom: 0; }
+    .cat-exp-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 13.5px; margin-bottom: 5px; }
+    .cat-exp-track { height: 7px; border-radius: 999px; background: rgba(15,23,42,0.07); overflow: hidden; }
+    html.dark .cat-exp-track { background: rgba(255,255,255,0.1); }
+    .cat-exp-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+
+    /* === Deal Sheet Modal & Print === */
+    .ds-modal-bg {
+      position: fixed; inset: 0; z-index: 10000;
+      background: rgba(0,0,0,0.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    .ds-modal-bg.hidden { display: none !important; }
+    .ds-card {
+      width: 100%; max-width: 410px; max-height: 88vh; overflow-y: auto;
+      background: var(--card, #fff); border-radius: 20px; padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+    }
+    .ds-line { display: flex; justify-content: space-between; padding: 7px 0; font-size: 13.5px; border-bottom: 1px solid var(--border); }
+    .ds-line:last-child { border-bottom: 0; }
+    .ds-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+    @media print {
+      body > *:not(#deal-sheet-modal) { display: none !important; }
+      #deal-sheet-modal { position: static !important; background: #fff !important; padding: 0 !important; }
+      #deal-sheet-modal .ds-card { box-shadow: none !important; border: 1px solid #ddd !important; max-width: none !important; }
+      #deal-sheet-modal .ds-no-print { display: none !important; }
+    }
+
+  
+    /* === Collapsible Recalls Dropdown === */
+    .recall-dd { width: 100%; }
+    .recall-dd-sum {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--amber, #B45309);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 4px 2px;
+      user-select: none;
+    }
+    .recall-dd-sum::-webkit-details-marker { display: none; }
+    .recall-dd-hint {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .recall-dd[open] .recall-dd-hint { color: var(--accent); }
+    .recall-dd-body { padding-top: 4px; }
+
+  
+    /* === Swipe-to-Reveal Actions on Listings (Edit / Copy VIN / Delete) === */
+    .swipe-row {
+      position: relative;
+      overflow: hidden;
+      border-radius: 15px;
+      touch-action: pan-y;
+    }
+    .ledger-card .swipe-row {
+      border-radius: 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .ledger-card .swipe-row:last-child { border-bottom: 0; }
+    .swipe-actions {
+      position: absolute;
+      top: 0; right: 0; bottom: 0;
+      width: 210px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 1;
+    }
+    .swipe-btn {
+      border: 0;
+      color: #fff;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+    .swipe-btn svg { width: 16px; height: 16px; }
+    .swipe-edit { background: var(--accent, #2563EB); }
+    .swipe-vin { background: #475569; }
+    .swipe-del { background: #DC2626; }
+    .swipe-content {
+      position: relative;
+      z-index: 2;
+      background: var(--card, #fff);
+      transform: translateX(0px);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .swipe-row.swiping .swipe-content { transition: none; }
+    .swipe-row.open .swipe-content { transform: translateX(-210px); }
+    .swipe-content > .vehicle-card,
+    .swipe-content > .v-card { margin: 0 !important; box-shadow: none !important; }
+    .swipe-row:not(.in-ledger) {
+      box-shadow: var(--shadow-soft, 0 2px 12px rgba(15,23,42,0.045));
+    }
+
+  
+    /* === Sleek Expenses Ledger: Category Badges, Colored Payment Pills & Swipe-to-Delete === */
+    .exp-cat-badge {
+      width: 26px; height: 26px; border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 12px; font-weight: 700;
+    }
+    .cost-pay-pill.pay-zelle { background: rgba(139, 92, 246, 0.14) !important; color: #7C3AED !important; }
+    html.dark .cost-pay-pill.pay-zelle { background: rgba(167, 139, 250, 0.2) !important; color: #C4B5FD !important; }
+    .cost-pay-pill.pay-card { background: rgba(59, 130, 246, 0.14) !important; color: #1D4ED8 !important; }
+    html.dark .cost-pay-pill.pay-card { background: rgba(96, 165, 250, 0.2) !important; color: #93C5FD !important; }
+    .cost-pay-pill.pay-cash { background: rgba(16, 185, 129, 0.14) !important; color: #047857 !important; }
+    html.dark .cost-pay-pill.pay-cash { background: rgba(52, 211, 153, 0.2) !important; color: #6EE7B7 !important; }
+    .cost-pay-pill.pay-check { background: rgba(245, 158, 11, 0.16) !important; color: #B45309 !important; }
+    html.dark .cost-pay-pill.pay-check { background: rgba(251, 191, 36, 0.22) !important; color: #FCD34D !important; }
+    .cost-note-inline { font-size: 12px; color: var(--text-secondary); font-weight: 400; margin-right: 4px; }
+    .cost-swipe-wrap { position: relative; overflow: hidden; touch-action: pan-y; }
+    .cost-swipe-del-bg {
+      position: absolute; top: 0; right: 0; bottom: 0; width: 78px;
+      background: #DC2626; color: #fff; border: 0;
+      font-family: inherit; font-size: 12px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      cursor: pointer; z-index: 1;
+    }
+    .cost-swipe-fg {
+      position: relative; z-index: 2; background: var(--card, #fff);
+      transform: translateX(0px);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cost-swipe-wrap.swiping .cost-swipe-fg { transition: none; }
+    .cost-swipe-wrap.open .cost-swipe-fg { transform: translateX(-78px); }
+
+  
+    /* === Single-row Year / Make / Model inside vehicle modal === */
+    .ymm-grid {
+      display: grid !important;
+      grid-template-columns: 74px minmax(0, 1fr) minmax(0, 1.25fr) !important;
+      gap: 8px !important;
+      align-items: end !important;
+    }
+    .ymm-grid > div { min-width: 0 !important; }
+    .ymm-grid .field-label {
+      display: block !important;
+      margin-bottom: 4px !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+    .ymm-grid .input {
+      width: 100% !important;
+      min-width: 0 !important;
+      padding-left: 10px !important;
+      padding-right: 10px !important;
+      box-sizing: border-box !important;
+    }
+
+    /* === Settings Gear Sheet === */
+    #btn-settings-top svg { width: 17px; height: 17px; display: block; }
+    .settings-overlay {
+      position: fixed; inset: 0; z-index: 950;
+      background: rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      display: flex; align-items: flex-end; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .settings-overlay.open { opacity: 1; pointer-events: auto; }
+    .settings-sheet {
+      width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto;
+      background: var(--card, #FFFFFF);
+      color: var(--text, #0A0A0C);
+      border-radius: 22px 22px 0 0;
+      padding: 10px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.24);
+      transform: translateY(100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .settings-overlay.open .settings-sheet { transform: translateY(0); }
+    .settings-handle {
+      width: 38px; height: 4px; border-radius: 99px;
+      background: var(--border, rgba(60,60,67,0.22));
+      margin: 2px auto 12px;
+    }
+    .settings-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .settings-title {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 18px; font-weight: 700; letter-spacing: -0.02em; margin: 0;
+    }
+    .settings-close {
+      width: 32px; height: 32px; border-radius: 99px; border: 0;
+      background: var(--fill, rgba(118,118,128,0.12));
+      color: var(--text-secondary, #636366);
+      font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .settings-sec { margin-bottom: 18px; }
+    .settings-sec:last-child { margin-bottom: 2px; }
+    .settings-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--text-tertiary, #8E8E93);
+      margin: 0 0 8px 2px;
+    }
+    .settings-seg {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      padding: 4px; border-radius: 12px;
+      background: var(--fill, rgba(118,118,128,0.12));
+    }
+    .settings-seg button {
+      border: 0; border-radius: 9px; padding: 8px 6px;
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      background: transparent; color: var(--text-secondary, #636366);
+      cursor: pointer; transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .settings-seg button.active {
+      background: var(--card, #FFFFFF); color: var(--text, #0A0A0C);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+    html.dark .settings-seg button.active {
+      background: var(--card-elevated, #2C2C2E); color: #F5F5F7;
+    }
+    .theme-swatch-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+    }
+    .theme-swatch-btn {
+      position: relative;
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 13px;
+      border: 1.5px solid var(--border, rgba(60,60,67,0.12));
+      background: var(--bg, #F2F2F7);
+      color: var(--text, #0A0A0C);
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      text-align: left; cursor: pointer;
+      transition: border-color 0.16s ease, transform 0.12s ease, background 0.16s ease;
+    }
+    .theme-swatch-btn:active { transform: scale(0.98); }
+    .theme-swatch-btn.active {
+      border-color: var(--accent, #2563EB);
+      background: var(--accent-soft, rgba(37,99,235,0.10));
+    }
+    .theme-dot {
+      width: 22px; height: 22px; border-radius: 99px; flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12), 0 2px 6px rgba(0,0,0,0.14);
+    }
+    .theme-swatch-name {
+      flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .theme-check {
+      width: 16px; height: 16px; color: var(--accent, #2563EB); flex-shrink: 0;
+      opacity: 0; transition: opacity 0.15s ease;
+    }
+    .theme-swatch-btn.active .theme-check { opacity: 1; }
+    .settings-row-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 13px; border: 0; border-bottom: 1px solid var(--border, rgba(60,60,67,0.09));
+      background: transparent; color: var(--text, #0A0A0C);
+      font-family: inherit; font-size: 14px; font-weight: 600;
+      cursor: pointer; text-align: left;
+    }
+    .settings-row-btn:last-child { border-bottom: 0; }
+    .settings-card-group {
+      border-radius: 14px; overflow: hidden;
+      border: 1px solid var(--border, rgba(60,60,67,0.10));
+      background: var(--bg, #F2F2F7);
+    }
+    .settings-row-left { display: flex; align-items: center; gap: 10px; }
+    .settings-row-icon {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--accent-soft, rgba(37,99,235,0.12));
+      color: var(--accent, #2563EB);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .settings-row-sub {
+      display: block; font-size: 11px; font-weight: 500;
+      color: var(--text-tertiary, #8E8E93); margin-top: 1px;
+    }
+    .settings-toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 13px; margin-top: 8px;
+      border-radius: 14px;
+      border: 1px solid var(--border, rgba(60,60,67,0.10));
+      background: var(--bg, #F2F2F7);
+      font-size: 14px; font-weight: 600;
+    }
+    .settings-pill-switch {
+      position: relative; width: 44px; height: 26px; border-radius: 99px;
+      border: 0; background: var(--fill, rgba(118,118,128,0.28));
+      cursor: pointer; transition: background 0.18s ease; flex-shrink: 0; padding: 0;
+    }
+    .settings-pill-switch.on { background: var(--accent, #2563EB); }
+    .settings-pill-switch::after {
+      content: ''; position: absolute; top: 3px; left: 3px;
+      width: 20px; height: 20px; border-radius: 99px;
+      background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.22);
+      transition: transform 0.18s ease;
+    }
+    .settings-pill-switch.on::after { transform: translateX(18px); }
+
+    /* === Alternate Color Themes (override Brand Default when selected) === */
+    html[data-palette="emerald"] {
+      --accent: #059669 !important;
+      --accent-soft: rgba(5, 150, 105, 0.12) !important;
+      --accent-bg: rgba(5, 150, 105, 0.12) !important;
+    }
+    html.dark[data-palette="emerald"] {
+      --accent: #34D399 !important;
+      --accent-soft: rgba(52, 211, 153, 0.18) !important;
+      --accent-bg: rgba(52, 211, 153, 0.18) !important;
+    }
+    html[data-palette="emerald"] .btn-add, html[data-palette="emerald"] .btn-small-add {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.22) !important;
+      color: #FFFFFF !important;
+    }
+    html[data-palette="emerald"] .brand-dot { background: #059669 !important; box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15) !important; }
+
+    html[data-palette="indigo"] {
+      --accent: #4F46E5 !important;
+      --accent-soft: rgba(79, 70, 229, 0.12) !important;
+      --accent-bg: rgba(79, 70, 229, 0.12) !important;
+    }
+    html.dark[data-palette="indigo"] {
+      --accent: #818CF8 !important;
+      --accent-soft: rgba(129, 140, 248, 0.18) !important;
+      --accent-bg: rgba(129, 140, 248, 0.18) !important;
+    }
+    html[data-palette="indigo"] .btn-add, html[data-palette="indigo"] .btn-small-add {
+      background: linear-gradient(135deg, #4F46E5 0%, #4338CA 100%) !important;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.22) !important;
+      color: #FFFFFF !important;
+    }
+    html[data-palette="indigo"] .brand-dot { background: #4F46E5 !important; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15) !important; }
+
+    html[data-palette="crimson"] {
+      --accent: #DC2626 !important;
+      --accent-soft: rgba(220, 38, 38, 0.12) !important;
+      --accent-bg: rgba(220, 38, 38, 0.12) !important;
+    }
+    html.dark[data-palette="crimson"] {
+      --accent: #F87171 !important;
+      --accent-soft: rgba(248, 113, 113, 0.18) !important;
+      --accent-bg: rgba(248, 113, 113, 0.18) !important;
+    }
+    html[data-palette="crimson"] .btn-add, html[data-palette="crimson"] .btn-small-add {
+      background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%) !important;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.22) !important;
+      color: #FFFFFF !important;
+    }
+    html[data-palette="crimson"] .brand-dot { background: #DC2626 !important; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15) !important; }
+
+    html[data-palette="copper"] {
+      --accent: #EA580C !important;
+      --accent-soft: rgba(234, 88, 12, 0.12) !important;
+      --accent-bg: rgba(234, 88, 12, 0.12) !important;
+    }
+    html.dark[data-palette="copper"] {
+      --accent: #FB923C !important;
+      --accent-soft: rgba(251, 146, 60, 0.18) !important;
+      --accent-bg: rgba(251, 146, 60, 0.18) !important;
+    }
+    html[data-palette="copper"] .btn-add, html[data-palette="copper"] .btn-small-add {
+      background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%) !important;
+      box-shadow: 0 3px 10px rgba(234, 88, 12, 0.22) !important;
+      color: #FFFFFF !important;
+    }
+    html[data-palette="copper"] .brand-dot { background: #EA580C !important; box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15) !important; }
+
+    html[data-palette="graphite"] {
+      --accent: #18181B !important;
+      --accent-soft: rgba(24, 24, 27, 0.10) !important;
+      --accent-bg: rgba(24, 24, 27, 0.10) !important;
+    }
+    html.dark[data-palette="graphite"] {
+      --accent: #E4E4E7 !important;
+      --accent-soft: rgba(228, 228, 231, 0.16) !important;
+      --accent-bg: rgba(228, 228, 231, 0.16) !important;
+    }
+    html[data-palette="graphite"] .btn-add, html[data-palette="graphite"] .btn-small-add {
+      background: linear-gradient(135deg, #27272A 0%, #09090B 100%) !important;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22) !important;
+      color: #FFFFFF !important;
+    }
+    html.dark[data-palette="graphite"] .btn-add, html.dark[data-palette="graphite"] .btn-small-add {
+      background: linear-gradient(135deg, #F4F4F5 0%, #D4D4D8 100%) !important;
+      color: #0A0A0C !important;
+      box-shadow: 0 3px 10px rgba(255, 255, 255, 0.12) !important;
+    }
+    html[data-palette="graphite"] .brand-dot { background: #27272A !important; box-shadow: 0 0 0 3px rgba(39, 39, 42, 0.15) !important; }
+    html.dark[data-palette="graphite"] .brand-dot { background: #E4E4E7 !important; box-shadow: 0 0 0 3px rgba(228, 228, 231, 0.18) !important; }
+
+    /* Sync left accent stripe, active tab & progress bars with active palette */
+    html[data-palette]:not([data-palette="brand"]) .tab-btn.active { color: var(--accent) !important; }
+    html[data-palette]:not([data-palette="brand"]) .v-row,
+    html[data-palette]:not([data-palette="brand"]) .v-card { border-left-color: var(--accent) !important; }
+    html[data-palette]:not([data-palette="brand"]) .exp-cat-bar-fill,
+    html[data-palette]:not([data-palette="brand"]) .cat-bar-fill { background: var(--accent) !important; }
+
+  
+    /* === iOS Date Input & Modal Overflow Fix === */
+    .modal-wrap, .modal, .modal-sheet, .modal-body, .modal-form,
+    #vehicle-form, #edit-extras, .edit-extra-box {
+      max-width: 100% !important;
+      overflow-x: hidden !important;
+      box-sizing: border-box !important;
+    }
+    #vehicle-form > div, #edit-extras > div, .edit-extra-box > div,
+    .modal-body > div, .grid-2 > div {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    input[type="date"], #field-date, #field-sold-date {
+      -webkit-appearance: none !important;
+      appearance: none !important;
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      height: 42px !important;
+      min-height: 42px !important;
+      line-height: 42px !important;
+      padding: 0 12px !important;
+      margin: 0 !important;
+      box-sizing: border-box !important;
+      text-align: left !important;
+      overflow: hidden !important;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+      font-size: 15px !important;
+      font-weight: 500 !important;
+    }
+    input[type="date"]::-webkit-date-and-time-value {
+      text-align: left !important;
+      display: flex !important;
+      align-items: center !important;
+      height: 100% !important;
+      min-height: 1.2em !important;
+      margin: 0 !important;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      opacity: 0.7;
+      margin-left: auto;
+    }
+    html.dark input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.85);
+    }
+
+    /* === Full-Surface Theme Pill, Badge, Control & Glow System === */
+    html[data-palette]:not([data-palette="brand"]) {
+      --pill-bg: var(--accent-soft);
+      --pill-text: var(--accent);
+    }
+    html[data-palette="emerald"] {
+      --accent: #059669 !important;
+      --accent-soft: rgba(5, 150, 105, 0.13) !important;
+      --accent-bg: rgba(5, 150, 105, 0.13) !important;
+      --accent-grad: linear-gradient(135deg, #10B981 0%, #047857 100%);
+      --accent-glow: 0 3px 12px rgba(5, 150, 105, 0.28);
+      --accent-ring: rgba(5, 150, 105, 0.26);
+      --accent-on: #FFFFFF;
+    }
+    html.dark[data-palette="emerald"] {
+      --accent: #34D399 !important;
+      --accent-soft: rgba(52, 211, 153, 0.20) !important;
+      --accent-bg: rgba(52, 211, 153, 0.20) !important;
+      --accent-grad: linear-gradient(135deg, #34D399 0%, #059669 100%);
+      --accent-glow: 0 3px 12px rgba(52, 211, 153, 0.30);
+      --accent-ring: rgba(52, 211, 153, 0.32);
+      --accent-on: #042F2E;
+    }
+    html[data-palette="indigo"] {
+      --accent: #4F46E5 !important;
+      --accent-soft: rgba(79, 70, 229, 0.13) !important;
+      --accent-bg: rgba(79, 70, 229, 0.13) !important;
+      --accent-grad: linear-gradient(135deg, #6366F1 0%, #4338CA 100%);
+      --accent-glow: 0 3px 12px rgba(79, 70, 229, 0.28);
+      --accent-ring: rgba(79, 70, 229, 0.26);
+      --accent-on: #FFFFFF;
+    }
+    html.dark[data-palette="indigo"] {
+      --accent: #818CF8 !important;
+      --accent-soft: rgba(129, 140, 248, 0.20) !important;
+      --accent-bg: rgba(129, 140, 248, 0.20) !important;
+      --accent-grad: linear-gradient(135deg, #818CF8 0%, #4F46E5 100%);
+      --accent-glow: 0 3px 12px rgba(129, 140, 248, 0.30);
+      --accent-ring: rgba(129, 140, 248, 0.32);
+      --accent-on: #0F172A;
+    }
+    html[data-palette="crimson"] {
+      --accent: #DC2626 !important;
+      --accent-soft: rgba(220, 38, 38, 0.13) !important;
+      --accent-bg: rgba(220, 38, 38, 0.13) !important;
+      --accent-grad: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%);
+      --accent-glow: 0 3px 12px rgba(220, 38, 38, 0.28);
+      --accent-ring: rgba(220, 38, 38, 0.26);
+      --accent-on: #FFFFFF;
+    }
+    html.dark[data-palette="crimson"] {
+      --accent: #F87171 !important;
+      --accent-soft: rgba(248, 113, 113, 0.20) !important;
+      --accent-bg: rgba(248, 113, 113, 0.20) !important;
+      --accent-grad: linear-gradient(135deg, #F87171 0%, #DC2626 100%);
+      --accent-glow: 0 3px 12px rgba(248, 113, 113, 0.30);
+      --accent-ring: rgba(248, 113, 113, 0.32);
+      --accent-on: #1F0909;
+    }
+    html[data-palette="copper"] {
+      --accent: #EA580C !important;
+      --accent-soft: rgba(234, 88, 12, 0.13) !important;
+      --accent-bg: rgba(234, 88, 12, 0.13) !important;
+      --accent-grad: linear-gradient(135deg, #F97316 0%, #C2410C 100%);
+      --accent-glow: 0 3px 12px rgba(234, 88, 12, 0.28);
+      --accent-ring: rgba(234, 88, 12, 0.26);
+      --accent-on: #FFFFFF;
+    }
+    html.dark[data-palette="copper"] {
+      --accent: #FB923C !important;
+      --accent-soft: rgba(251, 146, 60, 0.20) !important;
+      --accent-bg: rgba(251, 146, 60, 0.20) !important;
+      --accent-grad: linear-gradient(135deg, #FB923C 0%, #EA580C 100%);
+      --accent-glow: 0 3px 12px rgba(251, 146, 60, 0.30);
+      --accent-ring: rgba(251, 146, 60, 0.32);
+      --accent-on: #1C0D04;
+    }
+    html[data-palette="graphite"] {
+      --accent: #18181B !important;
+      --accent-soft: rgba(24, 24, 27, 0.11) !important;
+      --accent-bg: rgba(24, 24, 27, 0.11) !important;
+      --accent-grad: linear-gradient(135deg, #3F3F46 0%, #09090B 100%);
+      --accent-glow: 0 3px 12px rgba(0, 0, 0, 0.24);
+      --accent-ring: rgba(24, 24, 27, 0.22);
+      --accent-on: #FFFFFF;
+    }
+    html.dark[data-palette="graphite"] {
+      --accent: #E4E4E7 !important;
+      --accent-soft: rgba(228, 228, 231, 0.18) !important;
+      --accent-bg: rgba(228, 228, 231, 0.18) !important;
+      --accent-grad: linear-gradient(135deg, #F4F4F5 0%, #A1A1AA 100%);
+      --accent-glow: 0 3px 12px rgba(255, 255, 255, 0.14);
+      --accent-ring: rgba(228, 228, 231, 0.28);
+      --accent-on: #09090B;
+    }
+
+    /* Apply theme across ALL pills, badges, buttons, focus rings & dropdowns */
+    html[data-palette]:not([data-palette="brand"]) .btn-add,
+    html[data-palette]:not([data-palette="brand"]) .btn-small-add {
+      background: var(--accent-grad) !important;
+      color: var(--accent-on, #FFFFFF) !important;
+      box-shadow: var(--accent-glow) !important;
+    }
+    html[data-palette]:not([data-palette="brand"]) .stk-badge,
+    html[data-palette]:not([data-palette="brand"]) .costs-count-pill,
+    html[data-palette]:not([data-palette="brand"]) #btn-oem-warranty,
+    html[data-palette]:not([data-palette="brand"]) .exp-cat-badge,
+    html[data-palette]:not([data-palette="brand"]) .settings-row-icon,
+    html[data-palette]:not([data-palette="brand"]) .unused-pill-placeholder {
+      background: var(--accent-soft) !important;
+      color: var(--accent) !important;
+      border-color: var(--accent-ring) !important;
+    }
+    html[data-palette]:not([data-palette="brand"]) .aging-pill.active,
+    html[data-palette]:not([data-palette="brand"]) .status-seg-btn.active {
+      background: var(--accent-grad) !important;
+      color: var(--accent-on, #FFFFFF) !important;
+      border-color: transparent !important;
+      box-shadow: var(--accent-glow) !important;
+    }
+    html[data-palette]:not([data-palette="brand"]) .badge-stock {
+      background: var(--accent-soft) !important;
+      color: var(--accent) !important;
+      border: 1px solid var(--accent-ring) !important;
+    }
+    html[data-palette]:not([data-palette="brand"]) .modal-header button,
+    html[data-palette]:not([data-palette="brand"]) #btn-cancel,
+    html[data-palette]:not([data-palette="brand"]) #btn-save,
+    html[data-palette]:not([data-palette="brand"]) .text-btn,
+    html[data-palette]:not([data-palette="brand"]) .tab-btn.active {
+      color: var(--accent) !important;
+    }
+    html[data-palette]:not([data-palette="brand"]) .brand-dot,
+    html[data-palette]:not([data-palette="brand"]) .tab-badge-dot,
+    html[data-palette]:not([data-palette="brand"]) .settings-pill-switch.on,
+    html[data-palette]:not([data-palette="brand"]) .switch.on {
+      background: var(--accent) !important;
+    }
+    html[data-palette]:not([data-palette="brand"]) .exp-cat-bar-fill,
+    html[data-palette]:not([data-palette="brand"]) .cat-bar-fill {
+      background: var(--accent-grad) !important;
+    }
+    html[data-palette]:not([data-palette="brand"]) .v-row,
+    html[data-palette]:not([data-palette="brand"]) .v-card {
+      border-left-color: var(--accent) !important;
+    }
+    html[data-palette]:not([data-palette="brand"]) .input:focus,
+    html[data-palette]:not([data-palette="brand"]) select:focus,
+    html[data-palette]:not([data-palette="brand"]) textarea:focus {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px var(--accent-ring) !important;
+      outline: none !important;
+    }
+    html[data-palette]:not([data-palette="brand"]) .fancy-select-icon,
+    html[data-palette]:not([data-palette="brand"]) .qa-icon,
+    html[data-palette]:not([data-palette="brand"]) .bf-icon {
+      background: var(--accent-soft) !important;
+      color: var(--accent) !important;
+    }
+    html[data-palette]:not([data-palette="brand"]) .theme-swatch-btn.active {
+      border-color: var(--accent) !important;
+      background: var(--accent-soft) !important;
+      box-shadow: 0 0 0 2px var(--accent-ring) !important;
+    }
+    html[data-palette]:not([data-palette="brand"]) .settings-sheet .settings-label {
+      color: var(--accent) !important;
+      opacity: 0.85;
+    }
+
+  
+    /* === Brand Default Palette Variables (same full-surface behavior as other themes) === */
+    html[data-palette="brand"], :root {
+      --accent: #9E7014 !important;
+      --accent-soft: rgba(158, 112, 20, 0.13) !important;
+      --accent-bg: rgba(158, 112, 20, 0.13) !important;
+      --accent-grad: linear-gradient(135deg, #9E7014 0%, #7D570D 100%);
+      --accent-glow: 0 3px 12px rgba(158, 112, 20, 0.28);
+      --accent-ring: rgba(158, 112, 20, 0.26);
+      --accent-on: #FFFFFF;
+    }
+    html.dark[data-palette="brand"], html.dark {
+      --accent: #E4BE67 !important;
+      --accent-soft: rgba(228, 190, 103, 0.20) !important;
+      --accent-bg: rgba(228, 190, 103, 0.20) !important;
+      --accent-grad: linear-gradient(135deg, #E4BE67 0%, #C59A38 100%);
+      --accent-glow: 0 3px 12px rgba(228, 190, 103, 0.30);
+      --accent-ring: rgba(228, 190, 103, 0.32);
+      --accent-on: #1C1404;
+    }
+
+    /* === Unified Full-Surface Pills / Badges / Controls (including Brand Default!) === */
+    html[data-palette] .btn-add,
+    html[data-palette] .btn-small-add {
+      background: var(--accent-grad) !important;
+      color: var(--accent-on, #FFFFFF) !important;
+      box-shadow: var(--accent-glow) !important;
+    }
+    html[data-palette] .stk-badge,
+    html[data-palette] .costs-count-pill,
+    html[data-palette] #btn-oem-warranty,
+    html[data-palette] .exp-cat-badge,
+    html[data-palette] .settings-row-icon {
+      background: var(--accent-soft) !important;
+      color: var(--accent) !important;
+      border-color: var(--accent-ring) !important;
+    }
+    html[data-palette] .aging-pill.active,
+    html[data-palette] .status-seg-btn.active {
+      background: var(--accent-grad) !important;
+      color: var(--accent-on, #FFFFFF) !important;
+      border-color: transparent !important;
+      box-shadow: var(--accent-glow) !important;
+    }
+    html[data-palette] .badge-stock {
+      background: var(--accent-soft) !important;
+      color: var(--accent) !important;
+      border: 1px solid var(--accent-ring) !important;
+    }
+    html[data-palette] .modal-header button,
+    html[data-palette] #btn-cancel,
+    html[data-palette] #btn-save,
+    html[data-palette] .text-btn,
+    html[data-palette] .tab-btn.active {
+      color: var(--accent) !important;
+    }
+    html[data-palette] .brand-dot,
+    html[data-palette] .tab-badge-dot,
+    html[data-palette] .settings-pill-switch.on,
+    html[data-palette] .switch.on {
+      background: var(--accent) !important;
+    }
+    html[data-palette] .exp-cat-bar-fill,
+    html[data-palette] .cat-bar-fill {
+      background: var(--accent-grad) !important;
+    }
+    html[data-palette] .v-row,
+    html[data-palette] .v-card {
+      border-left-color: var(--accent) !important;
+    }
+    html[data-palette] .input:focus,
+    html[data-palette] select:focus,
+    html[data-palette] textarea:focus {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px var(--accent-ring) !important;
+      outline: none !important;
+    }
+    html[data-palette] .fancy-preset-icon,
+    html[data-palette] .fancy-preset-chevron,
+    html[data-palette] .fancy-select-icon,
+    html[data-palette] .qa-icon,
+    html[data-palette] .bf-icon {
+      color: var(--accent) !important;
+    }
+    html[data-palette] .fancy-preset-icon,
+    html[data-palette] .fancy-select-icon,
+    html[data-palette] .qa-icon,
+    html[data-palette] .bf-icon {
+      background: var(--accent-soft) !important;
+    }
+    html[data-palette] .theme-swatch-btn.active {
+      border-color: var(--accent) !important;
+      background: var(--accent-soft) !important;
+      box-shadow: 0 0 0 2px var(--accent-ring) !important;
+    }
+    html[data-palette] .settings-sheet .settings-label {
+      color: var(--accent) !important;
+      opacity: 0.85;
+    }
+
+    /* === Keep Title Pill Independent of Theme (neutral -> green when checked) === */
+    #chk-wrap-title {
+      background: var(--card, #FFFFFF) !important;
+      color: var(--text-secondary, #636366) !important;
+      border: 1.5px solid var(--border, rgba(60,60,67,0.16)) !important;
+      box-shadow: none !important;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease !important;
+    }
+    #chk-wrap-title.checked,
+    #chk-wrap-title:has(input:checked) {
+      background: rgba(22, 163, 74, 0.14) !important;
+      color: #15803D !important;
+      border-color: rgba(22, 163, 74, 0.48) !important;
+    }
+    html.dark #chk-wrap-title.checked,
+    html.dark #chk-wrap-title:has(input:checked) {
+      background: rgba(34, 197, 94, 0.22) !important;
+      color: #4ADE80 !important;
+      border-color: rgba(74, 222, 128, 0.45) !important;
+    }
+    .title-pill {
+      background: rgba(22, 163, 74, 0.14) !important;
+      color: #15803D !important;
+      border-color: rgba(22, 163, 74, 0.35) !important;
+    }
+    html.dark .title-pill {
+      background: rgba(34, 197, 94, 0.22) !important;
+      color: #4ADE80 !important;
+      border-color: rgba(74, 222, 128, 0.35) !important;
+    }
+
+    /* === Collapsible Expenses List Dropdown === */
+    .costs-collapse-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      margin: 6px 0 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border, rgba(60,60,67,0.12));
+      background: var(--card, #FFFFFF);
+      color: var(--text-secondary, #636366);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .costs-collapse-btn:active { opacity: 0.78; }
+    .costs-collapse-btn .costs-chev {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      color: var(--accent);
+    }
+    .costs-collapse-btn.collapsed .costs-chev { transform: rotate(-90deg); }
+    #cost-items-list.costs-collapsed { display: none !important; }
+
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -2182,7 +3026,7 @@
         </div>
         <div class="header-actions">
           <button id="btn-toggle-ticker" type="button" aria-label="Hide or show summary bar" title="Hide / Show Totals" class="icon-btn tap"><svg id="icon-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg id="icon-eye-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
-          <button id="theme-toggle-top" type="button" aria-label="Toggle theme" class="icon-btn tap"></button>
+          <button id="btn-settings-top" type="button" aria-label="Settings" title="Settings" class="icon-btn tap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
           <button id="btn-add-top" type="button" class="btn-add tap">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
             <span>Add</span>
@@ -2268,6 +3112,7 @@
         <!-- Organized Vehicle List -->
         <div id="vehicle-list" class="vehicle-list"></div>
 
+        <div id="lot-aging-bar" class="aging-bar hidden"></div>
         <div id="empty-state" class="card empty hidden">
           No matching vehicles. <button id="btn-empty-clear" type="button" style="color:var(--accent);font-weight:600;">Clear filters</button>
         </div>
@@ -2331,6 +3176,11 @@
         <div class="card" style="overflow:hidden;">
           <div class="list-head"><h2>Per-Vehicle</h2></div>
           <div id="totals-breakdown"></div>
+        </div>
+
+        <div class="card" style="overflow:hidden;">
+          <div class="list-head"><h2>Expenses by Category</h2></div>
+          <div id="totals-exp-cats"></div>
         </div>
       </section>
 
@@ -2527,8 +3377,8 @@
       <form id="vehicle-form" class="form">
         <input type="hidden" id="field-id" />
         <div>
-          <label for="field-date" class="field-label">Date</label>
-          <input id="field-date" type="date" required class="input" style="min-height:40px;" />
+          <label for="field-date" class="field-label">Purchase Date</label>
+          <input id="field-date" type="date" required class="input" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;" />
         </div>
         <div>
           <div class="field-label-row">
@@ -2634,6 +3484,7 @@
               <optgroup label="Transport &amp; Prep">
                 <option value="Tow">Tow</option>
                 <option value="Transportation">Transportation</option>
+                <option value="Gas">Gas</option>
                 <option value="Detail">Detail</option>
                 <option value="Inspection">Inspection</option>
               </optgroup>
@@ -2652,6 +3503,10 @@
             </select>
             <svg class="fancy-preset-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           </div>
+          <button id="btn-toggle-costs-list" type="button" class="costs-collapse-btn tap" aria-expanded="true">
+            <span id="costs-collapse-label">Expenses list</span>
+            <svg class="costs-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
           <div id="cost-items-list" class="costs-list"></div>
           <p id="cost-items-empty" style="margin:0;font-size:13.5px;text-align:center;color:var(--text-tertiary);padding:3px 0;">Tap + Cost to log repairs, payment method, or check #.</p>
         </div>
@@ -2715,6 +3570,26 @@
           </div>
           <input id="field-warranty-provider" type="text" placeholder="Provider / plan (e.g. CarShield, OEM CPO)" class="input" style="font-size:13.5px;padding:8px 10px;" />
         </div>
+
+
+        <div id="modal-photo-box" class="recall-box hidden">
+          <div class="vphoto-row">
+            <div>
+              <p style="margin:0;font-size:14.5px;font-weight:700;">Photo / Title</p>
+              <p style="margin:1px 0 0;font-size:12px;color:var(--text-secondary);">Auto-compressed thumbnail</p>
+            </div>
+            <label for="field-photo-input" class="btn-small-add tap" style="cursor:pointer;display:inline-flex;align-items:center;height:34px;padding:0 12px;white-space:nowrap;">+ Photo</label>
+            <input id="field-photo-input" type="file" accept="image/*" class="hidden" />
+          </div>
+          <div id="modal-photo-preview-wrap" class="vphoto-thumb-wrap hidden">
+            <img id="modal-photo-img" class="vphoto-thumb" alt="Vehicle or title photo" />
+            <div style="display:flex;gap:10px;align-items:center;">
+              <button id="btn-view-photo" type="button" class="link-btn tap" style="color:var(--accent);font-size:13px;font-weight:600;">View Full</button>
+              <button id="btn-remove-photo" type="button" class="link-btn tap" style="color:var(--red);font-size:13px;font-weight:600;">Remove</button>
+            </div>
+          </div>
+        </div>
+
 
         <button id="modal-delete" type="button" class="btn-danger tap hidden">Delete Vehicle</button>
       </form>
@@ -2832,6 +3707,7 @@
       vehicles: loadVehicles(),
       tab: 'inventory',
       filter: 'all',
+      agingMin: 0,
       monthFilter: 'all',
       makeFilter: 'all',
       sortBy: 'date-desc',
@@ -2937,6 +3813,7 @@
         costs: rawCosts,
         sell: parseMoney(v.sell),
         boughtFrom: String(v.boughtFrom || '').trim(),
+        photoDataUrl: (typeof v.photoDataUrl === 'string' && v.photoDataUrl.startsWith('data:image/')) ? v.photoDataUrl : '',
         updatedAt: v.updatedAt ? String(v.updatedAt) : '',
         soldDate: String(v.soldDate || ''),
         buyerName: String(v.buyerName || ''),
@@ -3083,7 +3960,7 @@
       const sw = document.getElementById('theme-switch');
       sw.setAttribute('aria-checked', String(state.dark));
       sw.classList.toggle('on', state.dark);
-      document.getElementById('theme-toggle-top').innerHTML = state.dark
+      const _tt = document.getElementById('theme-toggle-top'); if (_tt) _tt.innerHTML = state.dark
         ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
         : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
       if (state.tab === 'totals') renderChart();
@@ -3146,6 +4023,7 @@
         .filter(v => {
           if (state.filter === 'stock' && v.sell > 0) return false;
           if (state.filter === 'sold' && v.sell <= 0) return false;
+          if (state.agingMin > 0) { const _d = getDaysInStock(v); if (v.sell > 0 || _d === null || _d < state.agingMin) return false; }
           if (state.monthFilter !== 'all' && getMonthKey(v.date) !== state.monthFilter) return false;
           if (state.makeFilter !== 'all' && getVehicleMake(v.vehicle) !== state.makeFilter) return false;
           if (!q) return true;
@@ -3297,16 +4175,38 @@
       }));
     }
 
+    function wrapSwipeRow(v, innerHtml, inLedger) {
+      const id = escapeHtml(v.id || '');
+      const vin = escapeHtml(v.vin || '');
+      return `<div class="swipe-row${inLedger ? ' in-ledger' : ''}" data-swipe-id="${id}">
+        <div class="swipe-actions" aria-hidden="true">
+          <button type="button" class="swipe-btn swipe-edit" data-swipe-edit="${id}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            <span>Edit</span>
+          </button>
+          <button type="button" class="swipe-btn swipe-vin" data-swipe-vin="${vin}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>VIN</span>
+          </button>
+          <button type="button" class="swipe-btn swipe-del" data-swipe-del="${id}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            <span>Delete</span>
+          </button>
+        </div>
+        <div class="swipe-content">${innerHtml}</div>
+      </div>`;
+    }
     function renderGroupBody(items) {
-      if (state.density === 'mini') return `<div class="ledger-card">${items.map(buildMiniRow).join('')}</div>`;
-      if (state.density === 'list') return `<div class="ledger-card">${items.map(buildListRow).join('')}</div>`;
-      return `<div class="cards-stack">${items.map(buildCardRow).join('')}</div>`;
+      if (state.density === 'mini') return `<div class="ledger-card">${items.map(v => wrapSwipeRow(v, buildMiniRow(v), true)).join('')}</div>`;
+      if (state.density === 'list') return `<div class="ledger-card">${items.map(v => wrapSwipeRow(v, buildListRow(v), true)).join('')}</div>`;
+      return `<div class="cards-stack">${items.map(v => wrapSwipeRow(v, buildCardRow(v), false)).join('')}</div>`;
     }
 
     function renderInventory() {
       const { months, makes } = populateFilterSelects();
       renderQuickPills(months, makes);
 
+      if (typeof renderAgingBar === 'function') renderAgingBar();
       const items = getFilteredVehicles();
       const hasSubFilter = state.monthFilter !== 'all' || state.makeFilter !== 'all' || state.search.trim().length > 0;
       const totals = computeTotals(hasSubFilter ? items : state.vehicles);
@@ -3450,6 +4350,7 @@
 
     function renderTotals() {
       const { items, options, title } = getTotalsFilteredVehicles();
+      if (typeof renderExpenseCategories === 'function') renderExpenseCategories(items);
 
       document.querySelectorAll('#totals-period-seg button').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.tperiod === state.totalsPeriod);
@@ -3562,7 +4463,7 @@
         listEl.classList.add('cost-ledger');
         listEl.innerHTML = modalCosts.map((item, idx) => {
           const isOpen = expandedCostIdx === idx;
-          const EXP_CATS = ['', 'Tow', 'Transportation', 'Detail', 'Oil Change', 'Tires', 'Inspection', 'Engine / Repair', 'Body / Paint', 'Auction Fee', 'Parts', 'Title / Tag', 'Other'];
+          const EXP_CATS = ['', 'Tow', 'Transportation', 'Gas', 'Detail', 'Oil Change', 'Tires', 'Inspection', 'Engine / Repair', 'Body / Paint', 'Auction Fee', 'Parts', 'Title / Tag', 'Other'];
           const rawLbl = String(item.label || '');
           let curCat = item.category || '';
           let curDesc = rawLbl;
@@ -3585,17 +4486,48 @@
           const opts = PAYMENT_METHODS.map(m =>
             `<option value="${escapeHtml(m)}" ${item.paymentMethod === m ? 'selected' : ''}>${m || 'None'}</option>`
           ).join('');
-          const title = item.label ? escapeHtml(item.label) : 'Untitled expense';
+          const catStyles = {
+            'Tow': ['rgba(59,130,246,0.14)', '#2563EB', 'T'],
+            'Transportation': ['rgba(14,165,233,0.14)', '#0284C7', '🚚'],
+            'Gas': ['rgba(245,158,11,0.16)', '#D97706', '⛽'],
+            'Detail': ['rgba(236,72,153,0.14)', '#DB2777', '✦'],
+            'Oil Change': ['rgba(20,184,166,0.14)', '#0D9488', 'O'],
+            'Tires': ['rgba(100,116,139,0.16)', '#475569', '◎'],
+            'Inspection': ['rgba(16,185,129,0.14)', '#059669', '✓'],
+            'Engine / Repair': ['rgba(249,115,22,0.15)', '#EA580C', '⚙'],
+            'Body / Paint': ['rgba(168,85,247,0.14)', '#9333EA', 'B'],
+            'Auction Fee': ['rgba(99,102,241,0.14)', '#4F46E5', '$'],
+            'Parts': ['rgba(234,88,12,0.14)', '#C2410C', 'P'],
+            'Title / Tag': ['rgba(14,165,233,0.14)', '#0369A1', '▤'],
+            'Other': ['rgba(148,163,184,0.16)', '#64748B', '•']
+          };
+          const cs = catStyles[curCat] || ['rgba(148,163,184,0.16)', '#64748B', String(idx + 1)];
+          const payCls = (m) => {
+            const lm = String(m || '').toLowerCase();
+            if (lm.includes('zelle')) return 'pay-zelle';
+            if (lm.includes('card') || lm.includes('credit') || lm.includes('debit')) return 'pay-card';
+            if (lm.includes('cash')) return 'pay-cash';
+            if (lm.includes('check')) return 'pay-check';
+            return '';
+          };
+          const title = curCat ? escapeHtml(curCat) : (item.label ? escapeHtml(item.label) : 'Untitled expense');
           const metaPills = [];
-          if (item.paymentMethod) metaPills.push(`<span class="cost-pay-pill">${escapeHtml(item.paymentMethod)}</span>`);
+          if (curCat && curDesc) metaPills.push(`<span class="cost-note-inline">${escapeHtml(curDesc)}</span>`);
+          if (item.paymentMethod) metaPills.push(`<span class="cost-pay-pill ${payCls(item.paymentMethod)}">${escapeHtml(item.paymentMethod)}</span>`);
           if (item.checkNumber) metaPills.push(`<span class="cost-pay-pill mono">#${escapeHtml(item.checkNumber)}</span>`);
           const chevron = `<svg class="chevron" style="transform:${isOpen ? 'rotate(0deg)' : 'rotate(-90deg)'};" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>`;
 
           return `
             <div class="cost-entry">
+              <div class="cost-swipe-wrap" data-cost-swipe="${idx}">
+                <button type="button" class="cost-swipe-del-bg" data-swipe-del-cost="${idx}" aria-label="Delete expense">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                  <span>Delete</span>
+                </button>
+                <div class="cost-swipe-fg">
               <div role="button" tabindex="0" data-toggle-cost="${idx}" class="cost-summary-row tap">
                 <div class="cost-summary-left">
-                  <span class="cost-idx tabular">${idx + 1}</span>
+                  <span class="exp-cat-badge" style="background:${cs[0]};color:${cs[1]};">${cs[2]}</span>
                   <div style="min-width:0;flex:1;">
                     <p class="cost-sum-title" data-sum-title="${idx}">${title}</p>
                     ${metaPills.length ? `<div class="cost-sum-meta" data-sum-meta="${idx}">${metaPills.join('')}</div>` : `<div class="cost-sum-meta hidden" data-sum-meta="${idx}"></div>`}
@@ -3604,6 +4536,8 @@
                 <div class="cost-sum-right">
                   <span class="cost-sum-amt tabular" data-sum-amt="${idx}">${formatUSD(item.amount)}</span>
                   ${chevron}
+                </div>
+              </div>
                 </div>
               </div>
               ${isOpen ? `
@@ -3806,6 +4740,9 @@
       syncChecklistPillUI();
       document.getElementById('modal-recall-box').classList.add('hidden');
       const wbA = document.getElementById('modal-warranty-box'); if (wbA) wbA.classList.add('hidden');
+      modalPhotoDataUrl = '';
+      const pbA = document.getElementById('modal-photo-box'); if (pbA) pbA.classList.add('hidden');
+      const dsbA = document.getElementById('btn-open-deal-sheet'); if (dsbA) dsbA.classList.add('hidden');
       document.getElementById('modal-profit-box').classList.add('hidden');
       updateVinCounter();
       setDecodeStatus('');
@@ -3841,6 +4778,7 @@
       document.getElementById('chk-title').checked = !!v.chkTitle;
       syncChecklistPillUI();
       document.getElementById('modal-recall-box').classList.remove('hidden');
+      if (typeof showEditPhotoAndDeal === 'function') showEditPhotoAndDeal(v);
       const wbE = document.getElementById('modal-warranty-box');
       if (wbE) {
         wbE.classList.remove('hidden');
@@ -3887,6 +4825,7 @@
         costs: cleanedCosts,
         sell: document.getElementById('field-sell').value,
         boughtFrom: (typeof getBoughtFromValue === 'function') ? getBoughtFromValue() : '',
+        photoDataUrl: modalPhotoDataUrl || '',
         soldDate: document.getElementById('field-sold-date').value.trim(),
         partnerSplit: document.getElementById('field-split-pct').value,
         chkTitle: document.getElementById('chk-title').checked,
@@ -4630,7 +5569,7 @@
       renderTotals();
     });
     document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
-    document.getElementById('theme-toggle-top').addEventListener('click', () => { state.dark = !state.dark; saveTheme(state.dark); applyTheme(); });
+    const _ttBtn = document.getElementById('theme-toggle-top'); if (_ttBtn) _ttBtn.addEventListener('click', () => { state.dark = !state.dark; saveTheme(state.dark); applyTheme(); });
     document.getElementById('theme-switch').addEventListener('click', () => { state.dark = !state.dark; saveTheme(state.dark); applyTheme(); });
     document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
     document.getElementById('btn-copy-tsv').addEventListener('click', copyTSV);
@@ -5452,8 +6391,9 @@
         return;
       }
       const items = Array.isArray(summaryObj.items) ? summaryObj.items.slice(0, 4) : [];
-      resEl.innerHTML = `<span style="color:var(--amber);font-weight:700;">⚠ ${cnt} open recall${cnt === 1 ? '' : 's'} found</span>` +
-        items.map(it => `<div class="recall-item"><p class="recall-comp">${escapeHtml(it.component || 'Recall')}</p><p style="margin:0;color:var(--text-secondary);">${escapeHtml((it.summary || '').slice(0, 180))}${(it.summary || '').length > 180 ? '…' : ''}</p></div>`).join('');
+      resEl.innerHTML = `<details class="recall-dd"><summary class="recall-dd-sum">⚠ ${cnt} open recall${cnt === 1 ? '' : 's'} found <span class="recall-dd-hint">Tap to view ▾</span></summary><div class="recall-dd-body">` +
+        items.map(it => `<div class="recall-item"><p class="recall-comp">${escapeHtml(it.component || 'Recall')}</p><p style="margin:0;color:var(--text-secondary);">${escapeHtml((it.summary || '').slice(0, 180))}${(it.summary || '').length > 180 ? '…' : ''}</p></div>`).join('') +
+        `</div></details>`;
     }
 
     document.getElementById('btn-check-recalls').addEventListener('click', async () => {
@@ -5792,6 +6732,386 @@
       });
     })();
 
+  
+    // === v42/v30/v25: Photo Upload, Lot Aging Alerts, Deal Sheet & Expenses by Category ===
+    let modalPhotoDataUrl = '';
+    function updateModalPhotoUI() {
+      const wrap = document.getElementById('modal-photo-preview-wrap');
+      const img = document.getElementById('modal-photo-img');
+      if (!wrap || !img) return;
+      if (modalPhotoDataUrl) {
+        img.src = modalPhotoDataUrl;
+        wrap.classList.remove('hidden');
+      } else {
+        img.removeAttribute('src');
+        wrap.classList.add('hidden');
+      }
+    }
+    function showEditPhotoAndDeal(v) {
+      modalPhotoDataUrl = (v && v.photoDataUrl) ? v.photoDataUrl : '';
+      const pb = document.getElementById('modal-photo-box');
+      if (pb) pb.classList.remove('hidden');
+      const dsb = document.getElementById('btn-open-deal-sheet');
+      if (dsb) dsb.classList.remove('hidden');
+      updateModalPhotoUI();
+    }
+    function compressImageToDataUrl(file, maxDim, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const im = new Image();
+          im.onerror = reject;
+          im.onload = () => {
+            let w = im.width, h = im.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            const cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            const ctx = cv.getContext('2d');
+            ctx.drawImage(im, 0, 0, w, h);
+            resolve(cv.toDataURL('image/jpeg', quality));
+          };
+          im.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    (function(){
+      const inp = document.getElementById('field-photo-input');
+      const rm = document.getElementById('btn-remove-photo');
+      const vw = document.getElementById('btn-view-photo');
+      const thumb = document.getElementById('modal-photo-img');
+      const lb = document.getElementById('photo-lightbox');
+      const lbImg = document.getElementById('photo-lightbox-img');
+      const lbClose = document.getElementById('photo-lightbox-close');
+      if (inp) inp.addEventListener('change', async e => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        try {
+          let url = await compressImageToDataUrl(file, 640, 0.68);
+          if (url.length > 38000) url = await compressImageToDataUrl(file, 440, 0.56);
+          if (url.length > 44000) url = await compressImageToDataUrl(file, 320, 0.48);
+          modalPhotoDataUrl = url;
+          updateModalPhotoUI();
+          showToast('Photo attached (compressed)');
+        } catch (err) {
+          showToast('Could not read photo');
+        }
+      });
+      if (rm) rm.addEventListener('click', () => { modalPhotoDataUrl = ''; updateModalPhotoUI(); showToast('Photo removed'); });
+      const openLb = () => { if (modalPhotoDataUrl && lb && lbImg) { lbImg.src = modalPhotoDataUrl; lb.classList.remove('hidden'); } };
+      if (vw) vw.addEventListener('click', openLb);
+      if (thumb) thumb.addEventListener('click', openLb);
+      if (lbClose) lbClose.addEventListener('click', () => lb.classList.add('hidden'));
+      if (lb) lb.addEventListener('click', e => { if (e.target === lb) lb.classList.add('hidden'); });
+    })();
+
+    function renderAgingBar() {
+      const bar = document.getElementById('lot-aging-bar');
+      if (!bar) return;
+      const c30 = state.vehicles.filter(v => v.sell <= 0 && (getDaysInStock(v) || 0) >= 30).length;
+      const c60 = state.vehicles.filter(v => v.sell <= 0 && (getDaysInStock(v) || 0) >= 60).length;
+      if (c30 === 0 && c60 === 0 && !state.agingMin) { bar.classList.add('hidden'); return; }
+      bar.classList.remove('hidden');
+      bar.innerHTML =
+        `<button type="button" class="aging-pill tap ${!state.agingMin ? 'active' : ''}" data-aging="0">All Age</button>` +
+        `<button type="button" class="aging-pill warn tap ${state.agingMin === 30 ? 'active' : ''}" data-aging="30">30d+ (${c30})</button>` +
+        `<button type="button" class="aging-pill crit tap ${state.agingMin === 60 ? 'active' : ''}" data-aging="60">60d+ (${c60})</button>`;
+      bar.querySelectorAll('[data-aging]').forEach(b => {
+        b.addEventListener('click', () => {
+          state.agingMin = parseInt(b.dataset.aging, 10) || 0;
+          if (state.agingMin > 0 && state.filter === 'sold') state.filter = 'stock';
+          renderInventory();
+        });
+      });
+    }
+
+    function renderExpenseCategories(items) {
+      const el = document.getElementById('totals-exp-cats');
+      if (!el) return;
+      const map = {};
+      let grand = 0;
+      (Array.isArray(items) ? items : []).forEach(v => {
+        (Array.isArray(v.costs) ? v.costs : []).forEach(c => {
+          const amt = parseMoney(c.amount);
+          if (amt <= 0) return;
+          const cat = String(c.category || (c.label || 'Other').split(' · ')[0] || 'Other').trim();
+          map[cat] = (map[cat] || 0) + amt;
+          grand += amt;
+        });
+      });
+      const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+      if (!entries.length) {
+        el.innerHTML = '<p style="margin:0;padding:12px 14px;font-size:13px;color:var(--text-tertiary);text-align:center;">No expenses logged in this period.</p>';
+        return;
+      }
+      const maxVal = entries[0][1] || 1;
+      el.innerHTML = entries.map(([cat, total]) => {
+        const pct = Math.max(4, Math.round((total / maxVal) * 100));
+        const share = grand > 0 ? Math.round((total / grand) * 100) : 0;
+        return `<div class="cat-exp-row">
+          <div class="cat-exp-top">
+            <span style="font-weight:600;">${escapeHtml(cat)}</span>
+            <span class="tabular" style="font-weight:600;">${formatUSD(total)} <span style="font-size:11.5px;color:var(--text-tertiary);font-weight:500;">(${share}%)</span></span>
+          </div>
+          <div class="cat-exp-track"><div class="cat-exp-fill" style="width:${pct}%;"></div></div>
+        </div>`;
+      }).join('');
+    }
+
+    // Buyer Deal Sheet / Profit Share Card
+    (function(){
+      const openBtn = document.getElementById('btn-open-deal-sheet');
+      const modal = document.getElementById('deal-sheet-modal');
+      const closeX = document.getElementById('ds-close-x');
+      const copyBtn = document.getElementById('ds-btn-copy');
+      const printBtn = document.getElementById('ds-btn-print');
+      let lastSummaryText = '';
+      if (openBtn) openBtn.addEventListener('click', () => {
+        const id = document.getElementById('field-id').value;
+        const v = state.vehicles.find(x => x.id === id);
+        if (!v) return;
+        const price = parseMoney(v.price), cost = parseMoney(v.cost), sell = parseMoney(v.sell);
+        const profit = sell - price - cost;
+        const splitPct = Number(v.partnerSplit || 0);
+        const yourShare = splitPct > 0 ? profit * (splitPct / 100) : profit;
+        const stock = getStockNumber(v.vin);
+        document.getElementById('ds-brand').textContent = 'Shine Auto Brokers';
+        document.getElementById('ds-vehicle').textContent = v.vehicle || 'Vehicle';
+        document.getElementById('ds-meta').textContent = [v.date, stock ? 'Stock# ' + stock : '', v.boughtFrom ? 'From ' + v.boughtFrom : ''].filter(Boolean).join(' · ');
+        const costLines = (Array.isArray(v.costs) ? v.costs : []).filter(c => parseMoney(c.amount) > 0)
+          .map(c => `<div class="ds-line" style="font-size:12.5px;color:var(--text-secondary);"><span>  • ${escapeHtml(c.label || 'Expense')}</span><span class="tabular">${formatUSD(c.amount)}</span></div>`).join('');
+        const pc = profit >= 0 ? 'var(--green)' : 'var(--red)';
+        document.getElementById('ds-body').innerHTML = `
+          <div class="ds-line"><span>VIN</span><span class="tabular" style="font-size:12px;">${escapeHtml(v.vin || '—')}</span></div>
+          <div class="ds-line"><span>Purchase Price</span><span class="tabular" style="font-weight:600;">${formatUSD(price)}</span></div>
+          <div class="ds-line"><span>Total Expenses</span><span class="tabular" style="font-weight:600;">${formatUSD(cost)}</span></div>
+          ${costLines}
+          <div class="ds-line"><span>Total Invested</span><span class="tabular" style="font-weight:700;">${formatUSD(price + cost)}</span></div>
+          <div class="ds-line"><span>Sell Price</span><span class="tabular" style="font-weight:600;">${formatUSD(sell)}</span></div>
+          <div class="ds-line" style="font-size:15.5px;font-weight:700;"><span>Net Profit</span><span class="tabular" style="color:${pc};">${formatUSD(profit)}</span></div>
+          ${splitPct > 0 ? `<div class="ds-line"><span>Your Share (${splitPct}%)</span><span class="tabular" style="font-weight:700;color:${pc};">${formatUSD(yourShare)}</span></div>` : ''}
+        `;
+        lastSummaryText = [
+          'Shine Auto Brokers — Deal Sheet',
+          v.vehicle + (stock ? ' (Stock# ' + stock + ')' : ''),
+          v.vin ? 'VIN: ' + v.vin : '',
+          v.boughtFrom ? 'Bought From: ' + v.boughtFrom : '',
+          'Purchase: ' + formatUSD(price),
+          'Expenses: ' + formatUSD(cost),
+          'Total Invested: ' + formatUSD(price + cost),
+          'Sell Price: ' + formatUSD(sell),
+          'Net Profit: ' + formatUSD(profit),
+          splitPct > 0 ? ('Your Share (' + splitPct + '%): ' + formatUSD(yourShare)) : ''
+        ].filter(Boolean).join('\n');
+        modal.classList.remove('hidden');
+      });
+      if (closeX) closeX.addEventListener('click', () => modal.classList.add('hidden'));
+      if (modal) modal.addEventListener('click', e => { if (e.target === modal) modal.classList.add('hidden'); });
+      if (copyBtn) copyBtn.addEventListener('click', () => { if (lastSummaryText) copyText(lastSummaryText, 'Deal sheet copied!'); });
+      if (printBtn) printBtn.addEventListener('click', () => window.print());
+    })();
+
+  
+    // === Touch Swipe-to-Reveal Actions (Edit / Copy VIN / Delete with Undo) ===
+    (function(){
+      let startX = 0, startY = 0, activeRow = null, dragging = false, movedHoriz = false, curDx = 0;
+      const MAX_OPEN = 210;
+
+      function closeAllSwipes(except) {
+        document.querySelectorAll('.swipe-row.open').forEach(r => {
+          if (r !== except) {
+            r.classList.remove('open');
+            const c = r.querySelector('.swipe-content');
+            if (c) c.style.transform = '';
+          }
+        });
+      }
+
+      document.addEventListener('touchstart', e => {
+        const row = e.target.closest('.swipe-row');
+        if (!row) { closeAllSwipes(null); return; }
+        if (e.target.closest('.swipe-actions')) return;
+        closeAllSwipes(row);
+        const t = e.touches[0];
+        startX = t.clientX;
+        startY = t.clientY;
+        activeRow = row;
+        dragging = true;
+        movedHoriz = false;
+        curDx = row.classList.contains('open') ? -MAX_OPEN : 0;
+      }, { passive: true });
+
+      document.addEventListener('touchmove', e => {
+        if (!dragging || !activeRow) return;
+        const t = e.touches[0];
+        const dx = t.clientX - startX;
+        const dy = t.clientY - startY;
+        if (!movedHoriz) {
+          if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { dragging = false; activeRow = null; return; }
+          if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+            movedHoriz = true;
+            activeRow.classList.add('swiping');
+          }
+        }
+        if (!movedHoriz) return;
+        const next = Math.max(-MAX_OPEN, Math.min(0, curDx + dx));
+        const c = activeRow.querySelector('.swipe-content');
+        if (c) c.style.transform = `translateX(${next}px)`;
+      }, { passive: true });
+
+      document.addEventListener('touchend', () => {
+        if (!activeRow) return;
+        const row = activeRow;
+        activeRow = null;
+        dragging = false;
+        row.classList.remove('swiping');
+        const c = row.querySelector('.swipe-content');
+        if (movedHoriz && c) {
+          const m = /translateX\((-?[\d.]+)px\)/.exec(c.style.transform || '');
+          const tx = m ? parseFloat(m[1]) : 0;
+          c.style.transform = '';
+          row.classList.toggle('open', tx < -65);
+        }
+      }, { passive: true });
+
+      document.addEventListener('click', e => {
+        const editBtn = e.target.closest('[data-swipe-edit]');
+        if (editBtn) {
+          e.stopPropagation();
+          closeAllSwipes(null);
+          if (typeof openEditModal === 'function') openEditModal(editBtn.dataset.swipeEdit);
+          return;
+        }
+        const vinBtn = e.target.closest('[data-swipe-vin]');
+        if (vinBtn) {
+          e.stopPropagation();
+          closeAllSwipes(null);
+          const v = vinBtn.dataset.swipeVin;
+          if (v && typeof copyText === 'function') copyText(v, 'VIN copied!');
+          else showToast('No VIN saved');
+          return;
+        }
+        const delBtn = e.target.closest('[data-swipe-del]');
+        if (delBtn) {
+          e.stopPropagation();
+          const vid = delBtn.dataset.swipeDel;
+          const idx = state.vehicles.findIndex(x => x.id === vid);
+          if (idx === -1) return;
+          const backupV = JSON.parse(JSON.stringify(state.vehicles[idx]));
+          const who = (typeof getActiveUserName === 'function' && getActiveUserName()) ? getActiveUserName() : ((typeof loadPinUsers === 'function' && loadPinUsers()[0]) ? loadPinUsers()[0].name : 'Main Device');
+          state.vehicles.splice(idx, 1);
+          if (typeof loadTombstones === 'function' && typeof saveTombstones === 'function') {
+            const tombs = loadTombstones();
+            const dt = (typeof nextTs === 'function') ? nextTs() : new Date().toISOString();
+            const ex = tombs.find(t => t && t.id === vid);
+            if (ex) ex.deletedAt = dt; else tombs.push({ id: vid, deletedAt: dt });
+            saveTombstones(tombs);
+          }
+          if (typeof pushActivity === 'function') pushActivity(who, 'Deleted ' + backupV.vehicle, false);
+          saveVehicles();
+          renderAll();
+          if (typeof showUndoToast === 'function') {
+            showUndoToast('Deleted ' + backupV.vehicle, () => {
+              if (typeof loadTombstones === 'function' && typeof saveTombstones === 'function') {
+                saveTombstones(loadTombstones().filter(t => t && t.id !== vid));
+              }
+              backupV.updatedAt = (typeof nextTs === 'function') ? nextTs() : new Date().toISOString();
+              backupV.lastEditedBy = who;
+              backupV.lastAction = 'Restored ' + backupV.vehicle;
+              state.vehicles.unshift(backupV);
+              saveVehicles();
+              renderAll();
+              if (typeof pushActivity === 'function') pushActivity(who, 'Restored ' + backupV.vehicle, false);
+              showToast('Restored');
+            });
+          } else {
+            showToast('Deleted ' + backupV.vehicle);
+          }
+          return;
+        }
+        const openRow = e.target.closest('.swipe-row.open');
+        if (openRow && e.target.closest('.swipe-content')) {
+          e.stopPropagation();
+          e.preventDefault();
+          openRow.classList.remove('open');
+        }
+      }, true);
+    })();
+
+  
+    // === Swipe-to-Delete on Expense Rows (inside Edit Vehicle modal) ===
+    (function(){
+      let sx = 0, sy = 0, row = null, drag = false, horiz = false, cur = 0;
+      const MAX = 78;
+      function closeAllCostSwipes(except) {
+        document.querySelectorAll('.cost-swipe-wrap.open').forEach(r => {
+          if (r !== except) {
+            r.classList.remove('open');
+            const fg = r.querySelector('.cost-swipe-fg');
+            if (fg) fg.style.transform = '';
+          }
+        });
+      }
+      document.addEventListener('touchstart', e => {
+        const w = e.target.closest('.cost-swipe-wrap');
+        if (!w) { closeAllCostSwipes(null); return; }
+        if (e.target.closest('.cost-swipe-del-bg')) return;
+        closeAllCostSwipes(w);
+        const t = e.touches[0];
+        sx = t.clientX; sy = t.clientY; row = w; drag = true; horiz = false;
+        cur = w.classList.contains('open') ? -MAX : 0;
+      }, { passive: true });
+      document.addEventListener('touchmove', e => {
+        if (!drag || !row) return;
+        const t = e.touches[0];
+        const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (!horiz) {
+          if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { drag = false; row = null; return; }
+          if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { horiz = true; row.classList.add('swiping'); }
+        }
+        if (!horiz) return;
+        const fg = row.querySelector('.cost-swipe-fg');
+        if (fg) fg.style.transform = `translateX(${Math.max(-MAX, Math.min(0, cur + dx))}px)`;
+      }, { passive: true });
+      document.addEventListener('touchend', () => {
+        if (!row) return;
+        const r = row; row = null; drag = false; r.classList.remove('swiping');
+        const fg = r.querySelector('.cost-swipe-fg');
+        if (horiz && fg) {
+          const m = /translateX\((-?[\d.]+)px\)/.exec(fg.style.transform || '');
+          const tx = m ? parseFloat(m[1]) : 0;
+          fg.style.transform = '';
+          r.classList.toggle('open', tx < -32);
+        }
+      }, { passive: true });
+      document.addEventListener('click', e => {
+        const del = e.target.closest('[data-swipe-del-cost]');
+        if (!del) return;
+        e.stopPropagation();
+        const idx = parseInt(del.dataset.swipeDelCost, 10);
+        if (isNaN(idx) || !modalCosts[idx]) return;
+        const backup = { ...modalCosts[idx] };
+        modalCosts.splice(idx, 1);
+        expandedCostIdx = -1;
+        renderModalCosts();
+        if (typeof updateModalProfitPreview === 'function') updateModalProfitPreview();
+        if (typeof showUndoToast === 'function') {
+          showUndoToast('Expense removed', () => {
+            modalCosts.splice(Math.min(idx, modalCosts.length), 0, backup);
+            renderModalCosts();
+            if (typeof updateModalProfitPreview === 'function') updateModalProfitPreview();
+          });
+        } else {
+          showToast('Expense removed');
+        }
+      }, true);
+    })();
+
   </script>
 
   <div id="export-action-sheet" class="exp-sheet-bg hidden" role="dialog" aria-modal="true" aria-label="Export Excel options">
@@ -5813,6 +7133,291 @@
       <button id="btn-export-cancel" type="button" class="exp-sheet-cancel tap">Cancel</button>
     </div>
   </div>
+
+
+  <div id="photo-lightbox" class="ds-modal-bg hidden" role="dialog" aria-modal="true" aria-label="Photo preview">
+    <div style="position:relative;max-width:94vw;max-height:86vh;display:flex;flex-direction:column;align-items:center;gap:10px;">
+      <img id="photo-lightbox-img" style="max-width:94vw;max-height:76vh;border-radius:14px;object-fit:contain;box-shadow:0 16px 40px rgba(0,0,0,0.45);" alt="Full preview" />
+      <button id="photo-lightbox-close" type="button" class="btn-small-add tap" style="height:38px;padding:0 22px;border-radius:999px;">Close</button>
+    </div>
+  </div>
+
+
+  <div id="settings-overlay" class="settings-overlay" aria-hidden="true">
+    <div class="settings-sheet" role="dialog" aria-modal="true" aria-label="Settings">
+      <div class="settings-handle"></div>
+      <div class="settings-head">
+        <h2 class="settings-title">Settings</h2>
+        <button id="settings-close-btn" type="button" class="settings-close tap" aria-label="Close settings">&times;</button>
+      </div>
+
+      <div class="settings-sec">
+        <div class="settings-label">Appearance</div>
+        <div class="settings-seg" id="settings-appearance-seg">
+          <button type="button" data-appearance="light" class="tap">Light</button>
+          <button type="button" data-appearance="dark" class="tap">Dark</button>
+          <button type="button" data-appearance="auto" class="tap">Auto</button>
+        </div>
+      </div>
+
+      <div class="settings-sec">
+        <div class="settings-label">Color Theme</div>
+        <div class="theme-swatch-grid" id="settings-palette-grid">
+          <button type="button" class="theme-swatch-btn tap" data-palette="brand">
+            <span class="theme-dot" style="background: #9E7014;"></span>
+            <span class="theme-swatch-name">Brand (Champagne Gold)</span>
+            <svg class="theme-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+          <button type="button" class="theme-swatch-btn tap" data-palette="emerald">
+            <span class="theme-dot" style="background: linear-gradient(135deg, #10B981, #047857);"></span>
+            <span class="theme-swatch-name">Emerald Drive</span>
+            <svg class="theme-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+          <button type="button" class="theme-swatch-btn tap" data-palette="indigo">
+            <span class="theme-dot" style="background: linear-gradient(135deg, #6366F1, #4338CA);"></span>
+            <span class="theme-swatch-name">Indigo Night</span>
+            <svg class="theme-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+          <button type="button" class="theme-swatch-btn tap" data-palette="crimson">
+            <span class="theme-dot" style="background: linear-gradient(135deg, #EF4444, #B91C1C);"></span>
+            <span class="theme-swatch-name">Crimson Sport</span>
+            <svg class="theme-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+          <button type="button" class="theme-swatch-btn tap" data-palette="copper">
+            <span class="theme-dot" style="background: linear-gradient(135deg, #F97316, #C2410C);"></span>
+            <span class="theme-swatch-name">Sunset Copper</span>
+            <svg class="theme-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+          <button type="button" class="theme-swatch-btn tap" data-palette="graphite">
+            <span class="theme-dot" style="background: linear-gradient(135deg, #52525B, #18181B);"></span>
+            <span class="theme-swatch-name">Graphite Mono</span>
+            <svg class="theme-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="settings-sec">
+        <div class="settings-label">Display</div>
+        <div class="settings-seg" id="settings-density-seg">
+          <button type="button" data-density="mini" class="tap">Mini</button>
+          <button type="button" data-density="list" class="tap">List</button>
+          <button type="button" data-density="cards" class="tap">Cards</button>
+        </div>
+        <div class="settings-toggle-row">
+          <span>Show Totals Bar</span>
+          <button type="button" id="settings-ticker-switch" class="settings-pill-switch tap" role="switch" aria-checked="true" aria-label="Show Totals Bar"></button>
+        </div>
+      </div>
+
+      <div class="settings-sec">
+        <div class="settings-label">Quick Access</div>
+        <div class="settings-card-group">
+          <button type="button" class="settings-row-btn tap" data-settings-jump="users">
+            <span class="settings-row-left">
+              <span class="settings-row-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+              <span>Team &amp; PIN<span class="settings-row-sub">Manage users &amp; activity log</span></span>
+            </span>
+            <span style="color:var(--text-tertiary);font-size:18px;">&#8250;</span>
+          </button>
+          <button type="button" class="settings-row-btn tap" data-settings-jump="sync">
+            <span class="settings-row-left">
+              <span class="settings-row-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span>
+              <span>Cloud Sync<span class="settings-row-sub">Sheet connection &amp; manual sync</span></span>
+            </span>
+            <span style="color:var(--text-tertiary);font-size:18px;">&#8250;</span>
+          </button>
+          <button type="button" class="settings-row-btn tap" data-settings-jump="export">
+            <span class="settings-row-left">
+              <span class="settings-row-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+              <span>Export &amp; Backup<span class="settings-row-sub">Excel (.xlsx), CSV &amp; restore</span></span>
+            </span>
+            <span style="color:var(--text-tertiary);font-size:18px;">&#8250;</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const PALETTE_KEY = 'shine_auto_palette_v1';
+      const APPEARANCE_KEY = 'shine_auto_appearance_v1';
+      const HIDE_TICKER_KEY = 'shine_auto_hide_ticker_v1';
+      const THEME_KEY_REF = 'shine_auto_theme_v1';
+      const VALID_PALETTES = ['brand', 'emerald', 'indigo', 'crimson', 'copper', 'graphite'];
+      const VALID_MODES = ['light', 'dark', 'auto'];
+      const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+      function getPalette() {
+        try {
+          const v = localStorage.getItem(PALETTE_KEY);
+          return VALID_PALETTES.includes(v) ? v : 'brand';
+        } catch (e) { return 'brand'; }
+      }
+      function getAppearance() {
+        try {
+          const v = localStorage.getItem(APPEARANCE_KEY);
+          if (VALID_MODES.includes(v)) return v;
+          return localStorage.getItem(THEME_KEY_REF) === 'dark' ? 'dark' : 'light';
+        } catch (e) { return 'light'; }
+      }
+      function applyPalette(p) {
+        const safe = VALID_PALETTES.includes(p) ? p : 'brand';
+        document.documentElement.setAttribute('data-palette', safe);
+        try { localStorage.setItem(PALETTE_KEY, safe); } catch (e) {}
+        document.querySelectorAll('#settings-palette-grid .theme-swatch-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-palette') === safe);
+        });
+      }
+      function applyAppearance(mode) {
+        const safe = VALID_MODES.includes(mode) ? mode : 'light';
+        const isDark = safe === 'auto' ? !!(mq && mq.matches) : (safe === 'dark');
+        try { localStorage.setItem(APPEARANCE_KEY, safe); } catch (e) {}
+        if (typeof state !== 'undefined') state.dark = isDark;
+        if (typeof saveTheme === 'function') saveTheme(isDark);
+        if (typeof applyTheme === 'function') applyTheme();
+        else document.documentElement.classList.toggle('dark', isDark);
+        document.querySelectorAll('#settings-appearance-seg button').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-appearance') === safe);
+        });
+      }
+      function syncDisplayControls() {
+        const curDensity = (typeof state !== 'undefined' && state.density) ? state.density : 'cards';
+        document.querySelectorAll('#settings-density-seg button').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-density') === curDensity);
+        });
+        const tickerSw = document.getElementById('settings-ticker-switch');
+        if (tickerSw) {
+          let hidden = false;
+          try { hidden = localStorage.getItem(HIDE_TICKER_KEY) === '1'; } catch (e) {}
+          tickerSw.classList.toggle('on', !hidden);
+          tickerSw.setAttribute('aria-checked', String(!hidden));
+        }
+      }
+
+      const overlay = document.getElementById('settings-overlay');
+      const openBtn = document.getElementById('btn-settings-top');
+      const closeBtn = document.getElementById('settings-close-btn');
+
+      function openSettings() {
+        if (!overlay) return;
+        applyPalette(getPalette());
+        const m = getAppearance();
+        document.querySelectorAll('#settings-appearance-seg button').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-appearance') === m);
+        });
+        syncDisplayControls();
+        overlay.classList.add('open');
+        overlay.setAttribute('aria-hidden', 'false');
+      }
+      function closeSettings() {
+        if (!overlay) return;
+        overlay.classList.remove('open');
+        overlay.setAttribute('aria-hidden', 'true');
+      }
+
+      if (openBtn) openBtn.addEventListener('click', openSettings);
+      if (closeBtn) closeBtn.addEventListener('click', closeSettings);
+      if (overlay) {
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) closeSettings();
+        });
+      }
+      document.querySelectorAll('#settings-appearance-seg button').forEach(btn => {
+        btn.addEventListener('click', () => applyAppearance(btn.getAttribute('data-appearance')));
+      });
+      document.querySelectorAll('#settings-palette-grid .theme-swatch-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyPalette(btn.getAttribute('data-palette')));
+      });
+      document.querySelectorAll('#settings-density-seg button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = btn.getAttribute('data-density');
+          const orig = document.querySelector('#view-toggle button[data-density="' + d + '"], [data-density="' + d + '"]');
+          if (typeof state !== 'undefined') state.density = d;
+          if (typeof saveDensity === 'function') saveDensity(d);
+          if (typeof applyDensity === 'function') applyDensity();
+          else if (typeof render === 'function') render();
+          else if (orig && orig !== btn) orig.click();
+          syncDisplayControls();
+        });
+      });
+      const tickerSw = document.getElementById('settings-ticker-switch');
+      if (tickerSw) {
+        tickerSw.addEventListener('click', () => {
+          const realBtn = document.getElementById('btn-toggle-ticker');
+          if (realBtn) realBtn.click();
+          setTimeout(syncDisplayControls, 30);
+        });
+      }
+      document.querySelectorAll('[data-settings-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-settings-jump');
+          closeSettings();
+          if (typeof switchTab === 'function') switchTab('data');
+          else {
+            const dt = document.querySelector('.tab-btn[data-tab="data"]');
+            if (dt) dt.click();
+          }
+          setTimeout(() => {
+            let el = null;
+            if (target === 'users') el = document.getElementById('team-users-card') || document.getElementById('users-card') || document.getElementById('btn-team-add');
+            if (target === 'sync') el = document.getElementById('sync-card') || document.getElementById('btn-sync-toggle-cfg') || document.getElementById('btn-sync-now');
+            if (target === 'export') el = document.getElementById('btn-export-xlsx');
+            if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 140);
+        });
+      });
+
+      if (mq && mq.addEventListener) {
+        mq.addEventListener('change', () => {
+          if (getAppearance() === 'auto') applyAppearance('auto');
+        });
+      }
+
+      // Apply saved palette & auto appearance immediately on startup
+      applyPalette(getPalette());
+      if (getAppearance() === 'auto') applyAppearance('auto');
+    })();
+  </script>
+
+
+  <script>
+    (function() {
+      const btn = document.getElementById('btn-toggle-costs-list');
+      const list = document.getElementById('cost-items-list');
+      const lbl = document.getElementById('costs-collapse-label');
+      if (!btn || !list || !lbl) return;
+
+      let isCollapsed = false;
+      function updateLabel() {
+        const countEl = document.getElementById('modal-costs-count');
+        const cnt = countEl ? (parseInt(countEl.textContent, 10) || 0) : list.children.length;
+        lbl.textContent = (isCollapsed ? 'Show expenses' : 'Hide expenses') + (cnt ? ' (' + cnt + ')' : '');
+        btn.classList.toggle('collapsed', isCollapsed);
+        btn.setAttribute('aria-expanded', String(!isCollapsed));
+        list.classList.toggle('costs-collapsed', isCollapsed);
+      }
+      function setCollapsed(c) {
+        isCollapsed = !!c;
+        updateLabel();
+      }
+      btn.addEventListener('click', () => setCollapsed(!isCollapsed));
+
+      // Auto-expand whenever user adds a cost or picks from Quick Add
+      const addCostBtn = document.getElementById('btn-add-cost-item');
+      if (addCostBtn) addCostBtn.addEventListener('click', () => setCollapsed(false));
+      const presetSel = document.getElementById('expense-preset-select');
+      if (presetSel) presetSel.addEventListener('change', () => { if (presetSel.value) setCollapsed(false); });
+
+      // Keep count synced whenever expenses list updates
+      const obs = new MutationObserver(() => updateLabel());
+      obs.observe(list, { childList: true });
+      const countEl = document.getElementById('modal-costs-count');
+      if (countEl) obs.observe(countEl, { childList: true, characterData: true, subtree: true });
+
+      updateLabel();
+    })();
+  </script>
 
 </body>
 </html>
