@@ -3010,6 +3010,38 @@
     .costs-collapse-btn.collapsed .costs-chev { transform: rotate(-90deg); }
     #cost-items-list.costs-collapsed { display: none !important; }
 
+  
+    /* === Mileage Field & Pill === */
+    .mileage-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .mileage-input-wrap .input {
+      width: 100%;
+      padding-right: 42px !important;
+    }
+    .mileage-suffix {
+      position: absolute;
+      right: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-tertiary, #8E8E93);
+      pointer-events: none;
+    }
+    .mi-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--fill, rgba(118,118,128,0.12));
+      color: var(--text-secondary, #636366);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
   </style>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -3432,6 +3464,13 @@
           </div>
         </div>
 
+        <div id="modal-mileage-wrap">
+          <label for="field-mileage" class="field-label">Mileage</label>
+          <div class="mileage-input-wrap">
+            <input id="field-mileage" type="text" inputmode="numeric" placeholder="e.g. 84,200" class="input tabular" autocomplete="off" />
+            <span class="mileage-suffix">mi</span>
+          </div>
+        </div>
         <div id="modal-bought-from-wrap">
           <label for="field-bought-from" class="field-label">Bought From</label>
           <div class="fancy-preset-wrap">
@@ -3771,6 +3810,18 @@
     }
     function saveDensity(v) { try { localStorage.setItem(VIEW_KEY, v); } catch (e) {} }
 
+    function parseMileage(v) {
+      const s = String(v == null ? '' : v).replace(/[^\d]/g, '');
+      return s && Number(s) > 0 ? String(parseInt(s, 10)) : '';
+    }
+    function formatMileageInput(v) {
+      const raw = parseMileage(v);
+      return raw ? Number(raw).toLocaleString('en-US') : '';
+    }
+    function formatMileageBadge(v) {
+      const raw = parseMileage(v);
+      return raw ? `<span class="mi-badge">${Number(raw).toLocaleString('en-US')} mi</span>` : '';
+    }
     function parseMoney(val) {
       if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
       const num = parseFloat(String(val || '').replace(/[^0-9.-]/g, ''));
@@ -3813,6 +3864,7 @@
         costs: rawCosts,
         sell: parseMoney(v.sell),
         boughtFrom: String(v.boughtFrom || '').trim(),
+        mileage: parseMileage(v.mileage),
         photoDataUrl: (typeof v.photoDataUrl === 'string' && v.photoDataUrl.startsWith('data:image/')) ? v.photoDataUrl : '',
         updatedAt: v.updatedAt ? String(v.updatedAt) : '',
         soldDate: String(v.soldDate || ''),
@@ -4098,6 +4150,7 @@
               <p class="li-name">${escapeHtml(v.vehicle)}</p>
               <div class="li-vin-row">
                 ${getStockNumber(v.vin) ? `<span class="stk-badge mono">Stock# ${escapeHtml(getStockNumber(v.vin))}</span>` : ''}
+                ${formatMileageBadge(v.mileage)}
                 <span class="mr-date tabular">${escapeHtml(formatFullDate(v.date))}</span>
                 ${buildDaysBadge(v)}
                 ${buildTitlePill(v)}
@@ -4130,6 +4183,7 @@
                 ${buildDaysBadge(v)}
                 ${buildTitlePill(v)}
                 ${getStockNumber(v.vin) ? `<span class="stk-badge mono">Stock# ${escapeHtml(getStockNumber(v.vin))}</span>` : ''}
+                ${formatMileageBadge(v.mileage)}
                 <span class="mr-date tabular">${escapeHtml(formatFullDate(v.date))}</span>
               </div>
               <h3 class="vc-name">${escapeHtml(v.vehicle)}</h3>
@@ -4725,6 +4779,7 @@
       document.getElementById('field-price').value = '';
       document.getElementById('field-sell').value = '0';
       if (typeof setBoughtFromField === 'function') setBoughtFromField('');
+      const _miAdd = document.getElementById('field-mileage'); if (_miAdd) _miAdd.value = '';
       modalCosts = [];
       document.getElementById('modal-delete').classList.add('hidden');
       document.getElementById('btn-scan-vin').classList.remove('hidden');
@@ -4763,6 +4818,7 @@
       document.getElementById('field-price').value = v.price.toFixed(2);
       document.getElementById('field-sell').value = v.sell.toFixed(2);
       if (typeof setBoughtFromField === 'function') setBoughtFromField(v.boughtFrom || '');
+      const _miEdit = document.getElementById('field-mileage'); if (_miEdit) _miEdit.value = formatMileageInput(v.mileage);
       modalCosts = (Array.isArray(v.costs) ? v.costs : []).map(c => ({ ...c }));
       expandedCostIdx = -1;
       document.getElementById('modal-delete').classList.remove('hidden');
@@ -4825,6 +4881,7 @@
         costs: cleanedCosts,
         sell: document.getElementById('field-sell').value,
         boughtFrom: (typeof getBoughtFromValue === 'function') ? getBoughtFromValue() : '',
+        mileage: parseMileage((document.getElementById('field-mileage') || {}).value),
         photoDataUrl: modalPhotoDataUrl || '',
         soldDate: document.getElementById('field-sold-date').value.trim(),
         partnerSplit: document.getElementById('field-split-pct').value,
@@ -6046,7 +6103,7 @@
 
     function buildExportRows() {
       const header = [
-        'Date', 'Sold Date', 'Days in Stock', 'Status', 'Vehicle', 'Stock#', 'Full VIN', 'Bought From',
+        'Date', 'Sold Date', 'Days in Stock', 'Status', 'Vehicle', 'Stock#', 'Full VIN', 'Bought From', 'Mileage',
         'Price', 'Cost', 'Sell', 'Profit', 'Partner Split %', 'Your Share',
         'Title', 'Expenses'
       ];
@@ -6067,6 +6124,7 @@
           getStockNumber(v.vin),
           v.vin || '',
           v.boughtFrom || '',
+          parseMileage(v.mileage) ? Number(parseMileage(v.mileage)) : '',
           Number(v.price || 0),
           Number(v.cost || 0),
           Number(v.sell || 0),
@@ -7416,6 +7474,18 @@
       if (countEl) obs.observe(countEl, { childList: true, characterData: true, subtree: true });
 
       updateLabel();
+    })();
+  </script>
+
+
+  <script>
+    (function() {
+      const mi = document.getElementById('field-mileage');
+      if (mi) {
+        mi.addEventListener('blur', () => {
+          if (typeof formatMileageInput === 'function') mi.value = formatMileageInput(mi.value);
+        });
+      }
     })();
   </script>
 
