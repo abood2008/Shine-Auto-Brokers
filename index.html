@@ -1770,6 +1770,93 @@
       opacity: 0.9;
     }
 
+  
+    /* === Elevated Brand Header & Fancy KPI Ticker === */
+    .header {
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    html.dark .header {
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.42);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .header-title {
+      font-size: 23px !important;
+      font-weight: 800 !important;
+      letter-spacing: -0.025em !important;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.07);
+    }
+    html.dark .header-title {
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+    }
+    .shine-logo {
+      transform: scale(1.12);
+      transform-origin: left center;
+      filter: drop-shadow(0 2px 6px rgba(180, 130, 40, 0.22));
+    }
+    html.dark .shine-logo {
+      filter: drop-shadow(0 2px 10px rgba(235, 195, 105, 0.35));
+    }
+    .shiftx-logo {
+      transform: scale(1.1);
+      transform-origin: left center;
+      filter: drop-shadow(0 2px 6px rgba(14, 165, 233, 0.18));
+    }
+    html.dark .shiftx-logo {
+      filter: drop-shadow(0 2px 12px rgba(56, 189, 248, 0.38));
+    }
+    .brand-dot {
+      width: 10px !important;
+      height: 10px !important;
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+    }
+    .kpi-ticker {
+      display: grid !important;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+      background: transparent !important;
+      padding: 4px 0 2px !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+    .kpi-ticker.hidden { display: none !important; }
+    .kt-cell {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+      border: 1px solid rgba(15, 23, 42, 0.075);
+      border-radius: 12px;
+      padding: 7px 8px 6px !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      text-align: center !important;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 0;
+    }
+    html.dark .kt-cell {
+      background: linear-gradient(180deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.04) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .kt-label {
+      font-size: 9.5px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.06em !important;
+      text-transform: uppercase;
+      color: var(--text-tertiary) !important;
+      line-height: 1.1;
+    }
+    .kt-val {
+      font-size: 13.5px !important;
+      font-weight: 800 !important;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    #btn-toggle-ticker svg { width: 17px; height: 17px; }
+
   </style>
 </head>
 <body>
@@ -1782,6 +1869,7 @@
           <h1 id="header-title" class="header-title"><span class="shine-logo" id="shine-brand-tap" role="button" tabindex="0" aria-label="Shine Auto Brokers"><svg class="shine-star-svg" viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="shineStarGrad" x1="16" y1="2" x2="16" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0%" style="stop-color:var(--sh-gold-2)"/><stop offset="100%" style="stop-color:var(--sh-gold-1)"/></linearGradient></defs><path d="M16 1 C17.1 11.2, 20.8 14.9, 31 16 C20.8 17.1, 17.1 20.8, 16 31 C14.9 20.8, 11.2 17.1, 1 16 C11.2 14.9, 14.9 11.2, 16 1 Z" fill="url(#shineStarGrad)"/><path d="M25.5 4.2 C25.9 6.6, 26.7 7.4, 29.1 7.8 C26.7 8.2, 25.9 9.0, 25.5 11.4 C25.1 9.0, 24.3 8.2, 21.9 7.8 C24.3 7.4, 25.1 6.6, 25.5 4.2 Z" style="fill:var(--sh-gold-2);"/></svg><span class="shine-word-wrap"><span class="shine-logo-word">SHINE</span><span class="shine-logo-sub">AUTO</span></span></span></h1>
         </div>
         <div class="header-actions">
+          <button id="btn-toggle-ticker" type="button" aria-label="Hide or show summary bar" title="Hide / Show Totals" class="icon-btn tap"><svg id="icon-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg id="icon-eye-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
           <button id="theme-toggle-top" type="button" aria-label="Toggle theme" class="icon-btn tap"></button>
           <button id="btn-add-top" type="button" class="btn-add tap">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
@@ -5293,6 +5381,30 @@
     renderPinUsersUI();
     renderActivityLog();
     if (loadPinUsers().some(u => u.pin && /^\d{4}$/.test(u.pin))) openPinLock();
+
+  
+    // Hide / Show KPI Ticker toggle (saved in localStorage)
+    (function(){
+      const KEY = 'shine_auto_hide_ticker_v1';
+      const btn = document.getElementById('btn-toggle-ticker');
+      const bar = document.getElementById('header-ticker');
+      const eyeOpen = document.getElementById('icon-eye-open');
+      const eyeOff = document.getElementById('icon-eye-off');
+      if (!btn || !bar) return;
+      const apply = (hidden) => {
+        bar.classList.toggle('hidden', !!hidden);
+        if (eyeOpen) eyeOpen.classList.toggle('hidden', !!hidden);
+        if (eyeOff) eyeOff.classList.toggle('hidden', !hidden);
+      };
+      let isHidden = false;
+      try { isHidden = localStorage.getItem(KEY) === '1'; } catch (e) {}
+      apply(isHidden);
+      btn.addEventListener('click', () => {
+        isHidden = !isHidden;
+        try { localStorage.setItem(KEY, isHidden ? '1' : '0'); } catch (e) {}
+        apply(isHidden);
+      });
+    })();
 
   </script>
 </body>
