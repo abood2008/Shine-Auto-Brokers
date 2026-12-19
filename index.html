@@ -1598,6 +1598,123 @@
     .edit-extra-box .input {
       background: var(--card);
     }
+
+    /* Expense Presets */
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 2px 0 4px;
+      scrollbar-width: none;
+    }
+    .preset-row::-webkit-scrollbar { display: none; }
+    .preset-chip {
+      flex-shrink: 0;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    /* Recall Check Card */
+    .recall-box {
+      background: var(--fill);
+      border-radius: 12px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .recall-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .recall-result {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+    .recall-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 12.5px;
+      margin-top: 5px;
+    }
+    .recall-comp { font-weight: 700; color: var(--amber); margin: 0 0 2px; }
+    /* Undo Toast */
+    .toast.has-undo {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px 8px 14px;
+    }
+    .toast-undo-btn {
+      background: var(--accent);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    /* PIN Lock Screen Overlay */
+    .pin-lock-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px;
+      gap: 18px;
+    }
+    .pin-lock-overlay.hidden { display: none; }
+    .pin-dots { display: flex; gap: 14px; margin: 4px 0; }
+    .pin-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid var(--text-tertiary);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .pin-dot.filled { background: var(--accent); border-color: var(--accent); }
+    .pin-dot.err { background: var(--red); border-color: var(--red); }
+    .pin-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 72px);
+      gap: 12px;
+      margin-top: 4px;
+    }
+    .pin-key {
+      width: 72px; height: 72px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--text); font-size: 24px; font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .pin-key.ghost { background: transparent; border: none; font-size: 15px; font-weight: 600; color: var(--text-secondary); }
+    .pin-user-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 10px; border-radius: 10px; background: var(--fill); font-size: 13.5px;
+    }
+    .act-item {
+      padding: 8px 12px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 13px;
+    }
+    .tab-badge-dot {
+      position: absolute; top: 4px; right: calc(50% - 14px);
+      width: 7px; height: 7px; border-radius: 50%; background: var(--red);
+    }
   </style>
 </head>
 <body>
@@ -1812,6 +1929,35 @@
 
 
 
+        <div class="card" style="padding:12px 13px;display:flex;flex-direction:column;gap:9px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="display:flex;align-items:center;gap:9px;">
+              <div class="row-icon" style="background:var(--amber-bg);color:var(--amber);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+              <div>
+                <h2 style="margin:0;font-size:15.5px;font-weight:600;">PIN &amp; Team Users</h2>
+                <p id="pin-active-user-sub" class="row-sub">No PIN lock set</p>
+              </div>
+            </div>
+            <button id="btn-lock-now" type="button" class="link-btn tap hidden" style="font-size:13px;font-weight:700;">Lock</button>
+          </div>
+          <div id="pin-users-list" style="display:flex;flex-direction:column;gap:5px;"></div>
+          <div style="display:flex;gap:6px;">
+            <input id="pin-new-name" type="text" placeholder="Person name" class="input" style="flex:1;font-size:13.5px;padding:8px 10px;" />
+            <input id="pin-new-code" type="tel" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" class="input tabular" style="width:108px;flex-shrink:0;font-size:13.5px;padding:8px 10px;" />
+            <button id="btn-add-pin-user" type="button" class="btn-small-add tap" style="height:38px;padding:0 12px;">Add</button>
+          </div>
+        </div>
+
+        <div class="card" style="overflow:hidden;">
+          <div class="list-head" style="display:flex;align-items:center;justify-content:space-between;">
+            <h2>Activity Notifications</h2>
+            <button id="btn-clear-activity" type="button" class="link-btn tap" style="font-size:12.5px;font-weight:600;">Clear</button>
+          </div>
+          <div id="activity-log-list"><p style="margin:0;padding:12px;font-size:13px;color:var(--text-tertiary);text-align:center;">No recent changes yet.</p></div>
+        </div>
+
         <div class="card" style="overflow:hidden;">
           <button id="btn-export-xlsx" type="button" class="list-row tap">
             <div class="row-left">
@@ -1903,7 +2049,7 @@
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
           <span>Totals</span>
         </button>
-        <button type="button" data-tab="data" class="tab-btn tap">
+        <button type="button" data-tab="data" class="tab-btn tap" style="position:relative;"><span id="data-tab-dot" class="tab-badge-dot hidden"></span>
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <span>Data</span>
         </button>
@@ -1990,6 +2136,14 @@
             </div>
             <button id="btn-add-cost-item" type="button" class="btn-small-add tap">+ Cost</button>
           </div>
+          <div class="preset-row" id="expense-preset-row">
+            <button type="button" class="preset-chip tap" data-preset="Tow">Tow</button>
+            <button type="button" class="preset-chip tap" data-preset="Detail">Detail</button>
+            <button type="button" class="preset-chip tap" data-preset="Oil Change">Oil Change</button>
+            <button type="button" class="preset-chip tap" data-preset="Tires">Tires</button>
+            <button type="button" class="preset-chip tap" data-preset="Inspection">Inspection</button>
+            <button type="button" class="preset-chip tap" data-preset="Auction Fee">Auction Fee</button>
+          </div>
           <div id="cost-items-list" class="costs-list"></div>
           <p id="cost-items-empty" style="margin:0;font-size:13.5px;text-align:center;color:var(--text-tertiary);padding:3px 0;">Tap + Cost to log repairs, payment method, or check #.</p>
         </div>
@@ -2017,6 +2171,18 @@
             <p id="modal-split-preview" style="margin:0;font-size:12px;color:var(--text-tertiary);">Sell − Price − Cost</p>
           </div>
           <p id="modal-profit-preview" style="margin:0;font-size:19.5px;font-weight:700;" class="tabular">$0.00</p>
+        </div>
+
+        <div id="modal-recall-box" class="recall-box hidden">
+          <div class="recall-head">
+            <div>
+              <p style="margin:0;font-size:14px;font-weight:600;">Safety Recalls</p>
+              <p id="modal-recall-sub" style="margin:1px 0 0;font-size:12px;color:var(--text-secondary);">Free NHTSA check</p>
+            </div>
+            <button id="btn-check-recalls" type="button" class="btn-small-add tap">Check Recalls</button>
+          </div>
+          <div id="modal-recall-result" class="recall-result hidden"></div>
+          <p id="modal-last-edited" style="margin:0;font-size:12px;color:var(--text-tertiary);" class="hidden"></p>
         </div>
 
         <button id="modal-delete" type="button" class="btn-danger tap hidden">Delete Vehicle</button>
@@ -2088,6 +2254,32 @@
   </div>
 
   <div id="toast" class="toast"></div>
+
+  <!-- Optional PIN Lock Screen -->
+  <div id="pin-lock-overlay" class="pin-lock-overlay hidden" role="dialog" aria-modal="true" aria-label="Enter PIN">
+    <div style="text-align:center;">
+      <p style="margin:0;font-size:20px;font-weight:700;">Enter 4-Digit PIN</p>
+      <p id="pin-lock-msg" style="margin:4px 0 0;font-size:14px;color:var(--text-secondary);">Sign in to track who updates vehicles</p>
+    </div>
+    <div class="pin-dots" id="pin-dots">
+      <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+    </div>
+    <div class="pin-pad">
+      <button type="button" class="pin-key tap" data-pdigit="1">1</button>
+      <button type="button" class="pin-key tap" data-pdigit="2">2</button>
+      <button type="button" class="pin-key tap" data-pdigit="3">3</button>
+      <button type="button" class="pin-key tap" data-pdigit="4">4</button>
+      <button type="button" class="pin-key tap" data-pdigit="5">5</button>
+      <button type="button" class="pin-key tap" data-pdigit="6">6</button>
+      <button type="button" class="pin-key tap" data-pdigit="7">7</button>
+      <button type="button" class="pin-key tap" data-pdigit="8">8</button>
+      <button type="button" class="pin-key tap" data-pdigit="9">9</button>
+      <button type="button" class="pin-key ghost" disabled></button>
+      <button type="button" class="pin-key tap" data-pdigit="0">0</button>
+      <button type="button" class="pin-key ghost tap" id="pin-key-del">Delete</button>
+    </div>
+  </div>
+
 
   <script>
     const STORAGE_KEY = 'shine_auto_vehicles_v1';
@@ -2203,7 +2395,10 @@
         chkTitle: !!v.chkTitle,
         chkInspection: !!v.chkInspection,
         chkDetail: !!v.chkDetail,
-        chkListed: !!v.chkListed
+        chkListed: !!v.chkListed,
+        recallInfo: v.recallInfo || null,
+        lastEditedBy: String(v.lastEditedBy || ''),
+        lastAction: String(v.lastAction || '')
       };
     }
 
@@ -2908,9 +3103,15 @@
         listEl.querySelectorAll('[data-remove-cost]').forEach(b => {
           b.addEventListener('click', e => {
             const idx = parseInt(e.currentTarget.dataset.removeCost, 10);
-            modalCosts.splice(idx, 1);
+            const removedCost = modalCosts.splice(idx, 1)[0];
             expandedCostIdx = -1;
             renderModalCosts();
+            if (removedCost && typeof showUndoToast === 'function') {
+              showUndoToast('Removed expense', () => {
+                modalCosts.splice(Math.min(idx, modalCosts.length), 0, removedCost);
+                renderModalCosts();
+              });
+            }
           });
         });
       }
@@ -2960,6 +3161,7 @@
       document.getElementById('field-split-pct').value = '';
       document.getElementById('chk-title').checked = false;
       syncChecklistPillUI();
+      document.getElementById('modal-recall-box').classList.add('hidden');
       document.getElementById('modal-profit-box').classList.add('hidden');
       updateVinCounter();
       setDecodeStatus('');
@@ -2993,6 +3195,16 @@
       document.getElementById('field-split-pct').value = v.partnerSplit > 0 ? String(v.partnerSplit) : '';
       document.getElementById('chk-title').checked = !!v.chkTitle;
       syncChecklistPillUI();
+      document.getElementById('modal-recall-box').classList.remove('hidden');
+      renderRecallResult(v.recallInfo || null);
+      const leEl = document.getElementById('modal-last-edited');
+      if (leEl) {
+        if (v.lastEditedBy) {
+          let ts = ''; try { ts = v.updatedAt ? ' · ' + new Date(v.updatedAt).toLocaleString([], { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' }) : ''; } catch(e){}
+          leEl.textContent = 'Last updated by ' + v.lastEditedBy + ts;
+          leEl.classList.remove('hidden');
+        } else { leEl.classList.add('hidden'); }
+      }
       document.getElementById('modal-profit-box').classList.remove('hidden');
       updateVinCounter();
       setDecodeStatus('');
@@ -3019,6 +3231,9 @@
         soldDate: document.getElementById('field-sold-date').value.trim(),
         partnerSplit: document.getElementById('field-split-pct').value,
         chkTitle: document.getElementById('chk-title').checked,
+        recallInfo: (id && state.vehicles.find(x => x.id === id) ? state.vehicles.find(x => x.id === id).recallInfo : null),
+        lastEditedBy: (typeof getActiveUserName === 'function' && getActiveUserName()) ? getActiveUserName() : 'You',
+        lastAction: (id ? 'Updated ' : 'Added ') + name,
         updatedAt: new Date().toISOString()
       });
       if (id) {
@@ -3031,6 +3246,7 @@
       }
       const editedId = document.getElementById('field-id').value;
       if (editedId) { const ev = state.vehicles.find(x => x.id === editedId); if (ev) ev.updatedAt = (typeof nextTs === 'function' ? nextTs(ev.updatedAt) : new Date().toISOString()); }
+      if (typeof pushActivity === 'function') pushActivity(entry.lastEditedBy, entry.lastAction, false);
       saveVehicles();
       closeModal();
       renderAll();
@@ -3689,9 +3905,28 @@
       const v = state.vehicles.find(item => item.id === id);
       if (!v) return;
       openConfirm('Delete Vehicle', 'Remove "' + v.vehicle + '"?', () => {
+        const backupV = JSON.parse(JSON.stringify(v));
+        const who = (typeof getActiveUserName === 'function' && getActiveUserName()) ? getActiveUserName() : 'You';
         if (typeof recordTombstone === 'function') recordTombstone(id);
         state.vehicles = state.vehicles.filter(item => item.id !== id);
-        saveVehicles(); closeConfirm(); closeModal(); renderAll(); showToast('Deleted');
+        if (typeof pushActivity === 'function') pushActivity(who, 'Deleted ' + v.vehicle, false);
+        saveVehicles(); closeConfirm(); closeModal(); renderAll();
+        if (typeof showUndoToast === 'function') {
+          showUndoToast('Deleted ' + v.vehicle, () => {
+            // Remove tombstone so restored vehicle syncs back cleanly
+            try {
+              const tList = loadTombstones().filter(t => t && t.id !== backupV.id);
+              saveTombstones(tList);
+            } catch (e) {}
+            backupV.updatedAt = (typeof nextTs === 'function' ? nextTs(backupV.updatedAt) : new Date().toISOString());
+            backupV.lastEditedBy = who;
+            backupV.lastAction = 'Restored ' + backupV.vehicle;
+            state.vehicles.unshift(backupV);
+            saveVehicles(); renderAll();
+            if (typeof pushActivity === 'function') pushActivity(who, 'Restored ' + backupV.vehicle, false);
+            showToast('Restored');
+          });
+        } else { showToast('Deleted'); }
       }, 'Delete');
     });
 
@@ -3882,6 +4117,11 @@
         if (td && td >= rvClean.updatedAt) return; // deleted newer than remote edit
         const lv = localMap[rvClean.id];
         if (!lv || rvClean.updatedAt > String(lv.updatedAt || '')) {
+          const myName = (typeof getActiveUserName === 'function') ? getActiveUserName() : '';
+          if (rvClean.lastEditedBy && rvClean.lastEditedBy !== myName && typeof pushActivity === 'function') {
+            pushActivity(rvClean.lastEditedBy, rvClean.lastAction || ('Updated ' + rvClean.vehicle), true);
+            showToast('🔔 ' + rvClean.lastEditedBy + ': ' + (rvClean.lastAction || rvClean.vehicle));
+          }
           localMap[rvClean.id] = rvClean;
           changed = true;
         }
@@ -4219,6 +4459,264 @@
       }
       handleImportCSV(file);
     });
+
+  
+    // === EXPENSE PRESETS, NHTSA RECALLS, UNDO TOAST, PIN USERS & ACTIVITY NOTIFICATIONS ===
+    const PIN_USERS_KEY = STORAGE_KEY + '_pin_users';
+    const ACTIVE_USER_KEY = STORAGE_KEY + '_active_user';
+    const ACTIVITY_KEY = STORAGE_KEY + '_activity_log';
+
+    // 1. Undo Toast helper
+    let undoCallback = null;
+    function showUndoToast(msg, onUndo) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      undoCallback = onUndo;
+      el.classList.add('has-undo');
+      el.innerHTML = `<span>${escapeHtml(msg)}</span><button type="button" class="toast-undo-btn" id="btn-toast-undo">Undo</button>`;
+      el.style.opacity = '1';
+      if (toastTimer) clearTimeout(toastTimer);
+      const btn = document.getElementById('btn-toast-undo');
+      if (btn) btn.onclick = () => {
+        if (toastTimer) clearTimeout(toastTimer);
+        el.style.opacity = '0';
+        el.classList.remove('has-undo');
+        const cb = undoCallback; undoCallback = null;
+        if (cb) cb();
+      };
+      toastTimer = setTimeout(() => {
+        el.style.opacity = '0';
+        el.classList.remove('has-undo');
+        undoCallback = null;
+      }, 6000);
+    }
+
+    // Wrap plain showToast to clear any undo button state
+    const _origShowToast = showToast;
+    showToast = function(msg) {
+      const el = document.getElementById('toast');
+      if (el) el.classList.remove('has-undo');
+      undoCallback = null;
+      _origShowToast(msg);
+    };
+
+    // 2. Expense presets
+    document.getElementById('expense-preset-row').addEventListener('click', e => {
+      const btn = e.target.closest('[data-preset]');
+      if (!btn) return;
+      const label = btn.dataset.preset;
+      modalCosts.push({ id: 'c-' + Date.now() + '-' + Math.floor(Math.random() * 1000), label, amount: 0, paymentMethod: '', checkNumber: '' });
+      expandedCostIdx = modalCosts.length - 1;
+      renderModalCosts();
+      setTimeout(() => {
+        const amt = document.querySelector(`[data-cost-idx="${expandedCostIdx}"][data-cost-field="amount"]`);
+        if (amt) { amt.focus(); amt.select && amt.select(); }
+      }, 40);
+    });
+
+    // 3. Free NHTSA Recall Check
+    function renderRecallResult(summaryObj) {
+      const resEl = document.getElementById('modal-recall-result');
+      const subEl = document.getElementById('modal-recall-sub');
+      if (!resEl || !subEl) return;
+      if (!summaryObj || summaryObj.checked === false) {
+        resEl.classList.add('hidden');
+        subEl.textContent = 'Free NHTSA check';
+        return;
+      }
+      const cnt = Number(summaryObj.count || 0);
+      subEl.textContent = summaryObj.checkedAt ? 'Checked ' + new Date(summaryObj.checkedAt).toLocaleDateString() : 'Checked';
+      resEl.classList.remove('hidden');
+      if (cnt === 0) {
+        resEl.innerHTML = '<span style="color:var(--green);font-weight:700;">✓ 0 open recalls found</span>';
+        return;
+      }
+      const items = Array.isArray(summaryObj.items) ? summaryObj.items.slice(0, 4) : [];
+      resEl.innerHTML = `<span style="color:var(--amber);font-weight:700;">⚠ ${cnt} open recall${cnt === 1 ? '' : 's'} found</span>` +
+        items.map(it => `<div class="recall-item"><p class="recall-comp">${escapeHtml(it.component || 'Recall')}</p><p style="margin:0;color:var(--text-secondary);">${escapeHtml((it.summary || '').slice(0, 180))}${(it.summary || '').length > 180 ? '…' : ''}</p></div>`).join('');
+    }
+
+    document.getElementById('btn-check-recalls').addEventListener('click', async () => {
+      const y = (document.getElementById('field-year').value || '').trim();
+      const mk = (document.getElementById('field-make').value || '').trim();
+      const md = (document.getElementById('field-model').value || '').trim().split(/\s+/)[0];
+      const subEl = document.getElementById('modal-recall-sub');
+      if (!y || !mk || !md) { showToast('Enter Year, Make & Model first'); return; }
+      subEl.textContent = 'Checking NHTSA…';
+      try {
+        const url = `https://api.nhtsa.dot.gov/recalls/recallsByVehicle?make=${encodeURIComponent(mk)}&model=${encodeURIComponent(md)}&modelYear=${encodeURIComponent(y)}`;
+        const r = await fetch(url);
+        const data = await r.json();
+        const results = Array.isArray(data.results) ? data.results : [];
+        const obj = {
+          checked: true,
+          count: results.length,
+          checkedAt: new Date().toISOString(),
+          items: results.slice(0, 4).map(x => ({ component: x.Component || '', summary: x.Summary || '' }))
+        };
+        const vid = document.getElementById('field-id').value;
+        const v = state.vehicles.find(x => x.id === vid);
+        if (v) {
+          v.recallInfo = obj;
+          v.updatedAt = (typeof nextTs === 'function' ? nextTs(v.updatedAt) : new Date().toISOString());
+          saveVehicles();
+        }
+        renderRecallResult(obj);
+      } catch (e) {
+        subEl.textContent = 'Offline — connect to check recalls';
+        showToast('Need internet for NHTSA Recall check');
+      }
+    });
+
+    // 4. PIN Users + Active Sign-In + Activity Notifications
+    function loadPinUsers() {
+      try { const a = JSON.parse(localStorage.getItem(PIN_USERS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    }
+    function savePinUsers(arr) {
+      try { localStorage.setItem(PIN_USERS_KEY, JSON.stringify(arr)); } catch (e) {}
+    }
+    function getActiveUserName() {
+      try { return localStorage.getItem(ACTIVE_USER_KEY) || ''; } catch (e) { return ''; }
+    }
+    function setActiveUserName(name) {
+      try { localStorage.setItem(ACTIVE_USER_KEY, name || ''); } catch (e) {}
+      renderPinUsersUI();
+    }
+    function loadActivityLog() {
+      try { const a = JSON.parse(localStorage.getItem(ACTIVITY_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    }
+    function saveActivityLog(arr) {
+      try { localStorage.setItem(ACTIVITY_KEY, JSON.stringify(arr.slice(0, 30))); } catch (e) {}
+    }
+    function pushActivity(who, text, isRemote) {
+      const log = loadActivityLog();
+      log.unshift({ who: who || 'Device', text, ts: new Date().toISOString(), remote: !!isRemote });
+      saveActivityLog(log);
+      renderActivityLog();
+      if (isRemote) {
+        const dot = document.getElementById('data-tab-dot');
+        if (dot && state.tab !== 'data') dot.classList.remove('hidden');
+      }
+    }
+    function renderActivityLog() {
+      const el = document.getElementById('activity-log-list');
+      if (!el) return;
+      const log = loadActivityLog();
+      if (!log.length) {
+        el.innerHTML = '<p style="margin:0;padding:12px;font-size:13px;color:var(--text-tertiary);text-align:center;">No recent changes yet.</p>';
+        return;
+      }
+      el.innerHTML = log.slice(0, 15).map(item => {
+        let tm = '';
+        try { tm = new Date(item.ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } catch (e) {}
+        return `<div class="act-item"><div style="min-width:0;flex:1;"><strong style="color:${item.remote ? 'var(--accent)' : 'var(--text)'};">${escapeHtml(item.who)}</strong> · ${escapeHtml(item.text)}</div><span style="font-size:11.5px;color:var(--text-tertiary);flex-shrink:0;" class="tabular">${escapeHtml(tm)}</span></div>`;
+      }).join('');
+    }
+    function renderPinUsersUI() {
+      const list = document.getElementById('pin-users-list');
+      const sub = document.getElementById('pin-active-user-sub');
+      const lockBtn = document.getElementById('btn-lock-now');
+      if (!list || !sub || !lockBtn) return;
+      const users = loadPinUsers();
+      const active = getActiveUserName();
+      if (!users.length) {
+        sub.textContent = 'No PIN lock set';
+        lockBtn.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+      sub.textContent = active ? 'Signed in as ' + active : 'Locked · ' + users.length + ' user' + (users.length === 1 ? '' : 's');
+      lockBtn.classList.remove('hidden');
+      list.innerHTML = users.map((u, i) => `
+        <div class="pin-user-row">
+          <span><strong>${escapeHtml(u.name)}</strong> ${u.name === active ? '<span style="color:var(--green);font-size:12px;">● Active</span>' : ''}</span>
+          <button type="button" class="link-btn tap" data-del-pin="${i}" style="color:var(--red);font-size:12.5px;font-weight:600;">Remove</button>
+        </div>`).join('');
+      list.querySelectorAll('[data-del-pin]').forEach(b => {
+        b.addEventListener('click', () => {
+          const idx = parseInt(b.dataset.delPin, 10);
+          const u = loadPinUsers();
+          const removed = u.splice(idx, 1)[0];
+          savePinUsers(u);
+          if (removed && getActiveUserName() === removed.name) setActiveUserName(u[0] ? u[0].name : '');
+          renderPinUsersUI();
+          showToast('Removed PIN user');
+        });
+      });
+    }
+
+    document.getElementById('btn-add-pin-user').addEventListener('click', () => {
+      const name = document.getElementById('pin-new-name').value.trim();
+      const pin = document.getElementById('pin-new-code').value.trim();
+      if (!name) { showToast('Enter a name'); return; }
+      if (!/^\d{4}$/.test(pin)) { showToast('Enter a 4-digit PIN'); return; }
+      const users = loadPinUsers().filter(u => u.pin !== pin);
+      users.push({ name, pin });
+      savePinUsers(users);
+      setActiveUserName(name);
+      document.getElementById('pin-new-name').value = '';
+      document.getElementById('pin-new-code').value = '';
+      renderPinUsersUI();
+      showToast('Added PIN for ' + name);
+    });
+    document.getElementById('btn-clear-activity').addEventListener('click', () => {
+      saveActivityLog([]); renderActivityLog(); showToast('Activity cleared');
+    });
+
+    // PIN Keypad Logic
+    let pinBuffer = '';
+    function updatePinDots(isErr) {
+      document.querySelectorAll('#pin-dots .pin-dot').forEach((d, i) => {
+        d.classList.toggle('filled', !isErr && i < pinBuffer.length);
+        d.classList.toggle('err', !!isErr);
+      });
+    }
+    function openPinLock() {
+      const users = loadPinUsers();
+      if (!users.length) return;
+      pinBuffer = '';
+      updatePinDots(false);
+      document.getElementById('pin-lock-msg').textContent = 'Sign in to track who updates vehicles';
+      document.getElementById('pin-lock-overlay').classList.remove('hidden');
+    }
+    document.getElementById('btn-lock-now').addEventListener('click', openPinLock);
+    document.querySelectorAll('[data-pdigit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (pinBuffer.length >= 4) return;
+        pinBuffer += btn.dataset.pdigit;
+        updatePinDots(false);
+        if (pinBuffer.length === 4) {
+          const users = loadPinUsers();
+          const hit = users.find(u => u.pin === pinBuffer);
+          if (hit) {
+            setActiveUserName(hit.name);
+            document.getElementById('pin-lock-overlay').classList.add('hidden');
+            showToast('Signed in as ' + hit.name);
+          } else {
+            updatePinDots(true);
+            document.getElementById('pin-lock-msg').textContent = 'Wrong PIN — try again';
+            if (navigator.vibrate) try { navigator.vibrate([40, 30, 40]); } catch (e) {}
+            setTimeout(() => { pinBuffer = ''; updatePinDots(false); }, 420);
+          }
+        }
+      });
+    });
+    document.getElementById('pin-key-del').addEventListener('click', () => {
+      pinBuffer = pinBuffer.slice(0, -1);
+      updatePinDots(false);
+    });
+
+    // Clear unread activity dot when opening Data tab
+    document.querySelectorAll('.tab-btn[data-tab="data"]').forEach(b => {
+      b.addEventListener('click', () => {
+        const dot = document.getElementById('data-tab-dot');
+        if (dot) dot.classList.add('hidden');
+      });
+    });
+
+    renderPinUsersUI();
+    renderActivityLog();
+    if (loadPinUsers().length > 0) openPinLock();
 
   </script>
 </body>
