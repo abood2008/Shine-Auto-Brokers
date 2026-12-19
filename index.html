@@ -2181,6 +2181,38 @@
           </div>
         </div>
 
+        <div id="modal-bought-from-wrap">
+          <label for="field-bought-from" class="field-label">Bought From</label>
+          <div class="fancy-preset-wrap">
+            <span class="fancy-preset-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            </span>
+            <select id="field-bought-from" class="fancy-preset-select" aria-label="Bought From">
+              <option value="">Select source (optional)…</option>
+              <optgroup label="Auctions">
+                <option value="Manheim">Manheim</option>
+                <option value="ADESA">ADESA</option>
+                <option value="OVE">OVE</option>
+                <option value="IAA">IAA</option>
+                <option value="Copart">Copart</option>
+                <option value="OpenLane">OpenLane</option>
+                <option value="ACV Auctions">ACV Auctions</option>
+                <option value="SmartAuction">SmartAuction</option>
+                <option value="Edge Pipeline">Edge Pipeline</option>
+              </optgroup>
+              <optgroup label="Direct &amp; Retail">
+                <option value="Carvana">Carvana</option>
+                <option value="CarMax">CarMax</option>
+                <option value="Dealer Trade">Dealer Trade</option>
+                <option value="Private Party">Private Party</option>
+                <option value="Other">Other / Custom</option>
+              </optgroup>
+            </select>
+            <svg class="fancy-preset-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <input id="field-bought-from-other" type="text" placeholder="Enter auction or dealer name…" class="input hidden" style="margin-top:8px;" />
+        </div>
+
         <div id="modal-costs-box" class="costs-box">
           <div class="costs-head">
             <div>
@@ -2392,18 +2424,36 @@
     let confirmCallback = null;
     let toastTimer = null;
 
+    function isMetaRecord(v) {
+      if (!v) return true;
+      const id = String(v.id || '');
+      const name = String(v.vehicle || '');
+      if (v._meta || id.startsWith('__USER__') || id === '__ACTIVITY__' || id.startsWith('__')) return true;
+      if (name.startsWith('[Team User]') || name === '[Activity Log]') return true;
+      return false;
+    }
     function loadVehicles() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return DEFAULT_VEHICLES.map(v => ({ ...v, costs: [] }));
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed)) return DEFAULT_VEHICLES.map(v => ({ ...v, costs: [] }));
-        return parsed.map(sanitizeVehicle);
+        const cleaned = parsed.filter(v => !isMetaRecord(v)).map(sanitizeVehicle);
+        if (cleaned.length !== parsed.length) {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned)); } catch (e) {}
+        }
+        return cleaned;
       } catch (e) {
         return DEFAULT_VEHICLES.map(v => ({ ...v, costs: [] }));
       }
     }
-    function saveVehicles(skipSync) { const nowIso = new Date().toISOString(); state.vehicles.forEach(v => { if (v && !v.updatedAt) v.updatedAt = nowIso; }); try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.vehicles)); } catch (e) {} if (!skipSync && typeof markSyncPending === 'function') { markSyncPending(true); scheduleSync(200); } }
+    function saveVehicles(skipSync) {
+      const nowIso = new Date().toISOString();
+      state.vehicles = state.vehicles.filter(v => !isMetaRecord(v));
+      state.vehicles.forEach(v => { if (v && !v.updatedAt) v.updatedAt = nowIso; });
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.vehicles)); } catch (e) {}
+      if (!skipSync && typeof markSyncPending === 'function') { markSyncPending(true); scheduleSync(200); }
+    }
     function loadTheme() { try { return localStorage.getItem(THEME_KEY) === 'dark'; } catch (e) { return false; } }
     function saveTheme(dark) { try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (e) {} }
     function loadGroupBy() {
@@ -2462,6 +2512,7 @@
         cost: totalCost,
         costs: rawCosts,
         sell: parseMoney(v.sell),
+        boughtFrom: String(v.boughtFrom || '').trim(),
         updatedAt: v.updatedAt ? String(v.updatedAt) : '',
         soldDate: String(v.soldDate || ''),
         buyerName: String(v.buyerName || ''),
@@ -3258,6 +3309,46 @@
       el.style.color = profit > 0 ? 'var(--green)' : profit < 0 ? 'var(--red)' : 'var(--text)';
     }
 
+
+    // Bought From dropdown helper
+    const BOUGHT_FROM_PRESETS = ['Manheim', 'ADESA', 'OVE', 'IAA', 'Copart', 'OpenLane', 'ACV Auctions', 'SmartAuction', 'Edge Pipeline', 'Carvana', 'CarMax', 'Dealer Trade', 'Private Party'];
+    function setBoughtFromField(val) {
+      const sel = document.getElementById('field-bought-from');
+      const oth = document.getElementById('field-bought-from-other');
+      if (!sel || !oth) return;
+      const v = String(val || '').trim();
+      if (!v) {
+        sel.value = '';
+        oth.value = '';
+        oth.classList.add('hidden');
+      } else if (BOUGHT_FROM_PRESETS.some(p => p.toLowerCase() === v.toLowerCase())) {
+        sel.value = BOUGHT_FROM_PRESETS.find(p => p.toLowerCase() === v.toLowerCase());
+        oth.value = '';
+        oth.classList.add('hidden');
+      } else {
+        sel.value = 'Other';
+        oth.value = v;
+        oth.classList.remove('hidden');
+      }
+    }
+    function getBoughtFromValue() {
+      const sel = document.getElementById('field-bought-from');
+      const oth = document.getElementById('field-bought-from-other');
+      if (!sel) return '';
+      if (sel.value === 'Other') return (oth ? oth.value.trim() : '') || 'Other';
+      return sel.value || '';
+    }
+    (function(){
+      const sel = document.getElementById('field-bought-from');
+      const oth = document.getElementById('field-bought-from-other');
+      if (sel && oth) {
+        sel.addEventListener('change', () => {
+          if (sel.value === 'Other') { oth.classList.remove('hidden'); oth.focus(); }
+          else { oth.classList.add('hidden'); oth.value = ''; }
+        });
+      }
+    })();
+
     function openAddModal() {
       document.getElementById('modal-title').textContent = 'Add Vehicle';
       document.getElementById('field-id').value = '';
@@ -3267,6 +3358,7 @@
       setYmmFields('', '', '');
       document.getElementById('field-price').value = '';
       document.getElementById('field-sell').value = '0';
+      if (typeof setBoughtFromField === 'function') setBoughtFromField('');
       modalCosts = [];
       document.getElementById('modal-delete').classList.add('hidden');
       document.getElementById('btn-scan-vin').classList.remove('hidden');
@@ -3300,6 +3392,7 @@
       setYmmFields(parts.year, parts.make, parts.model);
       document.getElementById('field-price').value = v.price.toFixed(2);
       document.getElementById('field-sell').value = v.sell.toFixed(2);
+      if (typeof setBoughtFromField === 'function') setBoughtFromField(v.boughtFrom || '');
       modalCosts = (Array.isArray(v.costs) ? v.costs : []).map(c => ({ ...c }));
       expandedCostIdx = -1;
       document.getElementById('modal-delete').classList.remove('hidden');
@@ -3347,11 +3440,12 @@
         cost: cleanedCosts.reduce((s, c) => s + c.amount, 0),
         costs: cleanedCosts,
         sell: document.getElementById('field-sell').value,
+        boughtFrom: (typeof getBoughtFromValue === 'function') ? getBoughtFromValue() : '',
         soldDate: document.getElementById('field-sold-date').value.trim(),
         partnerSplit: document.getElementById('field-split-pct').value,
         chkTitle: document.getElementById('chk-title').checked,
         recallInfo: (id && state.vehicles.find(x => x.id === id) ? state.vehicles.find(x => x.id === id).recallInfo : null),
-        lastEditedBy: (typeof getActiveUserName === 'function' && getActiveUserName()) ? getActiveUserName() : 'You',
+        lastEditedBy: (typeof getActiveUserName === 'function' && getActiveUserName()) ? getActiveUserName() : ((typeof loadPinUsers === 'function' && loadPinUsers()[0]) ? loadPinUsers()[0].name : 'Main Device'),
         lastAction: (id ? 'Updated ' : 'Added ') + name,
         updatedAt: new Date().toISOString()
       });
@@ -4220,9 +4314,9 @@
         }
       });
 
-      // Index local vehicles
+      // Index local vehicles (never include metadata records)
       state.vehicles.forEach(v => {
-        if (!v || !v.id) return;
+        if (!v || !v.id || isMetaRecord(v)) return;
         if (!v.updatedAt) v.updatedAt = '2026-01-01T00:00:00.000Z';
         localMap[v.id] = v;
       });
@@ -4241,7 +4335,7 @@
           remoteActivity = rv;
           return;
         }
-        if (rv._meta || rid.startsWith('__')) return;
+        if (isMetaRecord(rv)) return;
         const rvClean = sanitizeVehicle(rv);
         rvClean.updatedAt = String(rv.updatedAt || '2026-01-01T00:00:00.000Z');
         const td = tombMap[rvClean.id] || '';
@@ -4561,7 +4655,7 @@
 
     function buildExportRows() {
       const header = [
-        'Date', 'Sold Date', 'Days in Stock', 'Status', 'Vehicle', 'Stock#', 'Full VIN',
+        'Date', 'Sold Date', 'Days in Stock', 'Status', 'Vehicle', 'Stock#', 'Full VIN', 'Bought From',
         'Price', 'Cost', 'Sell', 'Profit', 'Partner Split %', 'Your Share',
         'Title', 'Expenses'
       ];
@@ -4581,6 +4675,7 @@
           v.vehicle || '',
           getStockNumber(v.vin),
           v.vin || '',
+          v.boughtFrom || '',
           Number(v.price || 0),
           Number(v.cost || 0),
           Number(v.sell || 0),
@@ -4876,10 +4971,14 @@
         el.innerHTML = '<p style="margin:0;padding:12px;font-size:13px;color:var(--text-tertiary);text-align:center;">No recent changes yet.</p>';
         return;
       }
+      const activeNm = (typeof getActiveUserName === 'function') ? getActiveUserName() : '';
+      const usersForLog = (typeof loadPinUsers === 'function') ? loadPinUsers() : [];
+      const fallbackNm = activeNm || (usersForLog.length === 1 ? usersForLog[0].name : '');
       el.innerHTML = log.slice(0, 15).map(item => {
         let tm = '';
         try { tm = new Date(item.ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } catch (e) {}
-        return `<div class="act-item"><div style="min-width:0;flex:1;"><strong style="color:${item.remote ? 'var(--accent)' : 'var(--text)'};">${escapeHtml(item.who)}</strong> · ${escapeHtml(item.text)}</div><span style="font-size:11.5px;color:var(--text-tertiary);flex-shrink:0;" class="tabular">${escapeHtml(tm)}</span></div>`;
+        const whoLabel = (item.who === 'You' && fallbackNm) ? fallbackNm : (item.who || fallbackNm || 'Device');
+        return `<div class="act-item"><div style="min-width:0;flex:1;"><strong style="color:${item.remote ? 'var(--accent)' : 'var(--text)'};">${escapeHtml(whoLabel)}</strong> · ${escapeHtml(item.text)}</div><span style="font-size:11.5px;color:var(--text-tertiary);flex-shrink:0;" class="tabular">${escapeHtml(tm)}</span></div>`;
       }).join('');
     }
     function renderPinUsersUI() {
@@ -4888,7 +4987,11 @@
       const lockBtn = document.getElementById('btn-lock-now');
       if (!list || !sub || !lockBtn) return;
       const users = loadPinUsers();
-      const active = getActiveUserName();
+      let active = getActiveUserName();
+      if (!active && users.length === 1) {
+        active = users[0].name;
+        try { localStorage.setItem(ACTIVE_USER_KEY, active); } catch (e) {}
+      }
       const hasAnyPin = users.some(u => u.pin && /^\d{4}$/.test(u.pin));
       if (!users.length) {
         sub.textContent = active ? 'Signed in as ' + active : 'Add names to get shareable links';
@@ -4904,13 +5007,19 @@
         const pinTag = u.pin ? ' · PIN set' : '';
         return `
         <div class="pin-user-row" style="gap:8px;">
-          <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>${escapeHtml(u.name)}</strong><span style="color:var(--text-tertiary);font-size:11.5px;">${pinTag}</span> ${u.name === active ? '<span style="color:var(--green);font-size:11.5px;">●</span>' : ''}</span>
+          <button type="button" class="link-btn tap" data-select-user="${escapeHtml(u.name)}" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;color:var(--text);font-size:14px;padding:0;" title="Tap to sign in as ${escapeHtml(u.name)}"><strong>${escapeHtml(u.name)}</strong><span style="color:var(--text-tertiary);font-size:11.5px;">${pinTag}</span> ${u.name === active ? '<span style="color:var(--green);font-size:11.5px;">●</span>' : ''}</button>
           <span style="display:inline-flex;gap:10px;flex-shrink:0;">
             <button type="button" class="link-btn tap" data-copy-user-link="${escapeHtml(shareUrl)}" style="color:var(--accent);font-size:12.5px;font-weight:700;">Copy Link</button>
             <button type="button" class="link-btn tap" data-del-pin="${i}" style="color:var(--red);font-size:12.5px;font-weight:600;">Remove</button>
           </span>
         </div>`;
       }).join('');
+      list.querySelectorAll('[data-select-user]').forEach(b => {
+        b.addEventListener('click', () => {
+          setActiveUserName(b.dataset.selectUser);
+          showToast('Signed in as ' + b.dataset.selectUser);
+        });
+      });
       list.querySelectorAll('[data-copy-user-link]').forEach(b => {
         b.addEventListener('click', () => copyText(b.dataset.copyUserLink, 'Personal link copied!'));
       });
