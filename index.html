@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Cross Country" />
+  <meta name="apple-mobile-web-app-title" content="Shine Auto" />
   <meta name="theme-color" content="#F2F2F7" id="theme-color-meta" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <title>Cross Country</title>
+  <title>Shine Auto Brokers</title>
   <style>
     :root {
       --bg: #F2F2F7;
@@ -124,6 +124,91 @@
       border-radius: 50%;
       background: var(--green);
       flex-shrink: 0;
+    }
+
+    .shine-logo {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      line-height: 1;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      overflow: hidden;
+      padding: 2px 3px 2px 0;
+      border-radius: 6px;
+      --sh-word: #1c1917;
+      --sh-sub: #78716c;
+      --sh-gold-1: #b45309;
+      --sh-gold-2: #f59e0b;
+      --sh-gleam: rgba(255, 251, 235, 0.9);
+    }
+    html.dark .shine-logo {
+      --sh-word: #fafaf9;
+      --sh-sub: #d6d3d1;
+      --sh-gold-1: #f59e0b;
+      --sh-gold-2: #fef08a;
+      --sh-gleam: rgba(254, 249, 195, 0.95);
+    }
+    .shine-star-svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+      flex-shrink: 0;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+    }
+    html.dark .shine-star-svg {
+      filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.55));
+    }
+    .shine-word-wrap {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+    .shine-logo-word {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: var(--sh-word);
+      text-transform: uppercase;
+    }
+    .shine-logo-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--sh-gold-1);
+      text-transform: uppercase;
+    }
+    html.dark .shine-logo-sub {
+      color: var(--sh-gold-2);
+    }
+    /* Interactive touch shimmer sweep */
+    .shine-logo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 20%, var(--sh-gleam) 50%, transparent 80%);
+      transform: translateX(-130%);
+      pointer-events: none;
+      opacity: 0;
+    }
+    .shine-logo.glint::after {
+      animation: shineSweep 0.72s ease-out forwards;
+    }
+    .shine-logo.glint .shine-star-svg {
+      transform: scale(1.22) rotate(18deg);
+    }
+    @keyframes shineSweep {
+      0% { transform: translateX(-130%); opacity: 0.85; }
+      100% { transform: translateX(130%); opacity: 0; }
+    }
+    .brand-dot.shine-dot {
+      background: #d97706;
+    }
+    html.dark .brand-dot.shine-dot {
+      background: #fbbf24;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.65);
     }
 
     .header-title {
@@ -1941,19 +2026,19 @@
     html.dark .exp-sheet-cancel { background: #2C2C2E; }
 
   
-    /* === Luxury Typography, Brand Accent & Refined Depth (CC) === */
+    /* === Luxury Typography, Brand Accent & Refined Depth (SH) === */
     :root {
-      --bg: #F3F6FA !important;
-      --accent: #2563EB !important;
-      --accent-soft: rgba(37, 99, 235, 0.11) !important;
+      --bg: #F7F5F0 !important;
+      --accent: #9E7014 !important;
+      --accent-soft: rgba(176, 125, 18, 0.12) !important;
       --border: rgba(15, 23, 42, 0.075) !important;
       --shadow-soft: 0 2px 12px rgba(15, 23, 42, 0.045), 0 1px 2px rgba(15, 23, 42, 0.03);
       --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.055), 0 1px 3px rgba(15, 23, 42, 0.03);
     }
     html.dark {
-      --bg: #0B0F17 !important;
-      --accent: #60A5FA !important;
-      --accent-soft: rgba(96, 165, 250, 0.16) !important;
+      --bg: #100E0A !important;
+      --accent: #E4BE67 !important;
+      --accent-soft: rgba(228, 190, 103, 0.16) !important;
       --border: rgba(255, 255, 255, 0.09) !important;
       --shadow-soft: 0 4px 16px rgba(0, 0, 0, 0.34);
       --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.42);
@@ -1973,17 +2058,17 @@
       font-variant-numeric: tabular-nums;
     }
     .brand-dot {
-      background: #2563EB !important;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.11) !important;
+      background: #B8860B !important;
+      box-shadow: 0 0 0 3px rgba(176, 125, 18, 0.12) !important;
     }
     .btn-add, .btn-small-add {
-      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
+      background: linear-gradient(135deg, #C2912B 0%, #8F630F 100%) !important;
       color: #FFFFFF !important;
       border: 0 !important;
-      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.11) !important;
+      box-shadow: 0 3px 10px rgba(176, 125, 18, 0.12) !important;
     }
     #btn-oem-warranty {
-      background: rgba(37, 99, 235, 0.11) !important;
+      background: rgba(176, 125, 18, 0.12) !important;
       color: var(--accent) !important;
       box-shadow: none !important;
     }
@@ -2024,7 +2109,7 @@
     .vehicle-card, .v-card {
       position: relative;
       overflow: hidden;
-      border-left: 3px solid #2563EB !important;
+      border-left: 3px solid #9E7014 !important;
     }
     .vc-name, .row-title {
       font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
@@ -2204,45 +2289,6 @@
     }
     .recall-dd[open] .recall-dd-hint { color: var(--accent); }
     .recall-dd-body { padding-top: 4px; }
-
-  
-    /* === Sleek Cross Country Automotive Emblem Logo === */
-    .cc-logo {
-      display: inline-flex !important;
-      align-items: center !important;
-      gap: 9px !important;
-      cursor: pointer;
-      user-select: none;
-    }
-    .cc-crest-svg {
-      width: 30px !important;
-      height: 30px !important;
-      flex-shrink: 0 !important;
-      filter: drop-shadow(0 2px 6px rgba(37, 99, 235, 0.25));
-    }
-    html.dark .cc-crest-svg {
-      filter: drop-shadow(0 2px 10px rgba(96, 165, 250, 0.38));
-    }
-    .cc-word-wrap {
-      display: inline-flex !important;
-      flex-direction: column !important;
-      line-height: 1.02 !important;
-      gap: 1px !important;
-    }
-    .cc-logo-word {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
-      font-size: 16.5px !important;
-      font-weight: 700 !important;
-      letter-spacing: 0.14em !important;
-      color: var(--text) !important;
-    }
-    .cc-logo-sub {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
-      font-size: 9.5px !important;
-      font-weight: 700 !important;
-      letter-spacing: 0.24em !important;
-      color: var(--accent) !important;
-    }
 
   
     /* === Swipe-to-Reveal Actions on Listings (Edit / Copy VIN / Delete) === */
@@ -2819,22 +2865,22 @@
   
     /* === Brand Default Palette Variables (same full-surface behavior as other themes) === */
     html[data-palette="brand"], :root {
-      --accent: #2563EB !important;
-      --accent-soft: rgba(37, 99, 235, 0.13) !important;
-      --accent-bg: rgba(37, 99, 235, 0.13) !important;
-      --accent-grad: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
-      --accent-glow: 0 3px 12px rgba(37, 99, 235, 0.28);
-      --accent-ring: rgba(37, 99, 235, 0.26);
+      --accent: #9E7014 !important;
+      --accent-soft: rgba(158, 112, 20, 0.13) !important;
+      --accent-bg: rgba(158, 112, 20, 0.13) !important;
+      --accent-grad: linear-gradient(135deg, #9E7014 0%, #7D570D 100%);
+      --accent-glow: 0 3px 12px rgba(158, 112, 20, 0.28);
+      --accent-ring: rgba(158, 112, 20, 0.26);
       --accent-on: #FFFFFF;
     }
     html.dark[data-palette="brand"], html.dark {
-      --accent: #60A5FA !important;
-      --accent-soft: rgba(96, 165, 250, 0.20) !important;
-      --accent-bg: rgba(96, 165, 250, 0.20) !important;
-      --accent-grad: linear-gradient(135deg, #60A5FA 0%, #2563EB 100%);
-      --accent-glow: 0 3px 12px rgba(96, 165, 250, 0.30);
-      --accent-ring: rgba(96, 165, 250, 0.32);
-      --accent-on: #0B1120;
+      --accent: #E4BE67 !important;
+      --accent-soft: rgba(228, 190, 103, 0.20) !important;
+      --accent-bg: rgba(228, 190, 103, 0.20) !important;
+      --accent-grad: linear-gradient(135deg, #E4BE67 0%, #C59A38 100%);
+      --accent-glow: 0 3px 12px rgba(228, 190, 103, 0.30);
+      --accent-ring: rgba(228, 190, 103, 0.32);
+      --accent-on: #1C1404;
     }
 
     /* === Unified Full-Surface Pills / Badges / Controls (including Brand Default!) === */
@@ -3879,135 +3925,28 @@
 
   
     /* === Year (Muted) + Make/Model (Bold) Typography Hierarchy === */
-    .veh-yr {
-      font-weight: 500 !important;
-      opacity: 0.62 !important;
-      font-variant-numeric: tabular-nums;
-      margin-right: 3px;
-    }
-    .veh-mm {
-      font-weight: 700 !important;
-      letter-spacing: -0.015em;
-    }
-
-    /* === Dynamic Status-Colored Left Edge on Cards & Rows === */
-    .mini-row.edge-fresh, .list-item.edge-fresh, .vehicle-card.edge-fresh {
-      border-left: 3.5px solid var(--accent, #2563EB) !important;
-    }
-    .mini-row.edge-sold, .list-item.edge-sold, .vehicle-card.edge-sold {
-      border-left: 3.5px solid #16A34A !important;
-    }
-    .mini-row.edge-aging, .list-item.edge-aging, .vehicle-card.edge-aging {
-      border-left: 3.5px solid #D97706 !important;
-    }
-    .mini-row.edge-arb, .list-item.edge-arb, .vehicle-card.edge-arb {
-      border-left: 3.5px solid #DC2626 !important;
-    }
-
-    /* === AMOLED True Black Mode === */
-    html.dark.amoled, html.dark.amoled body {
-      --bg: #000000 !important;
-      background: #000000 !important;
-      background-image: none !important;
-    }
-    html.dark.amoled .card,
-    html.dark.amoled .vehicle-card,
-    html.dark.amoled .labor-card,
-    html.dark.amoled .spark-card,
-    html.dark.amoled .labor-list,
-    html.dark.amoled .settings-sheet {
-      --card: #0D0D10 !important;
-      background: #0D0D10 !important;
-      border-color: rgba(255, 255, 255, 0.11) !important;
-    }
-    html.dark.amoled .header,
-    html.dark.amoled .bottom-nav,
-    html.dark.amoled .inv-sticky-bar {
-      background: rgba(0, 0, 0, 0.88) !important;
-    }
-
-    /* === Header Scroll Shrink === */
+    .veh-yr { font-weight: 500 !important; opacity: 0.62 !important; font-variant-numeric: tabular-nums; margin-right: 3px; }
+    .veh-mm { font-weight: 700 !important; letter-spacing: -0.015em; }
+    .mini-row.edge-fresh, .list-item.edge-fresh, .vehicle-card.edge-fresh { border-left: 3.5px solid var(--accent, #2563EB) !important; }
+    .mini-row.edge-sold, .list-item.edge-sold, .vehicle-card.edge-sold { border-left: 3.5px solid #16A34A !important; }
+    .mini-row.edge-aging, .list-item.edge-aging, .vehicle-card.edge-aging { border-left: 3.5px solid #D97706 !important; }
+    .mini-row.edge-arb, .list-item.edge-arb, .vehicle-card.edge-arb { border-left: 3.5px solid #DC2626 !important; }
+    html.dark.amoled, html.dark.amoled body { --bg: #000000 !important; background: #000000 !important; background-image: none !important; }
+    html.dark.amoled .card, html.dark.amoled .vehicle-card, html.dark.amoled .labor-card, html.dark.amoled .spark-card, html.dark.amoled .labor-list, html.dark.amoled .settings-sheet { --card: #0D0D10 !important; background: #0D0D10 !important; border-color: rgba(255,255,255,0.11) !important; }
+    html.dark.amoled .header, html.dark.amoled .bottom-nav, html.dark.amoled .inv-sticky-bar { background: rgba(0,0,0,0.88) !important; }
     .header { transition: padding 0.18s ease !important; }
     .header.header-compact .header-top { padding-top: 6px !important; padding-bottom: 6px !important; }
     .header.header-compact { box-shadow: 0 6px 24px rgba(15,23,42,0.08) !important; }
-
-    /* === Bulk Multi-Select Mode & Floating Action Bar === */
-    #btn-bulk-select.active {
-      background: var(--accent-soft, rgba(37,99,235,0.14)) !important;
-      color: var(--accent, #2563EB) !important;
-      border-color: var(--accent-ring, rgba(37,99,235,0.3)) !important;
-    }
-    body.bulk-select-mode .mini-row,
-    body.bulk-select-mode .list-item,
-    body.bulk-select-mode .vehicle-card {
-      position: relative;
-      transition: transform 0.12s ease, box-shadow 0.15s ease, outline 0.15s ease;
-    }
-    body.bulk-select-mode [data-edit-id].bulk-picked {
-      outline: 2.2px solid var(--accent, #2563EB) !important;
-      outline-offset: -1px;
-      background: var(--accent-soft, rgba(37,99,235,0.08)) !important;
-    }
-    body.bulk-select-mode [data-edit-id]::after {
-      content: '';
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      width: 20px;
-      height: 20px;
-      border-radius: 99px;
-      border: 2px solid var(--border, rgba(60,60,67,0.35));
-      background: var(--card, #FFFFFF);
-      box-shadow: 0 1px 4px rgba(0,0,0,0.14);
-      pointer-events: none;
-      z-index: 6;
-    }
-    body.bulk-select-mode [data-edit-id].bulk-picked::after {
-      border-color: var(--accent, #2563EB);
-      background: var(--accent, #2563EB);
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: center;
-      background-size: 12px 12px;
-    }
-    .bulk-bar {
-      position: fixed;
-      left: 50%;
-      bottom: calc(74px + env(safe-area-inset-bottom, 0px));
-      transform: translateX(-50%) translateY(120%);
-      width: min(94vw, 480px);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 8px 10px;
-      border-radius: 16px;
-      background: rgba(18, 22, 30, 0.94);
-      color: #FFFFFF;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 12px 32px rgba(0,0,0,0.34);
-      z-index: 880;
-      opacity: 0;
-      pointer-events: none;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
-    }
-    .bulk-bar.open {
-      transform: translateX(-50%) translateY(0);
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .bulk-count {
-      font-size: 12.5px; font-weight: 800; padding: 0 6px; white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
+    #btn-bulk-select.active { background: var(--accent-soft, rgba(37,99,235,0.14)) !important; color: var(--accent, #2563EB) !important; border-color: var(--accent-ring, rgba(37,99,235,0.3)) !important; }
+    body.bulk-select-mode .mini-row, body.bulk-select-mode .list-item, body.bulk-select-mode .vehicle-card { position: relative; transition: transform 0.12s ease, box-shadow 0.15s ease, outline 0.15s ease; }
+    body.bulk-select-mode [data-edit-id].bulk-picked { outline: 2.2px solid var(--accent, #2563EB) !important; outline-offset: -1px; background: var(--accent-soft, rgba(37,99,235,0.08)) !important; }
+    body.bulk-select-mode [data-edit-id]::after { content: ''; position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; border-radius: 99px; border: 2px solid var(--border, rgba(60,60,67,0.35)); background: var(--card, #FFFFFF); box-shadow: 0 1px 4px rgba(0,0,0,0.14); pointer-events: none; z-index: 6; }
+    body.bulk-select-mode [data-edit-id].bulk-picked::after { border-color: var(--accent, #2563EB); background: var(--accent, #2563EB); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: center; background-size: 12px 12px; }
+    .bulk-bar { position: fixed; left: 50%; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(120%); width: min(94vw, 480px); display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; border-radius: 16px; background: rgba(18,22,30,0.94); color: #FFFFFF; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 12px 32px rgba(0,0,0,0.34); z-index: 880; opacity: 0; pointer-events: none; transition: transform 0.22s cubic-bezier(0.22,1,0.36,1), opacity 0.18s ease; }
+    .bulk-bar.open { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
+    .bulk-count { font-size: 12.5px; font-weight: 800; padding: 0 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .bulk-actions { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
-    .bulk-btn {
-      border: 0; border-radius: 10px; padding: 7px 10px;
-      font-family: inherit; font-size: 12px; font-weight: 700;
-      background: rgba(255,255,255,0.14); color: #FFFFFF;
-      cursor: pointer; white-space: nowrap;
-    }
+    .bulk-btn { border: 0; border-radius: 10px; padding: 7px 10px; font-family: inherit; font-size: 12px; font-weight: 700; background: rgba(255,255,255,0.14); color: #FFFFFF; cursor: pointer; white-space: nowrap; }
     .bulk-btn.danger { background: #DC2626; }
     .bulk-btn.done { background: var(--accent, #2563EB); }
 
@@ -7614,12 +7553,12 @@ html.dark .v112-dollar-sign {
 </style>
 <style id="v114-brand-suite">
 :root {
-  --v114-brand: #1D4ED8;
-  --v114-brand-soft: rgba(29, 78, 216, 0.10);
-  --v114-brand-border: rgba(29, 78, 216, 0.24);
+  --v114-brand: #B5893D;
+  --v114-brand-soft: rgba(200, 164, 93, 0.14);
+  --v114-brand-border: rgba(200, 164, 93, 0.32);
 }
 html.dark {
-  --v114-brand: #3B82F6;
+  --v114-brand: #C8A45D;
 }
 html:not(.dark) #vehicle-modal.v90-is-edit #v93-details-card::before,
 html:not(.dark) #vehicle-modal.v90-is-edit #modal-costs-box::before,
@@ -7943,8 +7882,8 @@ html.dark .v115-footer .v115-sep { color: #334155; }
     <header class="header">
       <div class="header-top">
         <div class="brand">
-          <span class="brand-dot"></span>
-          <h1 id="header-title" class="header-title"><span class="cc-logo" id="cc-brand-tap" role="button" tabindex="0" aria-label="Cross Country"><svg class="cc-crest-svg v145-logo-b" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="33" rx="9" fill="var(--accent)"/><path d="M16.2 13.4A5.4 5.4 0 1 0 16.2 22.6" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/><path d="M23.5 13.4A5.4 5.4 0 0 0 16.1 19.6C15.5 21.1 14.3 22.2 12.7 22.5" stroke="#FFFFFF" stroke-width="3.0" stroke-linecap="round" opacity="0.22"/><path d="M24.2 14.0A5.2 5.2 0 1 0 24.1 22.2" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round"/><path d="M16.1 22.2C17.8 22.2 19.0 18.6 22.6 18.6H26.4" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round"/><path d="M25.0 15.8L28.6 18.6L25.0 21.4Z" fill="#FFFFFF"/></svg><span class="cc-word-wrap"><span class="cc-logo-word">CROSS</span><span class="cc-logo-sub">COUNTRY</span></span></span></h1>
+          <span class="brand-dot shine-dot"></span>
+          <h1 id="header-title" class="header-title"><span class="shine-logo" id="shine-brand-tap" role="button" tabindex="0" aria-label="Shine Auto Brokers"><svg class="shine-star-svg" viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="shineStarGrad" x1="16" y1="2" x2="16" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0%" style="stop-color:var(--sh-gold-2)"/><stop offset="100%" style="stop-color:var(--sh-gold-1)"/></linearGradient></defs><path d="M16 1 C17.1 11.2, 20.8 14.9, 31 16 C20.8 17.1, 17.1 20.8, 16 31 C14.9 20.8, 11.2 17.1, 1 16 C11.2 14.9, 14.9 11.2, 16 1 Z" fill="url(#shineStarGrad)"/><path d="M25.5 4.2 C25.9 6.6, 26.7 7.4, 29.1 7.8 C26.7 8.2, 25.9 9.0, 25.5 11.4 C25.1 9.0, 24.3 8.2, 21.9 7.8 C24.3 7.4, 25.1 6.6, 25.5 4.2 Z" style="fill:var(--sh-gold-2);"/></svg><span class="shine-word-wrap"><span class="shine-logo-word">SHINE</span><span class="shine-logo-sub">AUTO</span></span></span></h1>
         </div>
         <div class="header-actions">
           <button id="btn-toggle-ticker" type="button" aria-label="Hide or show summary bar" title="Hide / Show Totals" class="icon-btn tap"><svg id="icon-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg id="icon-eye-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
@@ -8300,8 +8239,8 @@ html.dark .v115-footer .v115-sep { color: #334155; }
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
               </span>
               <div>
-                <p class="row-title" style="color:var(--red);">Reset to Original Sheet</p>
-                <p class="row-sub">Restore the 2 starter vehicles</p>
+                <p class="row-title" style="color:var(--red);">Clear All Vehicles</p>
+                <p class="row-sub">Remove all saved vehicles from this device</p>
               </div>
             </div>
             <span style="color:var(--text-tertiary);">›</span>
@@ -8921,10 +8860,10 @@ html.dark .v115-footer .v115-sep { color: #334155; }
 
 
   <script>
-    const STORAGE_KEY = 'cross_country_vehicles_v1';
-    const THEME_KEY = 'cross_country_theme_v1';
-    const GROUP_KEY = 'cross_country_group_v1';
-    const VIEW_KEY = 'cross_country_density_v3';
+    const STORAGE_KEY = 'shine_auto_vehicles_v1';
+    const THEME_KEY = 'shine_auto_theme_v1';
+    const GROUP_KEY = 'shine_auto_group_v1';
+    const VIEW_KEY = 'shine_auto_density_v3';
 
     const PAYMENT_METHODS = ['', 'Cash', 'Check', 'Card', 'Zelle', 'Transfer', 'Other'];
     const DENSITIES = ['mini', 'list', 'cards'];
@@ -9827,7 +9766,6 @@ html.dark .v115-footer .v115-sep { color: #334155; }
       if (state.tab === 'totals') renderTotals();
     }
 
-    const CC_BRAND_LOGO_HTML = `<span class="cc-logo" id="cc-brand-tap" role="button" tabindex="0" aria-label="Cross Country"><svg class="cc-crest-svg v145-logo-b" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="33" rx="9" fill="var(--accent)"/><path d="M16.2 13.4A5.4 5.4 0 1 0 16.2 22.6" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/><path d="M23.5 13.4A5.4 5.4 0 0 0 16.1 19.6C15.5 21.1 14.3 22.2 12.7 22.5" stroke="#FFFFFF" stroke-width="3.0" stroke-linecap="round" opacity="0.22"/><path d="M24.2 14.0A5.2 5.2 0 1 0 24.1 22.2" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round"/><path d="M16.1 22.2C17.8 22.2 19.0 18.6 22.6 18.6H26.4" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round"/><path d="M25.0 15.8L28.6 18.6L25.0 21.4Z" fill="#FFFFFF"/></svg><span class="cc-word-wrap"><span class="cc-logo-word">CROSS</span><span class="cc-logo-sub">COUNTRY</span></span></span>`;
     function switchTab(tab) {
       state.tab = tab;
       document.getElementById('tab-inventory').classList.toggle('hidden', tab !== 'inventory');
@@ -9838,9 +9776,9 @@ html.dark .v115-footer .v115-sep { color: #334155; }
       if (_eyeBtn) _eyeBtn.classList.toggle('hidden', tab !== 'totals');
       if (tab === 'totals' && typeof applyTickerVisibility === 'function') applyTickerVisibility();
       document.getElementById('btn-add-top').classList.toggle('hidden', tab !== 'inventory');
-      const _ht = document.getElementById('header-title');
-      if (tab === 'inventory') { _ht.innerHTML = CC_BRAND_LOGO_HTML; }
-      else { _ht.textContent = ({ totals: 'Totals', data: 'Data', parts: 'Parts Hub', labor: 'Labor Guide' })[tab] || _ht.textContent; }
+      const hdrEl = document.getElementById('header-title');
+      if (tab === 'inventory') { hdrEl.innerHTML = '<span class="shine-logo" id="shine-brand-tap" role="button" tabindex="0" aria-label="Shine Auto Brokers"><svg class="shine-star-svg" viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="shineStarGrad" x1="16" y1="2" x2="16" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0%" style="stop-color:var(--sh-gold-2)"/><stop offset="100%" style="stop-color:var(--sh-gold-1)"/></linearGradient></defs><path d="M16 1 C17.1 11.2, 20.8 14.9, 31 16 C20.8 17.1, 17.1 20.8, 16 31 C14.9 20.8, 11.2 17.1, 1 16 C11.2 14.9, 14.9 11.2, 16 1 Z" fill="url(#shineStarGrad)"/><path d="M25.5 4.2 C25.9 6.6, 26.7 7.4, 29.1 7.8 C26.7 8.2, 25.9 9.0, 25.5 11.4 C25.1 9.0, 24.3 8.2, 21.9 7.8 C24.3 7.4, 25.1 6.6, 25.5 4.2 Z" style="fill:var(--sh-gold-2);"/></svg><span class="shine-word-wrap"><span class="shine-logo-word">SHINE</span><span class="shine-logo-sub">AUTO</span></span></span>'; }
+      else { hdrEl.textContent = ({ totals: 'Totals', data: 'Data' })[tab] || 'Shine Auto'; }
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
       if (tab === 'totals') renderTotals();
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -10324,7 +10262,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = 'cross-country-vehicles.csv';
+      a.href = url; a.download = 'shine-auto-brokers-vehicles.csv';
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast('CSV exported');
@@ -10848,6 +10786,17 @@ html.dark .v115-footer .v115-sep { color: #334155; }
     }
 
     // Events
+    
+    // Interactive tap shimmer on Shine Auto logo
+    document.getElementById('header-title').addEventListener('click', () => {
+      const el = document.getElementById('shine-brand-tap');
+      if (!el) return;
+      el.classList.remove('glint');
+      void el.offsetWidth;
+      el.classList.add('glint');
+      if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
+    });
+
     document.getElementById('btn-add-top').addEventListener('click', openAddModal);
     document.getElementById('modal-cancel').addEventListener('click', closeModal);
     document.getElementById('modal-backdrop').addEventListener('click', closeModal);
@@ -11013,7 +10962,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
     document.getElementById('btn-copy-tsv').addEventListener('click', copyTSV);
     document.getElementById('csv-import-input').addEventListener('change', e => { handleImportCSV(e.target.files && e.target.files[0]); e.target.value = ''; });
     document.getElementById('btn-reset-data').addEventListener('click', () => {
-      openConfirm('Reset to Original Sheet', 'Restore the 2 starter vehicles?', () => {
+      openConfirm('Clear All Vehicles', 'Remove all saved vehicles from this device?', () => {
         state.vehicles = DEFAULT_VEHICLES.map(v => ({ ...v, costs: [] }));
         saveVehicles(); closeConfirm(); switchTab('inventory'); renderAll(); showToast('Reset complete');
       }, 'Reset');
@@ -12699,7 +12648,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
   
     // Hide / Show KPI Ticker toggle (saved in localStorage)
     (function(){
-      const KEY = 'cross_country_hide_ticker_v1';
+      const KEY = 'shine_auto_hide_ticker_v1';
       const btn = document.getElementById('btn-toggle-ticker');
       const bar = document.getElementById('header-ticker');
       const eyeOpen = document.getElementById('icon-eye-open');
@@ -12871,7 +12820,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
         const splitPct = Number(v.partnerSplit || 0);
         const yourShare = splitPct > 0 ? profit * (splitPct / 100) : profit;
         const stock = getStockNumber(v.vin);
-        document.getElementById('ds-brand').textContent = 'Cross Country';
+        document.getElementById('ds-brand').textContent = 'Shine Auto Brokers';
         document.getElementById('ds-vehicle').textContent = v.vehicle || 'Vehicle';
         document.getElementById('ds-meta').textContent = [v.date, stock ? 'Stock# ' + stock : '', v.boughtFrom ? 'From ' + v.boughtFrom : ''].filter(Boolean).join(' · ');
         const costLines = (Array.isArray(v.costs) ? v.costs : []).filter(c => parseMoney(c.amount) > 0)
@@ -12888,7 +12837,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
           ${splitPct > 0 ? `<div class="ds-line"><span>Your Share (${splitPct}%)</span><span class="tabular" style="font-weight:700;color:${pc};">${formatUSD(yourShare)}</span></div>` : ''}
         `;
         lastSummaryText = [
-          'Cross Country — Deal Sheet',
+          'Shine Auto Brokers — Deal Sheet',
           v.vehicle + (stock ? ' (Stock# ' + stock + ')' : ''),
           v.vin ? 'VIN: ' + v.vin : '',
           v.boughtFrom ? 'Bought From: ' + v.boughtFrom : '',
@@ -13174,8 +13123,8 @@ html.dark .v115-footer .v115-sep { color: #334155; }
         <div class="settings-label">Color Theme</div>
         <div class="theme-swatch-grid" id="settings-palette-grid">
           <button type="button" class="theme-swatch-btn tap" data-palette="brand">
-            <span class="theme-dot" style="background: #2563EB;"></span>
-            <span class="theme-swatch-name">Brand (Royal Cobalt)</span>
+            <span class="theme-dot" style="background: #9E7014;"></span>
+            <span class="theme-swatch-name">Brand (Champagne Gold)</span>
             <svg class="theme-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
           </button>
           <button type="button" class="theme-swatch-btn tap" data-palette="emerald">
@@ -13290,10 +13239,10 @@ html.dark .v115-footer .v115-sep { color: #334155; }
 
   <script>
     (function() {
-      const PALETTE_KEY = 'cross_country_palette_v1';
-      const APPEARANCE_KEY = 'cross_country_appearance_v1';
-      const HIDE_TICKER_KEY = 'cross_country_hide_ticker_v1';
-      const THEME_KEY_REF = 'cross_country_theme_v1';
+      const PALETTE_KEY = 'shine_auto_palette_v1';
+      const APPEARANCE_KEY = 'shine_auto_appearance_v1';
+      const HIDE_TICKER_KEY = 'shine_auto_hide_ticker_v1';
+      const THEME_KEY_REF = 'shine_auto_theme_v1';
       const VALID_PALETTES = ['brand', 'emerald', 'indigo', 'crimson', 'copper', 'graphite', 'titanium', 'gunmetal', 'rosecopper', 'metallicred', 'champagne', 'cyan'];
       const VALID_MODES = ['light', 'dark', 'auto'];
       const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -13562,7 +13511,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
 
   <script>
     (function() {
-      const PRIV_KEY = 'cross_country_privacy_v1';
+      const PRIV_KEY = 'shine_auto_privacy_v1';
       let selectedSparkIdx = 5;
 
       function isPrivacyOn() {
@@ -13664,7 +13613,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
 
   <script>
     (function() {
-      const TABS_PRIV_KEY = 'cross_country_hide_tabs_v1';
+      const TABS_PRIV_KEY = 'shine_auto_hide_tabs_v1';
       const MONEY_RE = /[-+]?\$[\d,]+(?:\.\d{1,2})?/g;
       const origTextMap = new WeakMap();
       const origRoiMap = { val: '' };
@@ -13817,7 +13766,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
       });
 
       // Clear legacy global blur flag so it doesn't interfere
-      try { localStorage.removeItem('cross_country_privacy_v1'); } catch (e) {}
+      try { localStorage.removeItem('shine_auto_privacy_v1'); } catch (e) {}
       syncUI();
     })();
   </script>
@@ -13825,7 +13774,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
 
   <script>
     (function() {
-      const RATE_KEY = 'cross_country_shop_rate_v1';
+      const RATE_KEY = 'shine_auto_shop_rate_v1';
       const ENG_MULT = { '4cyl': 1.0, 'v6': 1.2, 'v8': 1.35, 'diesel': 1.5 };
       const ENG_LABELS = { '4cyl': '4-Cyl', 'v6': 'V6', 'v8': 'V8', 'diesel': 'Diesel/Hybrid' };
       const CATS = ['All', 'Engine', 'Transmission', 'Brakes', 'Suspension', 'A/C', 'Electrical', 'Exhaust'];
@@ -14274,7 +14223,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
 
   <script>
     (function() {
-      const SNAP_KEY = 'cross_country_snapshots_v1';
+      const SNAP_KEY = 'shine_auto_snapshots_v1';
       const MAX_SNAPS = 5;
 
       function loadSnaps() {
@@ -14434,163 +14383,103 @@ html.dark .v115-footer .v115-sep { color: #334155; }
 
   <script>
     (function() {
-      // 1. AMOLED True Black Toggle
-      const AMOLED_KEY = 'cross_country_amoled_v1';
+      const AMOLED_KEY = 'shine_auto_amoled_v1';
       function isAmoled() { try { return localStorage.getItem(AMOLED_KEY) === '1'; } catch (e) { return false; } }
       function applyAmoled(on) {
         document.documentElement.classList.toggle('amoled', !!on);
         const sw = document.getElementById('settings-amoled-switch');
-        if (sw) {
-          sw.classList.toggle('on', !!on);
-          sw.setAttribute('aria-checked', String(!!on));
-        }
+        if (sw) { sw.classList.toggle('on', !!on); sw.setAttribute('aria-checked', String(!!on)); }
         try { localStorage.setItem(AMOLED_KEY, on ? '1' : '0'); } catch (e) {}
       }
       const amSw = document.getElementById('settings-amoled-switch');
       if (amSw) amSw.addEventListener('click', () => applyAmoled(!isAmoled()));
       applyAmoled(isAmoled());
 
-      // 2. Header Scroll Shrink
       const hdr = document.querySelector('.header');
-      if (hdr) {
-        window.addEventListener('scroll', () => {
-          hdr.classList.toggle('header-compact', window.scrollY > 36);
-        }, { passive: true });
-      }
+      if (hdr) window.addEventListener('scroll', () => { hdr.classList.toggle('header-compact', window.scrollY > 36); }, { passive: true });
 
-      // 3. Apply Dynamic Status Left Edge after renders
       function paintStatusEdges() {
         if (typeof state === 'undefined' || typeof getStatusEdgeClass !== 'function') return;
         document.querySelectorAll('#vehicle-list [data-edit-id]').forEach(el => {
-          const id = el.getAttribute('data-edit-id');
-          const v = state.vehicles.find(x => x.id === id);
+          const v = state.vehicles.find(x => x.id === el.getAttribute('data-edit-id'));
           if (!v) return;
           el.classList.remove('edge-fresh', 'edge-sold', 'edge-aging', 'edge-arb');
           el.classList.add(getStatusEdgeClass(v));
         });
       }
 
-      // 4. Bulk Multi-Select Mode
       let bulkMode = false;
       const picked = new Set();
       const selBtn = document.getElementById('btn-bulk-select');
       const bar = document.getElementById('bulk-action-bar');
       const cntLbl = document.getElementById('bulk-count-lbl');
-
       function syncBulkUI() {
         document.body.classList.toggle('bulk-select-mode', bulkMode);
         if (selBtn) selBtn.classList.toggle('active', bulkMode);
-        if (bar) {
-          bar.classList.toggle('open', bulkMode);
-          bar.setAttribute('aria-hidden', String(!bulkMode));
-        }
+        if (bar) { bar.classList.toggle('open', bulkMode); bar.setAttribute('aria-hidden', String(!bulkMode)); }
         if (cntLbl) cntLbl.textContent = picked.size + ' sel';
-        document.querySelectorAll('#vehicle-list [data-edit-id]').forEach(el => {
-          el.classList.toggle('bulk-picked', picked.has(el.getAttribute('data-edit-id')));
-        });
+        document.querySelectorAll('#vehicle-list [data-edit-id]').forEach(el => el.classList.toggle('bulk-picked', picked.has(el.getAttribute('data-edit-id'))));
       }
-      function exitBulk() {
-        bulkMode = false;
-        picked.clear();
-        syncBulkUI();
-      }
-      if (selBtn) {
-        selBtn.addEventListener('click', () => {
-          bulkMode = !bulkMode;
-          if (!bulkMode) picked.clear();
-          syncBulkUI();
-        });
-      }
+      function exitBulk() { bulkMode = false; picked.clear(); syncBulkUI(); }
+      if (selBtn) selBtn.addEventListener('click', () => { bulkMode = !bulkMode; if (!bulkMode) picked.clear(); syncBulkUI(); });
       const doneBtn = document.getElementById('bulk-btn-done');
       if (doneBtn) doneBtn.addEventListener('click', exitBulk);
-
-      // Intercept clicks on cards inside #vehicle-list when bulkMode is ON
       document.addEventListener('click', (e) => {
         if (!bulkMode) return;
         const card = e.target.closest('#vehicle-list [data-edit-id]');
         if (!card) return;
-        e.preventDefault();
-        e.stopImmediatePropagation();
+        e.preventDefault(); e.stopImmediatePropagation();
         const id = card.getAttribute('data-edit-id');
-        if (picked.has(id)) picked.delete(id);
-        else picked.add(id);
+        if (picked.has(id)) picked.delete(id); else picked.add(id);
         syncBulkUI();
       }, true);
-
       const allBtn = document.getElementById('bulk-btn-all');
-      if (allBtn) {
-        allBtn.addEventListener('click', () => {
-          const visible = Array.from(document.querySelectorAll('#vehicle-list [data-edit-id]')).map(el => el.getAttribute('data-edit-id'));
-          const allPicked = visible.length > 0 && visible.every(id => picked.has(id));
-          if (allPicked) picked.clear();
-          else visible.forEach(id => picked.add(id));
-          syncBulkUI();
-        });
-      }
-
+      if (allBtn) allBtn.addEventListener('click', () => {
+        const visible = Array.from(document.querySelectorAll('#vehicle-list [data-edit-id]')).map(el => el.getAttribute('data-edit-id'));
+        if (visible.length > 0 && visible.every(id => picked.has(id))) picked.clear(); else visible.forEach(id => picked.add(id));
+        syncBulkUI();
+      });
       const srcBtn = document.getElementById('bulk-btn-source');
-      if (srcBtn) {
-        srcBtn.addEventListener('click', () => {
-          if (!picked.size || typeof state === 'undefined') return;
-          const src = prompt('Set "Bought From" for ' + picked.size + ' vehicle(s) (e.g. Manheim, ADESA, OVE, ACV):');
-          if (src === null) return;
-          const clean = src.trim();
-          state.vehicles.forEach(v => {
-            if (picked.has(v.id)) {
-              v.boughtFrom = clean;
-              v.updatedAt = new Date().toISOString();
-            }
-          });
-          if (typeof saveVehicles === 'function') saveVehicles();
-          if (typeof render === 'function') render();
-          if (typeof showToast === 'function') showToast('Updated ' + picked.size + ' vehicle(s)');
-          exitBulk();
-        });
-      }
-
+      if (srcBtn) srcBtn.addEventListener('click', () => {
+        if (!picked.size || typeof state === 'undefined') return;
+        const src = prompt('Set "Bought From" for ' + picked.size + ' vehicle(s) (e.g. Manheim, ADESA, OVE, ACV):');
+        if (src === null) return;
+        state.vehicles.forEach(v => { if (picked.has(v.id)) { v.boughtFrom = src.trim(); v.updatedAt = new Date().toISOString(); } });
+        if (typeof saveVehicles === 'function') saveVehicles();
+        if (typeof render === 'function') render();
+        if (typeof showToast === 'function') showToast('Updated ' + picked.size + ' vehicle(s)');
+        exitBulk();
+      });
       const csvBtn = document.getElementById('bulk-btn-csv');
-      if (csvBtn) {
-        csvBtn.addEventListener('click', () => {
-          if (!picked.size || typeof state === 'undefined') return;
-          const chosen = state.vehicles.filter(v => picked.has(v.id));
-          const rows = [['Date','Vehicle','VIN','Mileage','Engine','Drive','Bought From','Price','Cost','Sell','Profit']];
-          chosen.forEach(v => {
-            const pr = (typeof getProfit === 'function') ? getProfit(v) : (Number(v.sell||0)-Number(v.price||0)-Number(v.cost||0));
-            rows.push([v.date||'', v.vehicle||'', v.vin||'', v.mileage||'', v.engine||'', v.drive||'', v.boughtFrom||'', v.price||0, v.cost||0, v.sell||0, pr.toFixed(2)]);
-          });
-          const csv = rows.map(r => r.map(x => '"' + String(x).replace(/"/g,'""') + '"').join(',')).join('\n');
-          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = 'selected-vehicles.csv';
-          a.click();
-          if (typeof showToast === 'function') showToast('Exported ' + chosen.length + ' vehicle(s)');
+      if (csvBtn) csvBtn.addEventListener('click', () => {
+        if (!picked.size || typeof state === 'undefined') return;
+        const chosen = state.vehicles.filter(v => picked.has(v.id));
+        const rows = [['Date','Vehicle','VIN','Mileage','Engine','Drive','Bought From','Price','Cost','Sell','Profit']];
+        chosen.forEach(v => {
+          const pr = (typeof getProfit === 'function') ? getProfit(v) : (Number(v.sell||0)-Number(v.price||0)-Number(v.cost||0));
+          rows.push([v.date||'', v.vehicle||'', v.vin||'', v.mileage||'', v.engine||'', v.drive||'', v.boughtFrom||'', v.price||0, v.cost||0, v.sell||0, pr.toFixed(2)]);
         });
-      }
-
+        const csv = rows.map(r => r.map(x => '"' + String(x).replace(/"/g,'""') + '"').join(',')).join('\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        a.download = 'selected-vehicles.csv';
+        a.click();
+        if (typeof showToast === 'function') showToast('Exported ' + chosen.length + ' vehicle(s)');
+      });
       const delBtn = document.getElementById('bulk-btn-del');
-      if (delBtn) {
-        delBtn.addEventListener('click', () => {
-          if (!picked.size || typeof state === 'undefined') return;
-          if (!confirm('Delete ' + picked.size + ' selected vehicle(s)?')) return;
-          const snapBtn = document.getElementById('btn-snap-now');
-          if (snapBtn) snapBtn.click();
-          state.vehicles = state.vehicles.filter(v => !picked.has(v.id));
-          if (typeof saveVehicles === 'function') saveVehicles();
-          if (typeof render === 'function') render();
-          if (typeof showToast === 'function') showToast('Deleted ' + picked.size + ' vehicle(s)');
-          exitBulk();
-        });
-      }
-
+      if (delBtn) delBtn.addEventListener('click', () => {
+        if (!picked.size || typeof state === 'undefined') return;
+        if (!confirm('Delete ' + picked.size + ' selected vehicle(s)?')) return;
+        const snapBtn = document.getElementById('btn-snap-now');
+        if (snapBtn) snapBtn.click();
+        state.vehicles = state.vehicles.filter(v => !picked.has(v.id));
+        if (typeof saveVehicles === 'function') saveVehicles();
+        if (typeof render === 'function') render();
+        if (typeof showToast === 'function') showToast('Deleted ' + picked.size + ' vehicle(s)');
+        exitBulk();
+      });
       const vl = document.getElementById('vehicle-list');
-      if (vl) {
-        const obs = new MutationObserver(() => {
-          paintStatusEdges();
-          if (bulkMode) syncBulkUI();
-        });
-        obs.observe(vl, { childList: true });
-      }
+      if (vl) new MutationObserver(() => { paintStatusEdges(); if (bulkMode) syncBulkUI(); }).observe(vl, { childList: true });
       paintStatusEdges();
     })();
   </script>
@@ -18582,13 +18471,13 @@ html.dark nav.bottom-nav .tab-btn {
   color: #94A3B8 !important;
 }
 nav.bottom-nav .tab-btn.active {
-  background: #1D4ED8 !important;
+  background: #B5893D !important;
   color: #FFFFFF !important;
   font-weight: 700 !important;
-  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.12) !important;
+  box-shadow: 0 4px 12px rgba(181, 137, 61, 0.14) !important;
 }
 html.dark nav.bottom-nav .tab-btn.active {
-  background: #3B82F6 !important;
+  background: #C8A45D !important;
   color: #FFFFFF !important;
 }
 nav.bottom-nav .tab-btn.active svg {
@@ -18619,7 +18508,7 @@ body {
   background: rgba(255, 255, 255, 0.90) !important;
   backdrop-filter: blur(20px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-  border: 1px solid rgba(29, 78, 216, 0.25) !important;
+  border: 1px solid rgba(181, 137, 61, 0.28) !important;
   box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16) !important;
   font-size: 12px !important;
   font-weight: 700 !important;
@@ -18638,10 +18527,10 @@ html.dark #v114-sticky-pill {
   opacity: 1 !important;
 }
 #v114-sticky-pill .v114-sp-accent {
-  color: #1D4ED8 !important;
+  color: #B5893D !important;
 }
 html.dark #v114-sticky-pill .v114-sp-accent {
-  color: #3B82F6 !important;
+  color: #C8A45D !important;
 }
 #v114-sticky-pill .v114-sp-green {
   color: #059669 !important;
@@ -19445,14 +19334,14 @@ html.dark .v120-exp-chip {
   left: 0;
   right: 0;
   height: 4px;
-  background: #1D4ED8;
+  background: #B5893D;
 }
 html.dark #v120-notes-card {
   background: #111827;
   border-color: rgba(148, 163, 184, 0.18);
 }
 html.dark #v120-notes-card::before {
-  background: #3B82F6;
+  background: #C8A45D;
 }
 .v120-notes-head {
   display: flex;
@@ -19477,10 +19366,10 @@ html.dark .v120-notes-title {
   color: #64748B;
 }
 .v120-notes-status.has-note {
-  color: #1D4ED8;
+  color: #B5893D;
 }
 html.dark .v120-notes-status.has-note {
-  color: #3B82F6;
+  color: #C8A45D;
 }
 #field-notes {
   width: 100%;
@@ -19498,7 +19387,7 @@ html.dark .v120-notes-status.has-note {
   outline: none;
 }
 #field-notes:focus {
-  border-color: #1D4ED8;
+  border-color: #B5893D;
   background: #FFFFFF;
 }
 html.dark #field-notes {
@@ -20730,7 +20619,7 @@ body.v138-priv-on #v114-sticky-pill .v114-sp-green {
 </style>
 <script id="v138-real-privacy-fix-js">
 (function initV138RealPrivacy() {
-  const PKEY = 'cross_country_privacy_v1';
+  const PKEY = 'shine_auto_privacy_v1';
   function isRealPrivacyOn() {
     try {
       if (localStorage.getItem(PKEY) === '1') return true;
@@ -20830,7 +20719,7 @@ body.v138-priv-on #v114-sticky-pill .v114-sp-green {
     <div class="ds-card" style="background:var(--card,#fff);color:var(--text,#0F172A);border-radius:18px;padding:18px;width:min(420px,92vw);max-height:86vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,0.35);">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px;">
         <div style="min-width:0;">
-          <div id="ds-brand" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);">Cross Country</div>
+          <div id="ds-brand" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);">Shine Auto Brokers</div>
           <h3 id="ds-vehicle" style="margin:2px 0 0;font-size:18px;font-weight:700;line-height:1.25;">Vehicle</h3>
           <p id="ds-meta" style="margin:3px 0 0;font-size:12.5px;color:var(--text-secondary,#64748B);"></p>
         </div>
@@ -20870,7 +20759,7 @@ body.v138-priv-on #v114-sticky-pill .v114-sp-green {
     const yourShare = splitPct > 0 ? profit * (splitPct / 100) : profit;
     const stock = (typeof getStockNumber === 'function') ? getStockNumber(v.vin) : (v.vin ? String(v.vin).slice(-8) : '');
 
-    document.getElementById('ds-brand').textContent = 'Cross Country';
+    document.getElementById('ds-brand').textContent = 'Shine Auto Brokers';
     document.getElementById('ds-vehicle').textContent = v.vehicle || 'Vehicle';
     document.getElementById('ds-meta').textContent = [v.date, stock ? 'Stock# ' + stock : '', v.boughtFrom ? 'From ' + v.boughtFrom : ''].filter(Boolean).join(' · ');
 
@@ -20892,7 +20781,7 @@ body.v138-priv-on #v114-sticky-pill .v114-sp-green {
       (splitPct > 0 && sell > 0 ? '<div class="ds-line"><span>Your Share (' + splitPct + '%)</span><span class="tabular" style="font-weight:700;color:' + pc + ';">' + money(yourShare) + '</span></div>' : '');
 
     lastSummary = [
-      'Cross Country — Deal Sheet',
+      'Shine Auto Brokers — Deal Sheet',
       (v.vehicle || 'Vehicle') + (stock ? ' (Stock# ' + stock + ')' : ''),
       v.vin ? 'VIN: ' + v.vin : '',
       v.boughtFrom ? 'Bought From: ' + v.boughtFrom : '',
@@ -23816,7 +23705,7 @@ html.dark .v155-exp-inp {
 </style>
 <script id="v155-js">
 (function initV155() {
-  const APP_BRAND = 'Cross Country';
+  const APP_BRAND = 'Shine Auto Brokers';
   const CATS = ['Auction Fee', 'Transport', 'Parts', 'Tires', 'Detailing', 'Title', 'Other'];
   let expVid = null;
   let selectedCat = 'Transport';
