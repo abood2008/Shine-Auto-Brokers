@@ -9645,7 +9645,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
 
       listEl.querySelectorAll('[data-edit-id]').forEach(row => {
         row.addEventListener('click', e => {
-          if (e.target.closest('[data-copy-vin]')) return;
+          if (e.target.closest('[data-copy-vin], .v120-note-badge, .v140-inline-note')) return;
           openEditModal(row.dataset.editId);
         });
       });
@@ -15276,8 +15276,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
       const bar = document.createElement('div');
       bar.id = 'v86-pill-bar';
       const defs = [
-        ['all', 'All'], ['stock', 'In Stock'], ['sold', 'Sold'],
-        ['notitle', 'No Title'], ['30', '30d+'], ['60', '60d+']
+        ['all', 'All'], ['stock', 'In Stock'], ['sold', 'Sold']
       ];
       bar.innerHTML = defs.map(([k, lbl]) => '<button type="button" class="v86-fpill tap" data-v86chip="' + k + '">' + lbl + '</button>').join('');
       const sticky = tab.querySelector('.inv-sticky-bar');
@@ -19549,7 +19548,7 @@ html.dark .v120-note-badge {
     const st = document.getElementById('v120-notes-status');
     if (!ta || !st) return;
     const has = (ta.value || '').trim().length > 0;
-    st.textContent = has ? 'Saved on Save' : 'Optional';
+    st.textContent = has ? 'Saved ✓' : 'Optional';
     st.classList.toggle('has-note', has);
   }
 
@@ -20610,5 +20609,2026 @@ html.privacy-blur .v86-roi-pill {
   hideSellInAddMode();
 })();
 </script>
+<style id="v138-real-privacy-fix">
+/* v138: Hide Profit % pill whenever REAL Privacy Mode is ON (uses .v138-priv-on on <body>) */
+body.v138-priv-on #v86-sum-roi,
+body.v138-priv-on .v86-roi-pill,
+body.v138-priv-on #v114-sticky-pill .v114-sp-green {
+  display: none !important;
+}
+</style>
+<script id="v138-real-privacy-fix-js">
+(function initV138RealPrivacy() {
+  const PKEY = 'shine_auto_privacy_v1';
+  function isRealPrivacyOn() {
+    try {
+      if (localStorage.getItem(PKEY) === '1') return true;
+    } catch (e) {}
+    const topBtn = document.getElementById('btn-privacy-top');
+    if (topBtn && topBtn.classList.contains('active')) return true;
+    if (document.body.classList.contains('privacy-blur')) return true;
+    return false;
+  }
+
+  function syncRealPrivacyUI() {
+    const on = isRealPrivacyOn();
+    document.body.classList.toggle('v138-priv-on', on);
+
+    // 1) Est. Profit % pill
+    const roiEl = document.getElementById('v86-sum-roi');
+    if (roiEl) {
+      if (on) roiEl.style.setProperty('display', 'none', 'important');
+      else roiEl.style.removeProperty('display');
+    }
+
+    // 2) Sticky scroll summary pill
+    const pill = document.getElementById('v114-sticky-pill');
+    if (pill && on) {
+      const txt = pill.textContent || '';
+      const m = txt.match(/(\d+\s*Cars?)/i);
+      let carLabel = m ? m[1] : '';
+      if (!carLabel && typeof state !== 'undefined' && Array.isArray(state.vehicles)) {
+        const act = state.vehicles.filter(v => v && !(Number(v.sell || v.sellPrice || 0) > 0 && Boolean(v.soldDate))).length;
+        carLabel = act + (act === 1 ? ' Car' : ' Cars');
+      }
+      const nextHtml =
+        (carLabel ? '<span class="v114-sp-accent">' + carLabel + '</span> · ' : '') +
+        '<span>**** Invested</span> · <span>**** Est.</span>';
+      if (pill.innerHTML !== nextHtml) pill.innerHTML = nextHtml;
+    }
+  }
+
+  // Watch sticky pill so scroll updates NEVER leak dollars while private
+  const pill = document.getElementById('v114-sticky-pill');
+  if (pill) {
+    new MutationObserver(() => {
+      if (isRealPrivacyOn() && !(pill.textContent || '').includes('****')) {
+        syncRealPrivacyUI();
+      }
+    }).observe(pill, { childList: true, characterData: true, subtree: true });
+  }
+
+  // Watch #v86-sum-roi so inventory re-renders never unhide it while private
+  const roi = document.getElementById('v86-sum-roi');
+  if (roi) {
+    new MutationObserver(() => {
+      if (isRealPrivacyOn()) roi.style.setProperty('display', 'none', 'important');
+    }).observe(roi, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+  }
+
+  // Watch privacy toggle button class & clicks
+  const topBtn = document.getElementById('btn-privacy-top');
+  if (topBtn) {
+    new MutationObserver(syncRealPrivacyUI).observe(topBtn, { attributes: true, attributeFilter: ['class'] });
+    topBtn.addEventListener('click', () => requestAnimationFrame(syncRealPrivacyUI));
+  }
+  const swBtn = document.getElementById('settings-privacy-switch');
+  if (swBtn) {
+    swBtn.addEventListener('click', () => requestAnimationFrame(syncRealPrivacyUI));
+  }
+  window.addEventListener('scroll', () => { if (isRealPrivacyOn()) syncRealPrivacyUI(); }, { passive: true });
+
+  syncRealPrivacyUI();
+})();
+</script>
+<style id="v139-deal-sheet-style">
+#deal-sheet-modal.ds-modal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+#deal-sheet-modal.hidden { display: none !important; }
+#deal-sheet-modal .ds-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+}
+</style>
+
+  <!-- Deal Sheet Modal (v139) -->
+  <div id="deal-sheet-modal" class="ds-modal-bg hidden" role="dialog" aria-modal="true" aria-label="Deal Sheet">
+    <div class="ds-card" style="background:var(--card,#fff);color:var(--text,#0F172A);border-radius:18px;padding:18px;width:min(420px,92vw);max-height:86vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,0.35);">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px;">
+        <div style="min-width:0;">
+          <div id="ds-brand" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);">Shine Auto Brokers</div>
+          <h3 id="ds-vehicle" style="margin:2px 0 0;font-size:18px;font-weight:700;line-height:1.25;">Vehicle</h3>
+          <p id="ds-meta" style="margin:3px 0 0;font-size:12.5px;color:var(--text-secondary,#64748B);"></p>
+        </div>
+        <button id="ds-close-x" type="button" class="ds-no-print tap" aria-label="Close Deal Sheet" style="width:32px;height:32px;border-radius:999px;border:0;background:var(--fill,rgba(148,163,184,0.18));color:var(--text,#0F172A);font-size:18px;line-height:1;cursor:pointer;flex-shrink:0;">&times;</button>
+      </div>
+      <div id="ds-body" style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--border,rgba(148,163,184,0.22));border-bottom:1px solid var(--border,rgba(148,163,184,0.22));padding:12px 0;margin-bottom:12px;"></div>
+      <div class="ds-no-print" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button id="ds-btn-copy" type="button" class="tap" style="height:42px;border-radius:12px;border:1px solid var(--border,rgba(148,163,184,0.3));background:var(--fill,rgba(148,163,184,0.12));color:var(--text,#0F172A);font-size:14px;font-weight:700;cursor:pointer;">Copy Summary</button>
+        <button id="ds-btn-print" type="button" class="tap" style="height:42px;border-radius:12px;border:0;background:var(--accent);color:#fff;font-size:14px;font-weight:700;cursor:pointer;">Print / PDF</button>
+      </div>
+    </div>
+  </div>
+<script id="v139-deal-sheet-js">
+(function initV139DealSheet() {
+  let lastSummary = '';
+
+  function openDealSheetNow() {
+    const modal = document.getElementById('deal-sheet-modal');
+    if (!modal) return false;
+    const idEl = document.getElementById('field-id');
+    const id = idEl ? idEl.value : '';
+    const v = (typeof state !== 'undefined' && Array.isArray(state.vehicles))
+      ? state.vehicles.find(x => x.id === id)
+      : null;
+    if (!v) return false;
+
+    const money = (n) => (typeof formatUSD === 'function') ? formatUSD(n) : ('$' + (Number(n)||0).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2}));
+    const pm = (n) => (typeof parseMoney === 'function') ? parseMoney(n) : (parseFloat(n) || 0);
+    const esc = (s) => (typeof escapeHtml === 'function') ? escapeHtml(s) : String(s || '');
+
+    const price = pm(v.price);
+    const cost = pm(v.cost);
+    const sell = pm(v.sell);
+    const totalIn = price + cost;
+    const profit = sell > 0 ? (sell - totalIn) : 0;
+    const splitPct = Number(v.partnerSplit || 0);
+    const yourShare = splitPct > 0 ? profit * (splitPct / 100) : profit;
+    const stock = (typeof getStockNumber === 'function') ? getStockNumber(v.vin) : (v.vin ? String(v.vin).slice(-8) : '');
+
+    document.getElementById('ds-brand').textContent = 'Shine Auto Brokers';
+    document.getElementById('ds-vehicle').textContent = v.vehicle || 'Vehicle';
+    document.getElementById('ds-meta').textContent = [v.date, stock ? 'Stock# ' + stock : '', v.boughtFrom ? 'From ' + v.boughtFrom : ''].filter(Boolean).join(' · ');
+
+    const costsArr = Array.isArray(v.costs) ? v.costs.filter(c => pm(c.amount) > 0) : [];
+    const costLines = costsArr.map(c =>
+      '<div class="ds-line" style="font-size:12.5px;color:var(--text-secondary,#64748B);"><span>&nbsp;&nbsp;• ' + esc(c.label || 'Expense') + '</span><span class="tabular">' + money(c.amount) + '</span></div>'
+    ).join('');
+    const pc = sell <= 0 ? 'var(--text-secondary,#64748B)' : (profit >= 0 ? 'var(--green,#10B981)' : 'var(--red,#EF4444)');
+
+    document.getElementById('ds-body').innerHTML =
+      '<div class="ds-line"><span>VIN</span><span class="tabular" style="font-size:12px;">' + esc(v.vin || '—') + '</span></div>' +
+      (v.mileage ? '<div class="ds-line"><span>Mileage</span><span class="tabular">' + Number(v.mileage).toLocaleString() + ' mi</span></div>' : '') +
+      '<div class="ds-line"><span>Purchase Price</span><span class="tabular" style="font-weight:600;">' + money(price) + '</span></div>' +
+      '<div class="ds-line"><span>Total Expenses</span><span class="tabular" style="font-weight:600;">' + money(cost) + '</span></div>' +
+      costLines +
+      '<div class="ds-line" style="padding-top:6px;border-top:1px dashed var(--border,rgba(148,163,184,0.3));"><span><strong>All-In Total</strong></span><span class="tabular" style="font-weight:700;">' + money(totalIn) + '</span></div>' +
+      '<div class="ds-line"><span>Sell Price</span><span class="tabular" style="font-weight:600;">' + (sell > 0 ? money(sell) : 'Pending') + '</span></div>' +
+      '<div class="ds-line" style="font-size:15.5px;font-weight:700;"><span>Net Profit</span><span class="tabular" style="color:' + pc + ';">' + (sell > 0 ? money(profit) : '—') + '</span></div>' +
+      (splitPct > 0 && sell > 0 ? '<div class="ds-line"><span>Your Share (' + splitPct + '%)</span><span class="tabular" style="font-weight:700;color:' + pc + ';">' + money(yourShare) + '</span></div>' : '');
+
+    lastSummary = [
+      'Shine Auto Brokers — Deal Sheet',
+      (v.vehicle || 'Vehicle') + (stock ? ' (Stock# ' + stock + ')' : ''),
+      v.vin ? 'VIN: ' + v.vin : '',
+      v.boughtFrom ? 'Bought From: ' + v.boughtFrom : '',
+      'Purchase: ' + money(price),
+      'Expenses: ' + money(cost),
+      ...costsArr.map(c => '  - ' + (c.label || 'Expense') + ': ' + money(c.amount)),
+      'All-In Total: ' + money(totalIn),
+      'Sell Price: ' + (sell > 0 ? money(sell) : 'Pending'),
+      sell > 0 ? 'Net Profit: ' + money(profit) : '',
+      (splitPct > 0 && sell > 0) ? ('Your Share (' + splitPct + '%): ' + money(yourShare)) : ''
+    ].filter(Boolean).join('\n');
+
+    modal.classList.remove('hidden');
+    return true;
+  }
+
+  // Wire Deal Sheet quick-action button in capture phase so it NEVER hits the old fallback toast
+  document.addEventListener('click', (e) => {
+    const qa = e.target.closest('[data-qa="deal"]');
+    if (!qa) return;
+    if (openDealSheetNow()) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
+  const modal = document.getElementById('deal-sheet-modal');
+  const closeX = document.getElementById('ds-close-x');
+  const copyBtn = document.getElementById('ds-btn-copy');
+  const printBtn = document.getElementById('ds-btn-print');
+  if (closeX && modal) closeX.addEventListener('click', () => modal.classList.add('hidden'));
+  if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+  if (copyBtn) copyBtn.addEventListener('click', () => {
+    if (!lastSummary) return;
+    if (typeof copyText === 'function') copyText(lastSummary, 'Deal sheet copied!');
+    else if (navigator.clipboard) navigator.clipboard.writeText(lastSummary).then(() => { if (typeof showToast === 'function') showToast('Deal sheet copied!'); });
+  });
+  if (printBtn) printBtn.addEventListener('click', () => window.print());
+})();
+</script>
+<style id="v140-inline-note-style">
+/* v140: Expandable inline editable note strip with live auto-save */
+.v140-inline-note {
+  margin-top: 8px;
+  padding: 9px 11px 8px;
+  border-radius: 12px;
+  background: #FFFBEB;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-left: 4px solid #F59E0B;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: v140NoteIn 0.16s ease-out;
+  box-sizing: border-box;
+  width: 100%;
+}
+html.dark .v140-inline-note {
+  background: rgba(120, 53, 15, 0.24);
+  border-color: rgba(251, 191, 36, 0.30);
+  border-left-color: #FBBF24;
+}
+@keyframes v140NoteIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.v140-note-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.v140-note-hdr-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #B45309;
+}
+html.dark .v140-note-hdr-left {
+  color: #FBBF24;
+}
+.v140-note-status {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #059669;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  margin-left: 4px;
+}
+html.dark .v140-note-status { color: #34D399; }
+.v140-note-status.show { opacity: 1; }
+.v140-note-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.v140-note-btn {
+  border: 0;
+  background: rgba(245, 158, 11, 0.14);
+  color: #92400E;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+html.dark .v140-note-btn {
+  background: rgba(251, 191, 36, 0.20);
+  color: #FDE68A;
+}
+.v140-note-btn:active { transform: scale(0.94); }
+.v140-note-ta {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid rgba(245, 158, 11, 0.24);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #451A03;
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.4;
+  padding: 7px 9px;
+  resize: none;
+  overflow: hidden;
+  min-height: 44px;
+  outline: none;
+  -webkit-appearance: none;
+}
+html.dark .v140-note-ta {
+  background: rgba(15, 23, 42, 0.48);
+  border-color: rgba(251, 191, 36, 0.22);
+  color: #FEF3C7;
+}
+.v140-note-ta:focus {
+  border-color: #F59E0B;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.20);
+}
+.v120-note-badge.v140-open {
+  background: #F59E0B !important;
+  color: #FFFFFF !important;
+  border-color: #D97706 !important;
+}
+</style>
+<script id="v140-inline-note-js">
+(function initV140InlineNote() {
+  const NOTE_ICON = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>';
+
+  function autoGrow(ta) {
+    if (!ta) return;
+    ta.style.height = 'auto';
+    ta.style.height = Math.max(44, ta.scrollHeight) + 'px';
+  }
+
+  function saveVehicleNote(vid, newVal, badge, statusEl) {
+    if (typeof state === 'undefined' || !Array.isArray(state.vehicles)) return;
+    const v = state.vehicles.find(x => x && x.id === vid);
+    if (!v) return;
+    const trimmed = String(newVal || '');
+    if (v.notes === trimmed) return;
+    v.notes = trimmed;
+    v.updatedAt = new Date().toISOString();
+    if (badge) badge.setAttribute('data-note-preview', trimmed.trim());
+    if (typeof saveVehicles === 'function') saveVehicles();
+    if (statusEl) {
+      statusEl.textContent = 'Saved ✓';
+      statusEl.classList.add('show');
+      clearTimeout(statusEl._t);
+      statusEl._t = setTimeout(() => statusEl.classList.remove('show'), 1400);
+    }
+  }
+
+  // Stop any clicks/taps inside the inline note strip from opening Edit Vehicle
+  ['click', 'touchstart', 'pointerdown', 'keydown'].forEach(evt => {
+    document.addEventListener(evt, (e) => {
+      if (e.target.closest('.v140-inline-note')) {
+        e.stopPropagation();
+      }
+    }, false);
+  });
+
+  // Capture-phase handler on .v120-note-badge so it NEVER fires the old toast or opens Edit Vehicle
+  document.addEventListener('click', (e) => {
+    const badge = e.target.closest('.v120-note-badge');
+    if (!badge) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+
+    const card = badge.closest('.vehicle-card[data-edit-id]') || badge.closest('[data-edit-id]');
+    if (!card) return;
+    const vid = card.dataset.editId;
+    const existing = card.querySelector('.v140-inline-note');
+
+    if (existing) {
+      const ta = existing.querySelector('.v140-note-ta');
+      if (ta) {
+        saveVehicleNote(vid, ta.value, badge, null);
+        if (!String(ta.value || '').trim()) badge.remove();
+      }
+      existing.remove();
+      badge.classList.remove('v140-open');
+      return;
+    }
+
+    const v = (typeof state !== 'undefined' && Array.isArray(state.vehicles))
+      ? state.vehicles.find(x => x && x.id === vid)
+      : null;
+    const curNote = v ? String(v.notes || '') : (badge.getAttribute('data-note-preview') || '');
+
+    const strip = document.createElement('div');
+    strip.className = 'v140-inline-note';
+    strip.innerHTML =
+      '<div class="v140-note-hdr">' +
+        '<span class="v140-note-hdr-left">' + NOTE_ICON + '<span>Note</span><span class="v140-note-status">Saved ✓</span></span>' +
+        '<span class="v140-note-actions">' +
+          '<button type="button" class="v140-note-btn v140-copy-btn">Copy</button>' +
+          '<button type="button" class="v140-note-btn v140-close-btn" aria-label="Close note">&times;</button>' +
+        '</span>' +
+      '</div>' +
+      '<textarea class="v140-note-ta" rows="2" placeholder="Write a note… auto-saves as you type"></textarea>';
+
+    const ta = strip.querySelector('.v140-note-ta');
+    const statusEl = strip.querySelector('.v140-note-status');
+    const copyBtn = strip.querySelector('.v140-copy-btn');
+    const closeBtn = strip.querySelector('.v140-close-btn');
+    ta.value = curNote;
+
+    let debounceTimer = null;
+    ta.addEventListener('input', () => {
+      autoGrow(ta);
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        saveVehicleNote(vid, ta.value, badge, statusEl);
+      }, 380);
+    });
+    ta.addEventListener('blur', () => {
+      clearTimeout(debounceTimer);
+      saveVehicleNote(vid, ta.value, badge, statusEl);
+    });
+
+    copyBtn.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const val = ta.value.trim();
+      if (!val) return;
+      if (typeof copyText === 'function') copyText(val, 'Note copied!');
+      else if (navigator.clipboard) navigator.clipboard.writeText(val).then(() => { if (typeof showToast === 'function') showToast('Note copied!'); });
+    });
+
+    closeBtn.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      clearTimeout(debounceTimer);
+      saveVehicleNote(vid, ta.value, badge, null);
+      if (!String(ta.value || '').trim()) badge.remove();
+      strip.remove();
+      badge.classList.remove('v140-open');
+    });
+
+    ['click','touchstart','pointerdown','mousedown'].forEach(evName => strip.addEventListener(evName, ev => ev.stopPropagation()));
+    card.appendChild(strip);
+    badge.classList.add('v140-open');
+    requestAnimationFrame(() => autoGrow(ta));
+  }, true);
+})();
+</script>
+<script id="v142-edit-notes-autosave-js">
+(function initV142EditNotesAutosave() {
+  let timer = null;
+  let boundEl = null;
+
+  function persistEditNote(showStatus) {
+    const ta = document.getElementById('field-notes');
+    const st = document.getElementById('v120-notes-status');
+    const idEl = document.getElementById('field-id');
+    const vid = idEl ? String(idEl.value || '').trim() : '';
+    if (!ta || !vid || typeof state === 'undefined' || !Array.isArray(state.vehicles)) return;
+    const v = state.vehicles.find(x => x && x.id === vid);
+    if (!v) return;
+
+    const val = String(ta.value || '');
+    const changed = (String(v.notes || '') !== val);
+    if (changed) {
+      v.notes = val;
+      v.updatedAt = new Date().toISOString();
+      if (typeof saveVehicles === 'function') saveVehicles();
+      // Sync live Inventory card note badge immediately
+      const card = document.querySelector('#tab-inventory .vehicle-card[data-edit-id="' + vid + '"]');
+      if (card) {
+        const trimmed = val.trim();
+        let badge = card.querySelector('.v120-note-badge');
+        if (!trimmed) {
+          if (badge) badge.remove();
+        } else if (badge) {
+          badge.setAttribute('data-note-preview', trimmed);
+        } else if (typeof renderInventory === 'function') {
+          try { renderInventory(); } catch (e) {}
+        }
+      }
+    }
+
+    if (st && showStatus) {
+      const has = val.trim().length > 0;
+      st.textContent = has ? 'Saved ✓' : 'Auto-saves';
+      st.classList.toggle('has-note', has);
+    }
+  }
+
+  function bindNotesTextarea() {
+    const ta = document.getElementById('field-notes');
+    if (!ta || ta === boundEl) return;
+    boundEl = ta;
+
+    ta.addEventListener('input', () => {
+      const st = document.getElementById('v120-notes-status');
+      if (st) st.textContent = 'Saving…';
+      clearTimeout(timer);
+      timer = setTimeout(() => persistEditNote(true), 350);
+    });
+
+    ta.addEventListener('blur', () => {
+      clearTimeout(timer);
+      persistEditNote(true);
+    });
+
+    ta.addEventListener('change', () => {
+      clearTimeout(timer);
+      persistEditNote(true);
+    });
+  }
+
+  bindNotesTextarea();
+  // Ensure binding attaches even if #field-notes is injected later on first Edit open
+  const modal = document.getElementById('vehicle-modal');
+  if (modal) {
+    new MutationObserver(bindNotesTextarea).observe(modal, { childList: true, subtree: true });
+  }
+  if (typeof window.openEditModal === 'function') {
+    const _orig = window.openEditModal;
+    window.openEditModal = function() {
+      const res = _orig.apply(this, arguments);
+      bindNotesTextarea();
+      const st = document.getElementById('v120-notes-status');
+      const ta = document.getElementById('field-notes');
+      if (st && ta) {
+        const has = (ta.value || '').trim().length > 0;
+        st.textContent = has ? 'Saved ✓' : 'Auto-saves';
+        st.classList.toggle('has-note', has);
+      }
+      return res;
+    };
+  }
+})();
+</script>
+
+<style id="v143-polish-style">
+/* ==========================================================
+   v143 — OPTION 1 (All / In Stock / Sold + Live Counts)
+          + ICON-ONLY BADGE TOOLBAR (Sort / View / Select)
+          + OPTION 2 (Refined Typography & Tinted Footer Band)
+   ========================================================== */
+
+/* --- Option 1: Clean 3-chip filter bar with live count badges --- */
+#v86-pill-bar {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  overflow: visible !important;
+  padding: 2px 0 12px 0 !important;
+}
+#v86-pill-bar [data-v86chip="notitle"],
+#v86-pill-bar [data-v86chip="30"],
+#v86-pill-bar [data-v86chip="60"] {
+  display: none !important;
+}
+#v86-pill-bar .v86-fpill {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: 36px !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+  white-space: nowrap !important;
+  transition: transform 0.12s ease, background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05) !important;
+}
+#v86-pill-bar .v86-fpill:active {
+  transform: scale(0.97);
+}
+html:not(.dark) #v86-pill-bar .v86-fpill {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.10) !important;
+  color: #334155 !important;
+}
+html.dark #v86-pill-bar .v86-fpill {
+  background: rgba(17, 24, 39, 0.92) !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  color: #CBD5E1 !important;
+}
+#v86-pill-bar .v86-fpill.active {
+  background: linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 82%, #000) 100%) !important;
+  border-color: color-mix(in srgb, var(--accent) 70%, #FFF) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 30%, transparent) !important;
+}
+#v86-pill-bar .v143-pill-cnt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 19px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  background: rgba(15, 23, 42, 0.07);
+  color: #475569;
+}
+html.dark #v86-pill-bar .v143-pill-cnt {
+  background: rgba(148, 163, 184, 0.16);
+  color: #E2E8F0;
+}
+#v86-pill-bar .v86-fpill.active .v143-pill-cnt {
+  background: rgba(255, 255, 255, 0.24) !important;
+  color: #FFFFFF !important;
+}
+
+/* --- Compact icon-only badge buttons: Sort, View Card, Select --- */
+#tab-inventory #btn-open-org,
+#tab-inventory #btn-cycle-view,
+#tab-inventory #btn-bulk-select {
+  position: relative !important;
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  border-radius: 11px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  flex: 0 0 36px !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05) !important;
+}
+#tab-inventory #btn-open-org > span:not(.filter-dot),
+#tab-inventory #btn-bulk-select > span:not(.v143-sel-ico) {
+  display: none !important;
+}
+#tab-inventory #btn-cycle-view #view-label {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+#tab-inventory #btn-open-org svg,
+#tab-inventory #btn-cycle-view svg,
+#tab-inventory #btn-bulk-select svg {
+  width: 17px !important;
+  height: 17px !important;
+  flex-shrink: 0;
+}
+#tab-inventory #btn-open-org #filter-active-dot {
+  position: absolute !important;
+  top: 5px !important;
+  right: 5px !important;
+  width: 7px !important;
+  height: 7px !important;
+  margin: 0 !important;
+  border: 1.5px solid #FFFFFF;
+}
+html.dark #tab-inventory #btn-open-org #filter-active-dot {
+  border-color: #0F172A;
+}
+#tab-inventory #btn-bulk-select .v143-sel-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#tab-inventory #btn-bulk-select.active {
+  background: color-mix(in srgb, var(--accent) 14%, transparent) !important;
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent) !important;
+  color: var(--accent) !important;
+}
+#tab-inventory .search-wrap {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+/* --- Option 2: Refined card typography & tinted footer band --- */
+#tab-inventory .vehicle-card.v115-rendered {
+  overflow: hidden !important;
+  border-radius: 18px !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+  transition: transform 0.14s ease, box-shadow 0.18s ease !important;
+}
+#tab-inventory .vehicle-card.v115-rendered:active {
+  transform: scale(0.992);
+}
+html.dark #tab-inventory .vehicle-card.v115-rendered {
+  border-color: rgba(148, 163, 184, 0.16) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28) !important;
+}
+#tab-inventory .v115-thumb {
+  border-radius: 14px !important;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.05), 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+}
+#tab-inventory .v115-title {
+  font-size: 16.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.022em !important;
+  line-height: 1.2 !important;
+}
+#tab-inventory .v115-specs {
+  font-size: 12.2px !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.006em !important;
+  margin-top: 1px !important;
+}
+#tab-inventory .v115-meta {
+  font-size: 11.6px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.005em !important;
+  margin-top: 2px !important;
+}
+#tab-inventory .v115-vin {
+  font-size: 11.2px !important;
+  letter-spacing: 0.025em !important;
+  margin-top: 2px !important;
+}
+#tab-inventory .v115-footer {
+  margin: 12px -14px -14px -14px !important;
+  padding: 10px 14px !important;
+  background: color-mix(in srgb, var(--accent) 4.8%, #F8FAFC) !important;
+  border-top: 1px solid color-mix(in srgb, var(--accent) 11%, rgba(15, 23, 42, 0.06)) !important;
+  font-size: 12.1px !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.008em !important;
+}
+html.dark #tab-inventory .v115-footer {
+  background: rgba(30, 41, 59, 0.58) !important;
+  border-top-color: rgba(148, 163, 184, 0.14) !important;
+  color: #CBD5E1 !important;
+}
+#tab-inventory .v115-footer strong {
+  font-weight: 800 !important;
+  letter-spacing: -0.015em !important;
+}
+#tab-inventory .v115-footer .v115-prof {
+  font-weight: 800 !important;
+  letter-spacing: -0.015em !important;
+}
+/* Keep expandable inline note strip cleanly separated from tinted footer band */
+#tab-inventory .vehicle-card.v115-rendered:has(.v140-inline-note) .v115-footer {
+  margin-bottom: 0 !important;
+}
+#tab-inventory .vehicle-card.v115-rendered .v140-inline-note {
+  margin-top: 10px !important;
+}
+</style>
+<script id="v143-polish-js">
+(function() {
+  const CHECK_SQ_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8.2 12.2 2.5 2.5 5.1-5.4"/></svg>';
+
+  function setupIconBadges() {
+    const sortBtn = document.getElementById('btn-open-org');
+    if (sortBtn) {
+      sortBtn.setAttribute('title', 'Sort & Filter');
+      sortBtn.setAttribute('aria-label', 'Sort & Filter');
+    }
+    const viewBtn = document.getElementById('btn-cycle-view');
+    if (viewBtn) {
+      const lbl = document.getElementById('view-label');
+      const vtxt = lbl ? lbl.textContent.trim() : 'View';
+      viewBtn.setAttribute('title', 'View: ' + vtxt);
+      viewBtn.setAttribute('aria-label', 'Change view (' + vtxt + ')');
+    }
+    const selBtn = document.getElementById('btn-bulk-select');
+    if (selBtn) {
+      selBtn.setAttribute('title', 'Select multiple');
+      selBtn.setAttribute('aria-label', 'Select multiple vehicles');
+      if (!selBtn.querySelector('.v143-sel-ico')) {
+        const ico = document.createElement('span');
+        ico.className = 'v143-sel-ico';
+        ico.innerHTML = CHECK_SQ_SVG;
+        selBtn.prepend(ico);
+      }
+    }
+  }
+
+  function updatePillBarCounts() {
+    const bar = document.getElementById('v86-pill-bar');
+    if (!bar) return;
+
+    // Ensure strictly 3 pills: All, In Stock, Sold
+    const keep = ['all', 'stock', 'sold'];
+    bar.querySelectorAll('.v86-fpill').forEach(b => {
+      if (!keep.includes(b.dataset.v86chip)) b.remove();
+    });
+
+    const vehs = (typeof state !== 'undefined' && Array.isArray(state.vehicles)) ? state.vehicles : [];
+    const total = vehs.length;
+    const stockCount = vehs.filter(v => !(Number(v.sell) > 0)).length;
+    const soldCount = vehs.filter(v => Number(v.sell) > 0).length;
+
+    const map = {
+      all: ['All', total],
+      stock: ['In Stock', stockCount],
+      sold: ['Sold', soldCount]
+    };
+
+    bar.querySelectorAll('.v86-fpill').forEach(b => {
+      const k = b.dataset.v86chip;
+      const entry = map[k];
+      if (!entry) return;
+      const desired = entry[0] + '<span class="v143-pill-cnt">' + entry[1] + '</span>';
+      if (b.dataset.v143Last !== desired) {
+        b.innerHTML = entry[0] + ' <span class="v143-pill-cnt">' + entry[1] + '</span>';
+        b.dataset.v143Last = desired;
+      }
+    });
+  }
+
+  function init() {
+    setupIconBadges();
+    updatePillBarCounts();
+
+    const viewBtn = document.getElementById('btn-cycle-view');
+    if (viewBtn) {
+      viewBtn.addEventListener('click', () => setTimeout(setupIconBadges, 40));
+    }
+
+    const bar = document.getElementById('v86-pill-bar');
+    if (bar) {
+      new MutationObserver(() => updatePillBarCounts()).observe(bar, {
+        childList: true,
+        subtree: false,
+        attributes: true,
+        attributeFilter: ['class']
+      });
+    }
+
+    if (typeof window.renderInventory === 'function' && !window.__v143Wrapped) {
+      window.__v143Wrapped = true;
+      const orig = window.renderInventory;
+      window.renderInventory = function() {
+        const res = orig.apply(this, arguments);
+        setTimeout(() => { setupIconBadges(); updatePillBarCounts(); }, 0);
+        return res;
+      };
+    }
+
+    setTimeout(() => { setupIconBadges(); updatePillBarCounts(); }, 120);
+    setTimeout(() => { setupIconBadges(); updatePillBarCounts(); }, 500);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+
+<style id="v144-color-and-add-layout">
+/* ==========================================================
+   v144 — COLOR UPGRADE #1: Atmospheric Top Gradient Wash
+          COLOR UPGRADE #2: Color-Coded Left Status Stripe
+          ADD VEHICLE: Color next to Mileage (Scan & Manual)
+   ========================================================== */
+
+/* --- Color #1: Atmospheric top gradient wash (follows all 12 themes) --- */
+#tab-inventory {
+  position: relative !important;
+}
+#tab-inventory::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 290px;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 13%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 5.5%, transparent) 52%,
+    transparent 100%
+  );
+}
+html.dark #tab-inventory::before {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 18%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 6%, transparent) 55%,
+    transparent 100%
+  );
+}
+#tab-inventory > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* --- Color #2: Color-coded 4px left status stripe on inventory cards --- */
+#tab-inventory .vehicle-card.v115-rendered {
+  position: relative !important;
+  border-left-width: 4px !important;
+  border-left-style: solid !important;
+  border-left-color: #10B981 !important;
+}
+#tab-inventory .vehicle-card.v115-rendered[data-v144-status="fresh"] {
+  border-left-color: #10B981 !important;
+}
+#tab-inventory .vehicle-card.v115-rendered[data-v144-status="mid"] {
+  border-left-color: #F59E0B !important;
+}
+#tab-inventory .vehicle-card.v115-rendered[data-v144-status="old"] {
+  border-left-color: #EF4444 !important;
+}
+#tab-inventory .vehicle-card.v115-rendered[data-v144-status="sold"] {
+  border-left-color: var(--accent) !important;
+}
+/* Adjust footer negative left margin slightly for the 4px left border */
+#tab-inventory .vehicle-card.v115-rendered .v115-footer {
+  margin-left: -14px !important;
+  margin-right: -14px !important;
+}
+
+/* --- Add Vehicle: Scan option 2-col Mileage | Color row --- */
+.v144-scan-mi-color-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  gap: 10px !important;
+  align-items: end !important;
+}
+.v144-scan-mi-color-row > div {
+  min-width: 0 !important;
+}
+#v144-scan-color-sel {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  height: 44px !important;
+  appearance: auto !important;
+  -webkit-appearance: menulist !important;
+}
+
+/* --- Add Vehicle: Manual entry 2-col Mileage | Color row --- */
+#vehicle-modal:not(.v90-is-edit) #v144-manual-mi-color-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  gap: 10px !important;
+  align-items: end !important;
+  order: 13 !important;
+  margin: 0 !important;
+  width: 100% !important;
+}
+#vehicle-modal:not(.v90-is-edit) #v144-manual-mi-color-row > #modal-mileage-wrap,
+#vehicle-modal:not(.v90-is-edit) #v144-manual-mi-color-row > #v116-color-wrap {
+  margin: 0 !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+#vehicle-modal:not(.v90-is-edit) #v144-manual-mi-color-row #field-mileage,
+#vehicle-modal:not(.v90-is-edit) #v144-manual-mi-color-row #field-color {
+  width: 100% !important;
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+}
+#vehicle-modal.v90-is-edit #v144-manual-mi-color-row {
+  display: contents !important;
+}
+</style>
+<script id="v144-color-and-add-layout-js">
+(function() {
+  /* 1) Sync color-coded left status stripe on every rendered Inventory card */
+  function syncCardStripes() {
+    document.querySelectorAll('#tab-inventory .vehicle-card.v115-rendered').forEach(card => {
+      const badge = card.querySelector('.v115-day-badge');
+      const hasNoTitle = !!card.querySelector('.v115-notitle');
+      let st = 'fresh';
+      if (badge) {
+        if (badge.classList.contains('sold')) st = 'sold';
+        else if (badge.classList.contains('old')) st = 'old';
+        else if (badge.classList.contains('mid') || hasNoTitle) st = 'mid';
+        else st = 'fresh';
+      } else if (hasNoTitle) {
+        st = 'mid';
+      }
+      if (card.getAttribute('data-v144-status') !== st) {
+        card.setAttribute('data-v144-status', st);
+      }
+    });
+  }
+
+  /* 2) Copy color options from #field-color into #v144-scan-color-sel */
+  function syncScanColorOptions() {
+    const src = document.getElementById('field-color');
+    const dst = document.getElementById('v144-scan-color-sel');
+    if (!src || !dst) return;
+    if (src.options.length > 1 && dst.options.length !== src.options.length) {
+      const prev = dst.value || src.value || '';
+      dst.innerHTML = src.innerHTML;
+      dst.value = prev;
+    } else if (dst.value !== src.value) {
+      dst.value = src.value || '';
+    }
+  }
+
+  /* 3) Add Vehicle — Scan mode: place Color right next to Mileage */
+  function ensureScanMileageColorRow() {
+    const mil = document.getElementById('v88-mileage-inp');
+    if (!mil || document.getElementById('v144-scan-color-sel')) return;
+    const milWrap = mil.parentElement;
+    if (!milWrap || !milWrap.parentElement) return;
+
+    const row = document.createElement('div');
+    row.className = 'v144-scan-mi-color-row';
+    milWrap.parentElement.insertBefore(row, milWrap);
+    row.appendChild(milWrap);
+
+    const colWrap = document.createElement('div');
+    const lbl = document.createElement('label');
+    lbl.className = 'v86-fld-lbl';
+    lbl.setAttribute('for', 'v144-scan-color-sel');
+    lbl.textContent = 'Color';
+
+    const sel = document.createElement('select');
+    sel.id = 'v144-scan-color-sel';
+    sel.className = 'v86-inp';
+    sel.setAttribute('aria-label', 'Color');
+    sel.innerHTML = '<option value="">Select Color…</option>';
+
+    colWrap.appendChild(lbl);
+    colWrap.appendChild(sel);
+    row.appendChild(colWrap);
+
+    syncScanColorOptions();
+
+    sel.addEventListener('change', () => {
+      const real = document.getElementById('field-color');
+      if (real) {
+        real.value = sel.value;
+        real.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+  }
+
+  /* 4) Add Vehicle — Manual mode: place Mileage & Color on the same row */
+  function syncManualMileageColorRow() {
+    const modal = document.getElementById('vehicle-modal');
+    const form = document.getElementById('vehicle-form');
+    const miWrap = document.getElementById('modal-mileage-wrap');
+    const coWrap = document.getElementById('v116-color-wrap');
+    const infoGrp = document.getElementById('v107-info-group');
+    if (!modal || !form || !miWrap || !coWrap) return;
+
+    const isEdit = modal.classList.contains('v90-is-edit');
+    let row = document.getElementById('v144-manual-mi-color-row');
+
+    if (isEdit) {
+      // Restore #v116-color-wrap into #v107-info-group for Edit Vehicle
+      if (infoGrp && coWrap.parentElement !== infoGrp) {
+        infoGrp.insertBefore(coWrap, infoGrp.firstChild);
+      }
+      // Keep #modal-mileage-wrap visible in Edit mode where it belongs
+      if (row && miWrap.parentElement === row) {
+        form.insertBefore(miWrap, row);
+      }
+      return;
+    }
+
+    // Add mode: group Mileage and Color side by side in the same row
+    if (!row) {
+      row = document.createElement('div');
+      row.id = 'v144-manual-mi-color-row';
+      form.appendChild(row);
+    }
+    if (miWrap.parentElement !== row) row.appendChild(miWrap);
+    if (coWrap.parentElement !== row) row.appendChild(coWrap);
+  }
+
+  function runAll() {
+    syncCardStripes();
+    ensureScanMileageColorRow();
+    syncScanColorOptions();
+    syncManualMileageColorRow();
+  }
+
+  if (typeof window.renderInventory === 'function' && !window.__v144InvWrapped) {
+    window.__v144InvWrapped = true;
+    const _origInv = window.renderInventory;
+    window.renderInventory = function() {
+      const res = _origInv.apply(this, arguments);
+      setTimeout(syncCardStripes, 0);
+      return res;
+    };
+  }
+
+  if (typeof window.openAddModal === 'function' && !window.__v144AddWrapped) {
+    window.__v144AddWrapped = true;
+    const _origAdd = window.openAddModal;
+    window.openAddModal = function() {
+      const res = _origAdd.apply(this, arguments);
+      setTimeout(() => {
+        ensureScanMileageColorRow();
+        syncScanColorOptions();
+        const dst = document.getElementById('v144-scan-color-sel');
+        if (dst) dst.value = '';
+        syncManualMileageColorRow();
+      }, 20);
+      return res;
+    };
+  }
+
+  if (typeof window.openEditModal === 'function' && !window.__v144EditWrapped) {
+    window.__v144EditWrapped = true;
+    const _origEdit = window.openEditModal;
+    window.openEditModal = function() {
+      const res = _origEdit.apply(this, arguments);
+      setTimeout(() => {
+        syncManualMileageColorRow();
+        syncScanColorOptions();
+      }, 20);
+      return res;
+    };
+  }
+
+  document.addEventListener('change', (e) => {
+    if (e.target && e.target.id === 'field-color') {
+      const dst = document.getElementById('v144-scan-color-sel');
+      if (dst && dst.value !== e.target.value) dst.value = e.target.value || '';
+    }
+  });
+
+  function boot() {
+    runAll();
+    const list = document.getElementById('vehicle-list');
+    if (list) {
+      new MutationObserver(syncCardStripes).observe(list, { childList: true, subtree: true });
+    }
+    const modal = document.getElementById('vehicle-modal');
+    if (modal) {
+      new MutationObserver(() => {
+        ensureScanMileageColorRow();
+        syncScanColorOptions();
+        syncManualMileageColorRow();
+      }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+    }
+    setTimeout(runAll, 180);
+    setTimeout(runAll, 600);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+
+<style id="v145-header-summary-style">
+/* ==========================================================
+   v145 — NEW INVENTORY SUMMARY HEADER CARD + LOGO B
+   ========================================================== */
+.v145-logo-b {
+  width: 30px !important;
+  height: 30px !important;
+  flex-shrink: 0 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 28%, transparent) !important;
+}
+
+#v86-inv-summary.v145-summary-card {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  padding: 15px 18px 16px !important;
+  margin: 0 0 12px 0 !important;
+  border-radius: 20px !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  border: 1px solid rgba(15, 23, 42, 0.06) !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+}
+html.dark #v86-inv-summary.v145-summary-card {
+  background: rgba(17, 24, 39, 0.92) !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32) !important;
+}
+.v145-sum-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0F172A;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+html.dark .v145-sum-title {
+  color: #F8FAFC;
+}
+.v145-sum-grid {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.v145-sum-left {
+  flex: 0 0 auto;
+  min-width: 112px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.v145-sum-total {
+  font-size: 24px;
+  font-weight: 800;
+  color: #0F172A;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+html.dark .v145-sum-total {
+  color: #FFFFFF;
+}
+.v145-sum-sub {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #64748B;
+  line-height: 1.2;
+}
+html.dark .v145-sum-sub {
+  color: #94A3B8;
+}
+.v145-sum-divider {
+  width: 1px;
+  align-self: stretch;
+  background: rgba(15, 23, 42, 0.08);
+  flex-shrink: 0;
+  margin: 2px 0;
+}
+html.dark .v145-sum-divider {
+  background: rgba(148, 163, 184, 0.16);
+}
+.v145-sum-right {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.v145-sum-dots {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+  color: #475569;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+html.dark .v145-sum-dots {
+  color: #CBD5E1;
+}
+.v145-sum-dot-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.v145-sum-dot-item strong {
+  color: #0F172A;
+  font-weight: 800;
+}
+html.dark .v145-sum-dot-item strong {
+  color: #F8FAFC;
+}
+.v145-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.v145-dot.in-stock { background: #10B981; }
+.v145-dot.sold { background: #A89F91; }
+.v145-sum-avg {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #64748B;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+html.dark .v145-sum-avg {
+  color: #94A3B8;
+}
+.v145-sum-avg strong {
+  color: #0F172A;
+  font-weight: 700;
+}
+html.dark .v145-sum-avg strong {
+  color: #F8FAFC;
+}
+</style>
+<script id="v145-header-summary-js">
+(function() {
+  function calcAvgDays(inStockVehs) {
+    if (!inStockVehs.length) return 0;
+    const now = Date.now();
+    let sum = 0, cnt = 0;
+    inStockVehs.forEach(v => {
+      let d = null;
+      if (typeof getDaysInStock === 'function') {
+        const res = getDaysInStock(v);
+        if (typeof res === 'number' && isFinite(res) && res >= 0) d = res;
+      }
+      if (d === null && v.date) {
+        const t = new Date(v.date + 'T00:00:00').getTime();
+        if (!isNaN(t)) d = Math.max(0, Math.floor((now - t) / 86400000));
+      }
+      if (d !== null) { sum += d; cnt++; }
+    });
+    return cnt > 0 ? Math.round(sum / cnt) : 0;
+  }
+
+  function renderV145Summary() {
+    const sum = document.getElementById('v86-inv-summary');
+    if (!sum) return;
+
+    if (!sum.classList.contains('v145-summary-card')) {
+      sum.classList.add('v145-summary-card');
+      sum.innerHTML =
+        '<div class="v145-sum-title">Inventory Summary</div>' +
+        '<div class="v145-sum-grid">' +
+          '<div class="v145-sum-left">' +
+            '<div class="v145-sum-total" id="v145-sum-total">0 Vehicles</div>' +
+            '<div class="v145-sum-sub">Active Fleet</div>' +
+          '</div>' +
+          '<div class="v145-sum-divider"></div>' +
+          '<div class="v145-sum-right">' +
+            '<div class="v145-sum-dots">' +
+              '<span class="v145-sum-dot-item"><span class="v145-dot in-stock"></span><strong id="v145-sum-stock">0</strong> In Stock</span>' +
+              '<span class="v145-sum-dot-item"><span class="v145-dot sold"></span><strong id="v145-sum-sold">0</strong> Sold</span>' +
+            '</div>' +
+            '<div class="v145-sum-avg">Avg. Days on Lot: <strong id="v145-sum-avg-days">0 days</strong></div>' +
+          '</div>' +
+        '</div>' +
+        '<span id="v86-sum-count" style="display:none;">0</span>' +
+        '<span id="v86-sum-inv" style="display:none;"></span>' +
+        '<span id="v86-sum-prof" style="display:none;"></span>' +
+        '<span id="v86-sum-roi" style="display:none;"></span>';
+    }
+
+    const vehs = (typeof state !== 'undefined' && Array.isArray(state.vehicles)) ? state.vehicles : [];
+    const total = vehs.length;
+    const inStockVehs = vehs.filter(v => !(Number(v.sell) > 0));
+    const stock = inStockVehs.length;
+    const sold = total - stock;
+    const avgDays = calcAvgDays(inStockVehs);
+
+    const elTotal = document.getElementById('v145-sum-total');
+    const elStock = document.getElementById('v145-sum-stock');
+    const elSold = document.getElementById('v145-sum-sold');
+    const elAvg = document.getElementById('v145-sum-avg-days');
+    if (elTotal) elTotal.textContent = total + (total === 1 ? ' Vehicle' : ' Vehicles');
+    if (elStock) elStock.textContent = String(stock);
+    if (elSold) elSold.textContent = String(sold);
+    if (elAvg) elAvg.textContent = avgDays + (avgDays === 1 ? ' day' : ' days');
+  }
+
+  if (typeof window.renderInventory === 'function' && !window.__v145InvWrapped) {
+    window.__v145InvWrapped = true;
+    const _orig = window.renderInventory;
+    window.renderInventory = function() {
+      const res = _orig.apply(this, arguments);
+      setTimeout(renderV145Summary, 0);
+      return res;
+    };
+  }
+
+  function boot() {
+    renderV145Summary();
+    setTimeout(renderV145Summary, 160);
+    setTimeout(renderV145Summary, 550);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+
+<style id="v146-exact-header-fix">
+/* ==========================================================
+   v146 — EXACT PICTURE 2 LAYOUT FIX
+          1) Remove stray blue dot next to Logo B
+          2) Clean atmospheric gradient (no clipped grey block!)
+          3) Left-aligned Inventory Summary card
+          4) Snug left-aligned pills ABOVE single-row search + 3 icons
+          5) Add Vehicle Manual: Mileage | Color ABOVE Purchase row
+   ========================================================== */
+
+/* 1) Hide stray blue dot beside brand logo */
+.header .brand > .brand-dot {
+  display: none !important;
+}
+
+/* 2) Clean atmospheric wash directly on #tab-inventory (kill clipped ::before) */
+#tab-inventory::before {
+  display: none !important;
+  content: none !important;
+}
+#tab-inventory {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 11%, #F5F7FB) 0%,
+    color-mix(in srgb, var(--accent) 3.5%, #F5F7FB) 180px,
+    transparent 300px
+  ) !important;
+  padding-top: 6px !important;
+  margin-top: -6px !important;
+  border-radius: 0 !important;
+}
+html.dark #tab-inventory {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 15%, #0B0F17) 0%,
+    color-mix(in srgb, var(--accent) 4%, #0B0F17) 180px,
+    transparent 300px
+  ) !important;
+}
+
+/* 3) Inventory Summary card — exact Picture 2 alignment & crisp height */
+#tab-inventory #v86-inv-summary.v145-summary-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  gap: 12px !important;
+  padding: 16px 18px !important;
+  margin: 0 0 14px 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  border-radius: 20px !important;
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.06) !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+}
+html.dark #tab-inventory #v86-inv-summary.v145-summary-card {
+  background: #111827 !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.30) !important;
+}
+#tab-inventory #v86-inv-summary .v145-sum-title {
+  text-align: left !important;
+  align-self: flex-start !important;
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  color: #0F172A !important;
+  margin: 0 !important;
+}
+html.dark #tab-inventory #v86-inv-summary .v145-sum-title {
+  color: #F8FAFC !important;
+}
+#tab-inventory #v86-inv-summary .v145-sum-grid {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 16px !important;
+  text-align: left !important;
+  width: 100% !important;
+}
+#tab-inventory #v86-inv-summary .v145-sum-left {
+  text-align: left !important;
+  align-items: flex-start !important;
+  flex: 0 0 auto !important;
+  min-width: 104px !important;
+}
+#tab-inventory #v86-inv-summary .v145-sum-right {
+  text-align: left !important;
+  align-items: flex-start !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+#tab-inventory #v86-inv-summary .v145-sum-dots {
+  justify-content: flex-start !important;
+  gap: 12px !important;
+}
+
+/* 4) Filter pills — snug left-aligned row ABOVE the search bar */
+#tab-inventory #v86-pill-bar {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  margin: 0 0 12px 0 !important;
+  padding: 0 !important;
+  position: relative !important;
+  z-index: 3 !important;
+  overflow: visible !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+#tab-inventory #v86-pill-bar .v86-fpill {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: 36px !important;
+  padding: 0 12px 0 14px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  border-radius: 999px !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+html:not(.dark) #tab-inventory #v86-pill-bar .v86-fpill:not(.active) {
+  background: #ECEFF4 !important;
+  border: 1px solid rgba(15, 23, 42, 0.05) !important;
+  color: #1E293B !important;
+}
+html.dark #tab-inventory #v86-pill-bar .v86-fpill:not(.active) {
+  background: rgba(30, 41, 59, 0.85) !important;
+  border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  color: #E2E8F0 !important;
+}
+#tab-inventory #v86-pill-bar .v86-fpill.active {
+  background: var(--accent) !important;
+  border: 1px solid var(--accent) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 28%, transparent) !important;
+}
+#tab-inventory #v86-pill-bar .v143-pill-cnt {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 22px !important;
+  height: 21px !important;
+  padding: 0 6px !important;
+  border-radius: 999px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  font-variant-numeric: tabular-nums !important;
+  background: rgba(15, 23, 42, 0.08) !important;
+  color: #1E293B !important;
+}
+html.dark #tab-inventory #v86-pill-bar .v143-pill-cnt {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #F1F5F9 !important;
+}
+#tab-inventory #v86-pill-bar .v86-fpill.active .v143-pill-cnt {
+  background: rgba(255, 255, 255, 0.24) !important;
+  color: #FFFFFF !important;
+}
+
+/* 5) Search bar + 3 square icon-only buttons on ONE clean horizontal row */
+#tab-inventory .inv-sticky-bar {
+  position: relative !important;
+  top: auto !important;
+  z-index: 2 !important;
+  margin: 0 0 12px 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#tab-inventory .inv-sticky-bar .toolbar-row {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+#tab-inventory .inv-sticky-bar .toolbar-row .search-wrap {
+  flex: 1 1 auto !important;
+  grid-column: auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+#tab-inventory .inv-sticky-bar .toolbar-row .search-input {
+  width: 100% !important;
+  height: 40px !important;
+  border-radius: 12px !important;
+  font-size: 14px !important;
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.10) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+}
+html.dark #tab-inventory .inv-sticky-bar .toolbar-row .search-input {
+  background: #111827 !important;
+  border-color: rgba(148, 163, 184, 0.20) !important;
+  color: #F8FAFC !important;
+}
+#tab-inventory .inv-sticky-bar .toolbar-row #btn-open-org,
+#tab-inventory .inv-sticky-bar .toolbar-row #btn-cycle-view,
+#tab-inventory .inv-sticky-bar .toolbar-row #btn-bulk-select {
+  flex: 0 0 40px !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  height: 40px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 12px !important;
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.10) !important;
+  color: #1E293B !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+}
+html.dark #tab-inventory .inv-sticky-bar .toolbar-row #btn-open-org,
+html.dark #tab-inventory .inv-sticky-bar .toolbar-row #btn-cycle-view,
+html.dark #tab-inventory .inv-sticky-bar .toolbar-row #btn-bulk-select {
+  background: #111827 !important;
+  border-color: rgba(148, 163, 184, 0.20) !important;
+  color: #E2E8F0 !important;
+}
+#tab-inventory .inv-sticky-bar .toolbar-row #btn-bulk-select.active {
+  background: color-mix(in srgb, var(--accent) 14%, #FFFFFF) !important;
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent) !important;
+  color: var(--accent) !important;
+}
+
+/* 6) Add Vehicle Manual: Mileage | Color ABOVE Purchase row */
+#vehicle-modal:not(.v90-is-edit) #vehicle-form > #v144-manual-mi-color-row {
+  order: 12 !important;
+}
+#vehicle-modal:not(.v90-is-edit) #vehicle-form > #v88-manual-price-date,
+#vehicle-modal:not(.v90-is-edit) #vehicle-form > #v90-price-date-pair,
+#vehicle-modal:not(.v90-is-edit) #vehicle-form > #modal-price-grid {
+  order: 13 !important;
+}
+#vehicle-modal:not(.v90-is-edit) #vehicle-form > #v93-auc-arb-pair {
+  order: 14 !important;
+}
+</style>
+<script id="v146-exact-header-fix-js">
+(function() {
+  function placeHeaderRowsInExactOrder() {
+    const tab = document.getElementById('tab-inventory');
+    if (!tab) return;
+    const sum = document.getElementById('v86-inv-summary');
+    const bar = document.getElementById('v86-pill-bar');
+    const sticky = tab.querySelector('.inv-sticky-bar');
+
+    // Exact Picture 2 vertical order:
+    // 1) Inventory Summary card
+    // 2) Filter pills row (All | In Stock | Sold)
+    // 3) Search bar + 3 icon buttons row
+    if (sum && bar && sticky) {
+      if (sum.nextElementSibling !== bar) {
+        tab.insertBefore(bar, sticky);
+      }
+      if (bar.nextElementSibling !== sticky) {
+        bar.insertAdjacentElement('afterend', sticky);
+      }
+    }
+
+    // Force count badges present on all 3 pills (including active All!)
+    if (bar) {
+      const vehs = (typeof state !== 'undefined' && Array.isArray(state.vehicles)) ? state.vehicles : [];
+      const total = vehs.length;
+      const stockCount = vehs.filter(v => !(Number(v.sell) > 0)).length;
+      const soldCount = vehs.filter(v => Number(v.sell) > 0).length;
+      const map = {
+        all: ['All', total],
+        stock: ['In Stock', stockCount],
+        sold: ['Sold', soldCount]
+      };
+      bar.querySelectorAll('.v86-fpill').forEach(b => {
+        const k = b.dataset.v86chip;
+        const entry = map[k];
+        if (!entry) { b.remove(); return; }
+        if (!b.querySelector('.v143-pill-cnt')) {
+          b.innerHTML = entry[0] + ' <span class="v143-pill-cnt">' + entry[1] + '</span>';
+        }
+      });
+    }
+  }
+
+  if (typeof window.renderInventory === 'function' && !window.__v146Wrapped) {
+    window.__v146Wrapped = true;
+    const _orig = window.renderInventory;
+    window.renderInventory = function() {
+      const res = _orig.apply(this, arguments);
+      setTimeout(placeHeaderRowsInExactOrder, 0);
+      return res;
+    };
+  }
+
+  function boot() {
+    placeHeaderRowsInExactOrder();
+    setTimeout(placeHeaderRowsInExactOrder, 80);
+    setTimeout(placeHeaderRowsInExactOrder, 300);
+    setTimeout(placeHeaderRowsInExactOrder, 700);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+
+<style id="v147-dark-mode-parity">
+/* ==========================================================
+   v147 — FULL DARK MODE PARITY
+          1) Color-coded 4px left status stripes in dark mode
+          2) Richer atmospheric gradient wash + elevated summary card
+          3) Hide legacy All Age / 30d+ / 60d+ row in dark & light
+   ========================================================== */
+
+/* 1) Hide legacy aging filter bar everywhere */
+#aging-filter-bar,
+.aging-filter-bar,
+#tab-inventory #aging-filter-bar,
+html.dark #tab-inventory #aging-filter-bar {
+  display: none !important;
+}
+
+/* 2) Richer atmospheric wash & elevated Inventory Summary card in dark mode */
+html.dark #tab-inventory {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 22%, #0B1120) 0%,
+    color-mix(in srgb, var(--accent) 7%, #0B1120) 190px,
+    transparent 320px
+  ) !important;
+}
+html.dark #tab-inventory #v86-inv-summary.v145-summary-card {
+  background: #141D2F !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+html.dark #tab-inventory #v86-inv-summary .v145-sum-divider {
+  background: rgba(148, 163, 184, 0.22) !important;
+}
+
+/* 3) Force color-coded 4px left status stripes in dark mode (override legacy grey border-left-color) */
+html.dark #tab-inventory .vehicle-card.v115-rendered {
+  background: #141D2F !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+  border-left-width: 4px !important;
+  border-left-style: solid !important;
+  border-left-color: #10B981 !important;
+}
+html.dark #tab-inventory .vehicle-card.v115-rendered[data-v144-status="fresh"] {
+  border-left-color: #10B981 !important;
+}
+html.dark #tab-inventory .vehicle-card.v115-rendered[data-v144-status="mid"] {
+  border-left-color: #F59E0B !important;
+}
+html.dark #tab-inventory .vehicle-card.v115-rendered[data-v144-status="old"] {
+  border-left-color: #EF4444 !important;
+}
+html.dark #tab-inventory .vehicle-card.v115-rendered[data-v144-status="sold"] {
+  border-left-color: var(--accent) !important;
+}
+html.dark #tab-inventory .vehicle-card.v115-rendered .v115-footer {
+  background: rgba(24, 35, 58, 0.72) !important;
+  border-top-color: rgba(148, 163, 184, 0.16) !important;
+}
+</style>
+
+<style id="v148-seamless-fullbleed-wash">
+/* ==========================================================
+   v148 — SEAMLESS EDGE-TO-EDGE GRADIENT WASH (NO SIDE SEAM!)
+          + MATCHING DARK MODE ACTIVE PILL & AIRY TYPOGRAPHY
+   ========================================================== */
+
+/* Remove boxed gradient on #tab-inventory so there is zero vertical seam */
+#tab-inventory,
+html.dark #tab-inventory {
+  background: transparent !important;
+}
+
+/* Paint one smooth full-bleed atmospheric gradient behind the entire top viewport */
+html:not(.dark) body {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 11%, #F5F7FB) 0%,
+    color-mix(in srgb, var(--accent) 4%, #F8FAFC) 260px,
+    #F8FAFC 420px
+  ) no-repeat, #F8FAFC !important;
+}
+html.dark body {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 18%, #0B1120) 0%,
+    color-mix(in srgb, var(--accent) 5%, #0B1120) 260px,
+    #0B1120 420px
+  ) no-repeat, #0B1120 !important;
+}
+
+/* Make header seamlessly transparent over the wash */
+html:not(.dark) .header {
+  background: rgba(248, 250, 252, 0.72) !important;
+  backdrop-filter: blur(16px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+  border-bottom-color: transparent !important;
+}
+html.dark .header {
+  background: rgba(11, 17, 32, 0.72) !important;
+  backdrop-filter: blur(16px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+  border-bottom-color: transparent !important;
+}
+
+/* Keep Inventory Summary card border crisp & airy matching Picture 3 */
+html:not(.dark) #tab-inventory #v86-inv-summary.v145-summary-card {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.05) !important;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.025) !important;
+}
+html.dark #tab-inventory #v86-inv-summary.v145-summary-card {
+  background: rgba(19, 28, 46, 0.94) !important;
+  border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+#tab-inventory #v86-inv-summary .v145-sum-dot-item,
+#tab-inventory #v86-inv-summary .v145-sum-avg {
+  font-weight: 500 !important;
+}
+#tab-inventory #v86-inv-summary .v145-sum-dot-item strong,
+#tab-inventory #v86-inv-summary .v145-sum-avg strong {
+  font-weight: 700 !important;
+}
+
+/* Crisp dark mode active filter pill (no washed-out pastel look) */
+html.dark #tab-inventory #v86-pill-bar .v86-fpill.active {
+  background: color-mix(in srgb, var(--accent) 88%, #0F172A) !important;
+  border-color: color-mix(in srgb, var(--accent) 95%, #FFFFFF) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 32%, transparent) !important;
+}
+</style>
+
+<style id="v149-visible-atmospheric-wash">
+/* ==========================================================
+   v149 — VISIBLE EDGE-TO-EDGE ATMOSPHERIC TOP GRADIENT WASH
+          (clears opaque .app-shell / .main in dark & light!)
+   ========================================================== */
+
+/* Unblock body gradient by making inner wrappers transparent */
+html:not(.dark) .app-shell,
+html:not(.dark) .main,
+html:not(.dark) #tab-inventory,
+html.dark:not(.amoled) .app-shell,
+html.dark:not(.amoled) .main,
+html.dark:not(.amoled) #tab-inventory {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Crisp, unmistakable, airy atmospheric wash behind header + summary card */
+html:not(.dark),
+html:not(.dark) body {
+  background-color: #F8FAFC !important;
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 22%, #FFFFFF) 0%,
+    color-mix(in srgb, var(--accent) 10%, #FFFFFF) 185px,
+    rgba(248, 250, 252, 0) 360px
+  ) !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 380px !important;
+}
+html.dark:not(.amoled),
+html.dark:not(.amoled) body {
+  background-color: #0B1120 !important;
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 34%, #0B1120) 0%,
+    color-mix(in srgb, var(--accent) 12%, #0B1120) 195px,
+    rgba(11, 17, 32, 0) 380px
+  ) !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 400px !important;
+}
+
+/* Let header blend seamlessly into the top atmospheric wash */
+html:not(.dark) .header {
+  background: color-mix(in srgb, var(--accent) 14%, rgba(255, 255, 255, 0.72)) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+  border-bottom-color: transparent !important;
+}
+html.dark:not(.amoled) .header {
+  background: color-mix(in srgb, var(--accent) 22%, rgba(11, 17, 32, 0.76)) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+  border-bottom-color: transparent !important;
+}
+</style>
+
+<style id="v150-tight-header-spacing">
+/* v150: Tighter vertical rhythm between Inventory Summary, Pills, and Search row */
+#tab-inventory {
+  padding-top: 2px !important;
+  margin-top: 0 !important;
+}
+#tab-inventory #ptr-indicator {
+  margin: 0 !important;
+}
+#tab-inventory #v86-inv-summary.v145-summary-card {
+  margin: 0 0 8px 0 !important;
+  padding: 13px 16px !important;
+  gap: 8px !important;
+}
+#tab-inventory #v86-pill-bar {
+  margin: 0 0 8px 0 !important;
+  padding: 0 !important;
+}
+#tab-inventory .inv-sticky-bar {
+  margin: 0 0 8px 0 !important;
+  padding: 0 !important;
+}
+</style>
+
+<style id="v151-full-theme-sync-and-summary-grad">
+/* ==========================================================
+   v151 — FULL THEME SYNC
+          1) Bottom nav active pill + label + icon match active theme
+          2) Totals tab: Month/Quarter/Year pill, Net Profit hero card,
+             Invested chart bar & legend dot match active theme
+          3) Inventory Summary card gets the Pic 3 diagonal gradient
+             + tinted border matching active theme (light & dark)
+          4) Hide legacy All Age / 30d+ / 60d+ row everywhere
+   ========================================================== */
+
+/* 1) Bottom nav active pill — always matches active theme with crisp white icon & label */
+html nav.bottom-nav .tab-btn.active,
+html.dark nav.bottom-nav .tab-btn.active,
+html[data-palette] nav.bottom-nav .tab-btn.active,
+html.dark[data-palette] nav.bottom-nav .tab-btn.active,
+html .bottom-nav .tab-btn.active,
+html.dark .bottom-nav .tab-btn.active {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 34%, transparent) !important;
+}
+html nav.bottom-nav .tab-btn.active *,
+html.dark nav.bottom-nav .tab-btn.active *,
+html .bottom-nav .tab-btn.active svg,
+html.dark .bottom-nav .tab-btn.active svg,
+html .bottom-nav .tab-btn.active span,
+html.dark .bottom-nav .tab-btn.active span {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+}
+
+/* 2) Totals tab — active Month/Quarter/Year pill, Net Profit card, Invested bar */
+html .v86-tot-seg button.active,
+html.dark .v86-tot-seg button.active,
+html[data-palette] .v86-tot-seg button.active {
+  background: linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 82%, #000) 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 34%, transparent) !important;
+}
+html:not(.dark) .v86-hero-card,
+html:not(.dark)[data-palette] .v86-hero-card {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 15%, #FFFFFF) 0%, color-mix(in srgb, var(--accent) 5%, #FFFFFF) 58%, #FFFFFF 100%) !important;
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent) !important;
+}
+html.dark .v86-hero-card,
+html.dark[data-palette] .v86-hero-card {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 26%, #111A2E) 0%, color-mix(in srgb, var(--accent) 9%, #111A2E) 60%, #111A2E 100%) !important;
+  border-color: color-mix(in srgb, var(--accent) 36%, transparent) !important;
+}
+.v86-hero-card svg {
+  color: var(--accent) !important;
+  stroke: var(--accent) !important;
+}
+.v86-bar-blue,
+.v86-bar-inv {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, #FFF) 0%, var(--accent) 100%) !important;
+}
+.v86-chart-card [style*="#3B82F6"],
+.v86-chart-card [style*="#2563EB"],
+.v86-chart-card [style*="59, 130, 246"],
+.v86-chart-card [style*="37, 99, 235"] {
+  background: var(--accent) !important;
+}
+
+/* 3) Inventory Summary card — exact Pic 3 soft diagonal gradient matching active theme */
+html:not(.dark) #tab-inventory #v86-inv-summary.v145-summary-card,
+html:not(.dark)[data-palette] #tab-inventory #v86-inv-summary.v145-summary-card {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 15%, #FFFFFF) 0%,
+    color-mix(in srgb, var(--accent) 5%, #FFFFFF) 58%,
+    #FFFFFF 100%
+  ) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent) !important;
+  box-shadow: 0 8px 26px color-mix(in srgb, var(--accent) 10%, rgba(15, 23, 42, 0.05)), 0 1px 2px rgba(15, 23, 42, 0.025) !important;
+}
+html.dark #tab-inventory #v86-inv-summary.v145-summary-card,
+html.dark[data-palette] #tab-inventory #v86-inv-summary.v145-summary-card {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent) 26%, #111A2E) 0%,
+    color-mix(in srgb, var(--accent) 9%, #111A2E) 60%,
+    #111A2E 100%
+  ) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+/* 4) Ensure legacy All Age / 30d+ / 60d+ bar stays hidden in both light & dark modes */
+#lot-aging-bar,
+#aging-bar,
+#aging-filter-bar,
+.aging-bar {
+  display: none !important;
+}
+</style>
 </body>
 </html>
