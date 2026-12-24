@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Shine Auto" />
+  <meta name="apple-mobile-web-app-title" content="Cross Country" />
   <meta name="theme-color" content="#F2F2F7" id="theme-color-meta" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <title>Shine Auto Brokers</title>
+  <title>Cross Country</title>
   <style>
     :root {
       --bg: #F2F2F7;
@@ -124,91 +124,6 @@
       border-radius: 50%;
       background: var(--green);
       flex-shrink: 0;
-    }
-
-    .shine-logo {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      line-height: 1;
-      cursor: pointer;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      overflow: hidden;
-      padding: 2px 3px 2px 0;
-      border-radius: 6px;
-      --sh-word: #1c1917;
-      --sh-sub: #78716c;
-      --sh-gold-1: #b45309;
-      --sh-gold-2: #f59e0b;
-      --sh-gleam: rgba(255, 251, 235, 0.9);
-    }
-    html.dark .shine-logo {
-      --sh-word: #fafaf9;
-      --sh-sub: #d6d3d1;
-      --sh-gold-1: #f59e0b;
-      --sh-gold-2: #fef08a;
-      --sh-gleam: rgba(254, 249, 195, 0.95);
-    }
-    .shine-star-svg {
-      width: 22px;
-      height: 22px;
-      display: block;
-      flex-shrink: 0;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
-    }
-    html.dark .shine-star-svg {
-      filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.55));
-    }
-    .shine-word-wrap {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 5px;
-    }
-    .shine-logo-word {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: 0.16em;
-      color: var(--sh-word);
-      text-transform: uppercase;
-    }
-    .shine-logo-sub {
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      color: var(--sh-gold-1);
-      text-transform: uppercase;
-    }
-    html.dark .shine-logo-sub {
-      color: var(--sh-gold-2);
-    }
-    /* Interactive touch shimmer sweep */
-    .shine-logo::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(110deg, transparent 20%, var(--sh-gleam) 50%, transparent 80%);
-      transform: translateX(-130%);
-      pointer-events: none;
-      opacity: 0;
-    }
-    .shine-logo.glint::after {
-      animation: shineSweep 0.72s ease-out forwards;
-    }
-    .shine-logo.glint .shine-star-svg {
-      transform: scale(1.22) rotate(18deg);
-    }
-    @keyframes shineSweep {
-      0% { transform: translateX(-130%); opacity: 0.85; }
-      100% { transform: translateX(130%); opacity: 0; }
-    }
-    .brand-dot.shine-dot {
-      background: #d97706;
-    }
-    html.dark .brand-dot.shine-dot {
-      background: #fbbf24;
-      box-shadow: 0 0 8px rgba(251, 191, 36, 0.65);
     }
 
     .header-title {
@@ -2026,19 +1941,19 @@
     html.dark .exp-sheet-cancel { background: #2C2C2E; }
 
   
-    /* === Luxury Typography, Brand Accent & Refined Depth (SH) === */
+    /* === Luxury Typography, Brand Accent & Refined Depth (CC) === */
     :root {
-      --bg: #F7F5F0 !important;
-      --accent: #9E7014 !important;
-      --accent-soft: rgba(176, 125, 18, 0.12) !important;
+      --bg: #F3F6FA !important;
+      --accent: #2563EB !important;
+      --accent-soft: rgba(37, 99, 235, 0.11) !important;
       --border: rgba(15, 23, 42, 0.075) !important;
       --shadow-soft: 0 2px 12px rgba(15, 23, 42, 0.045), 0 1px 2px rgba(15, 23, 42, 0.03);
       --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.055), 0 1px 3px rgba(15, 23, 42, 0.03);
     }
     html.dark {
-      --bg: #100E0A !important;
-      --accent: #E4BE67 !important;
-      --accent-soft: rgba(228, 190, 103, 0.16) !important;
+      --bg: #0B0F17 !important;
+      --accent: #60A5FA !important;
+      --accent-soft: rgba(96, 165, 250, 0.16) !important;
       --border: rgba(255, 255, 255, 0.09) !important;
       --shadow-soft: 0 4px 16px rgba(0, 0, 0, 0.34);
       --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.42);
@@ -2058,17 +1973,17 @@
       font-variant-numeric: tabular-nums;
     }
     .brand-dot {
-      background: #B8860B !important;
-      box-shadow: 0 0 0 3px rgba(176, 125, 18, 0.12) !important;
+      background: #2563EB !important;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.11) !important;
     }
     .btn-add, .btn-small-add {
-      background: linear-gradient(135deg, #C2912B 0%, #8F630F 100%) !important;
+      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%) !important;
       color: #FFFFFF !important;
       border: 0 !important;
-      box-shadow: 0 3px 10px rgba(176, 125, 18, 0.12) !important;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.11) !important;
     }
     #btn-oem-warranty {
-      background: rgba(176, 125, 18, 0.12) !important;
+      background: rgba(37, 99, 235, 0.11) !important;
       color: var(--accent) !important;
       box-shadow: none !important;
     }
@@ -2109,7 +2024,7 @@
     .vehicle-card, .v-card {
       position: relative;
       overflow: hidden;
-      border-left: 3px solid #9E7014 !important;
+      border-left: 3px solid #2563EB !important;
     }
     .vc-name, .row-title {
       font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
@@ -2289,6 +2204,45 @@
     }
     .recall-dd[open] .recall-dd-hint { color: var(--accent); }
     .recall-dd-body { padding-top: 4px; }
+
+  
+    /* === Sleek Cross Country Automotive Emblem Logo === */
+    .cc-logo {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 9px !important;
+      cursor: pointer;
+      user-select: none;
+    }
+    .cc-crest-svg {
+      width: 30px !important;
+      height: 30px !important;
+      flex-shrink: 0 !important;
+      filter: drop-shadow(0 2px 6px rgba(37, 99, 235, 0.25));
+    }
+    html.dark .cc-crest-svg {
+      filter: drop-shadow(0 2px 10px rgba(96, 165, 250, 0.38));
+    }
+    .cc-word-wrap {
+      display: inline-flex !important;
+      flex-direction: column !important;
+      line-height: 1.02 !important;
+      gap: 1px !important;
+    }
+    .cc-logo-word {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+      font-size: 16.5px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.14em !important;
+      color: var(--text) !important;
+    }
+    .cc-logo-sub {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+      font-size: 9.5px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.24em !important;
+      color: var(--accent) !important;
+    }
 
   
     /* === Swipe-to-Reveal Actions on Listings (Edit / Copy VIN / Delete) === */
@@ -2865,22 +2819,22 @@
   
     /* === Brand Default Palette Variables (same full-surface behavior as other themes) === */
     html[data-palette="brand"], :root {
-      --accent: #9E7014 !important;
-      --accent-soft: rgba(158, 112, 20, 0.13) !important;
-      --accent-bg: rgba(158, 112, 20, 0.13) !important;
-      --accent-grad: linear-gradient(135deg, #9E7014 0%, #7D570D 100%);
-      --accent-glow: 0 3px 12px rgba(158, 112, 20, 0.28);
-      --accent-ring: rgba(158, 112, 20, 0.26);
+      --accent: #2563EB !important;
+      --accent-soft: rgba(37, 99, 235, 0.13) !important;
+      --accent-bg: rgba(37, 99, 235, 0.13) !important;
+      --accent-grad: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+      --accent-glow: 0 3px 12px rgba(37, 99, 235, 0.28);
+      --accent-ring: rgba(37, 99, 235, 0.26);
       --accent-on: #FFFFFF;
     }
     html.dark[data-palette="brand"], html.dark {
-      --accent: #E4BE67 !important;
-      --accent-soft: rgba(228, 190, 103, 0.20) !important;
-      --accent-bg: rgba(228, 190, 103, 0.20) !important;
-      --accent-grad: linear-gradient(135deg, #E4BE67 0%, #C59A38 100%);
-      --accent-glow: 0 3px 12px rgba(228, 190, 103, 0.30);
-      --accent-ring: rgba(228, 190, 103, 0.32);
-      --accent-on: #1C1404;
+      --accent: #60A5FA !important;
+      --accent-soft: rgba(96, 165, 250, 0.20) !important;
+      --accent-bg: rgba(96, 165, 250, 0.20) !important;
+      --accent-grad: linear-gradient(135deg, #60A5FA 0%, #2563EB 100%);
+      --accent-glow: 0 3px 12px rgba(96, 165, 250, 0.30);
+      --accent-ring: rgba(96, 165, 250, 0.32);
+      --accent-on: #0B1120;
     }
 
     /* === Unified Full-Surface Pills / Badges / Controls (including Brand Default!) === */
@@ -3925,28 +3879,135 @@
 
   
     /* === Year (Muted) + Make/Model (Bold) Typography Hierarchy === */
-    .veh-yr { font-weight: 500 !important; opacity: 0.62 !important; font-variant-numeric: tabular-nums; margin-right: 3px; }
-    .veh-mm { font-weight: 700 !important; letter-spacing: -0.015em; }
-    .mini-row.edge-fresh, .list-item.edge-fresh, .vehicle-card.edge-fresh { border-left: 3.5px solid var(--accent, #2563EB) !important; }
-    .mini-row.edge-sold, .list-item.edge-sold, .vehicle-card.edge-sold { border-left: 3.5px solid #16A34A !important; }
-    .mini-row.edge-aging, .list-item.edge-aging, .vehicle-card.edge-aging { border-left: 3.5px solid #D97706 !important; }
-    .mini-row.edge-arb, .list-item.edge-arb, .vehicle-card.edge-arb { border-left: 3.5px solid #DC2626 !important; }
-    html.dark.amoled, html.dark.amoled body { --bg: #000000 !important; background: #000000 !important; background-image: none !important; }
-    html.dark.amoled .card, html.dark.amoled .vehicle-card, html.dark.amoled .labor-card, html.dark.amoled .spark-card, html.dark.amoled .labor-list, html.dark.amoled .settings-sheet { --card: #0D0D10 !important; background: #0D0D10 !important; border-color: rgba(255,255,255,0.11) !important; }
-    html.dark.amoled .header, html.dark.amoled .bottom-nav, html.dark.amoled .inv-sticky-bar { background: rgba(0,0,0,0.88) !important; }
+    .veh-yr {
+      font-weight: 500 !important;
+      opacity: 0.62 !important;
+      font-variant-numeric: tabular-nums;
+      margin-right: 3px;
+    }
+    .veh-mm {
+      font-weight: 700 !important;
+      letter-spacing: -0.015em;
+    }
+
+    /* === Dynamic Status-Colored Left Edge on Cards & Rows === */
+    .mini-row.edge-fresh, .list-item.edge-fresh, .vehicle-card.edge-fresh {
+      border-left: 3.5px solid var(--accent, #2563EB) !important;
+    }
+    .mini-row.edge-sold, .list-item.edge-sold, .vehicle-card.edge-sold {
+      border-left: 3.5px solid #16A34A !important;
+    }
+    .mini-row.edge-aging, .list-item.edge-aging, .vehicle-card.edge-aging {
+      border-left: 3.5px solid #D97706 !important;
+    }
+    .mini-row.edge-arb, .list-item.edge-arb, .vehicle-card.edge-arb {
+      border-left: 3.5px solid #DC2626 !important;
+    }
+
+    /* === AMOLED True Black Mode === */
+    html.dark.amoled, html.dark.amoled body {
+      --bg: #000000 !important;
+      background: #000000 !important;
+      background-image: none !important;
+    }
+    html.dark.amoled .card,
+    html.dark.amoled .vehicle-card,
+    html.dark.amoled .labor-card,
+    html.dark.amoled .spark-card,
+    html.dark.amoled .labor-list,
+    html.dark.amoled .settings-sheet {
+      --card: #0D0D10 !important;
+      background: #0D0D10 !important;
+      border-color: rgba(255, 255, 255, 0.11) !important;
+    }
+    html.dark.amoled .header,
+    html.dark.amoled .bottom-nav,
+    html.dark.amoled .inv-sticky-bar {
+      background: rgba(0, 0, 0, 0.88) !important;
+    }
+
+    /* === Header Scroll Shrink === */
     .header { transition: padding 0.18s ease !important; }
     .header.header-compact .header-top { padding-top: 6px !important; padding-bottom: 6px !important; }
     .header.header-compact { box-shadow: 0 6px 24px rgba(15,23,42,0.08) !important; }
-    #btn-bulk-select.active { background: var(--accent-soft, rgba(37,99,235,0.14)) !important; color: var(--accent, #2563EB) !important; border-color: var(--accent-ring, rgba(37,99,235,0.3)) !important; }
-    body.bulk-select-mode .mini-row, body.bulk-select-mode .list-item, body.bulk-select-mode .vehicle-card { position: relative; transition: transform 0.12s ease, box-shadow 0.15s ease, outline 0.15s ease; }
-    body.bulk-select-mode [data-edit-id].bulk-picked { outline: 2.2px solid var(--accent, #2563EB) !important; outline-offset: -1px; background: var(--accent-soft, rgba(37,99,235,0.08)) !important; }
-    body.bulk-select-mode [data-edit-id]::after { content: ''; position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; border-radius: 99px; border: 2px solid var(--border, rgba(60,60,67,0.35)); background: var(--card, #FFFFFF); box-shadow: 0 1px 4px rgba(0,0,0,0.14); pointer-events: none; z-index: 6; }
-    body.bulk-select-mode [data-edit-id].bulk-picked::after { border-color: var(--accent, #2563EB); background: var(--accent, #2563EB); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: center; background-size: 12px 12px; }
-    .bulk-bar { position: fixed; left: 50%; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(120%); width: min(94vw, 480px); display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; border-radius: 16px; background: rgba(18,22,30,0.94); color: #FFFFFF; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 12px 32px rgba(0,0,0,0.34); z-index: 880; opacity: 0; pointer-events: none; transition: transform 0.22s cubic-bezier(0.22,1,0.36,1), opacity 0.18s ease; }
-    .bulk-bar.open { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
-    .bulk-count { font-size: 12.5px; font-weight: 800; padding: 0 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+    /* === Bulk Multi-Select Mode & Floating Action Bar === */
+    #btn-bulk-select.active {
+      background: var(--accent-soft, rgba(37,99,235,0.14)) !important;
+      color: var(--accent, #2563EB) !important;
+      border-color: var(--accent-ring, rgba(37,99,235,0.3)) !important;
+    }
+    body.bulk-select-mode .mini-row,
+    body.bulk-select-mode .list-item,
+    body.bulk-select-mode .vehicle-card {
+      position: relative;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, outline 0.15s ease;
+    }
+    body.bulk-select-mode [data-edit-id].bulk-picked {
+      outline: 2.2px solid var(--accent, #2563EB) !important;
+      outline-offset: -1px;
+      background: var(--accent-soft, rgba(37,99,235,0.08)) !important;
+    }
+    body.bulk-select-mode [data-edit-id]::after {
+      content: '';
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 20px;
+      height: 20px;
+      border-radius: 99px;
+      border: 2px solid var(--border, rgba(60,60,67,0.35));
+      background: var(--card, #FFFFFF);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.14);
+      pointer-events: none;
+      z-index: 6;
+    }
+    body.bulk-select-mode [data-edit-id].bulk-picked::after {
+      border-color: var(--accent, #2563EB);
+      background: var(--accent, #2563EB);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 12px 12px;
+    }
+    .bulk-bar {
+      position: fixed;
+      left: 50%;
+      bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(120%);
+      width: min(94vw, 480px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 16px;
+      background: rgba(18, 22, 30, 0.94);
+      color: #FFFFFF;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.34);
+      z-index: 880;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+    }
+    .bulk-bar.open {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .bulk-count {
+      font-size: 12.5px; font-weight: 800; padding: 0 6px; white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
     .bulk-actions { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
-    .bulk-btn { border: 0; border-radius: 10px; padding: 7px 10px; font-family: inherit; font-size: 12px; font-weight: 700; background: rgba(255,255,255,0.14); color: #FFFFFF; cursor: pointer; white-space: nowrap; }
+    .bulk-btn {
+      border: 0; border-radius: 10px; padding: 7px 10px;
+      font-family: inherit; font-size: 12px; font-weight: 700;
+      background: rgba(255,255,255,0.14); color: #FFFFFF;
+      cursor: pointer; white-space: nowrap;
+    }
     .bulk-btn.danger { background: #DC2626; }
     .bulk-btn.done { background: var(--accent, #2563EB); }
 
@@ -7553,12 +7614,12 @@ html.dark .v112-dollar-sign {
 </style>
 <style id="v114-brand-suite">
 :root {
-  --v114-brand: #B5893D;
-  --v114-brand-soft: rgba(200, 164, 93, 0.14);
-  --v114-brand-border: rgba(200, 164, 93, 0.32);
+  --v114-brand: #1D4ED8;
+  --v114-brand-soft: rgba(29, 78, 216, 0.10);
+  --v114-brand-border: rgba(29, 78, 216, 0.24);
 }
 html.dark {
-  --v114-brand: #C8A45D;
+  --v114-brand: #3B82F6;
 }
 html:not(.dark) #vehicle-modal.v90-is-edit #v93-details-card::before,
 html:not(.dark) #vehicle-modal.v90-is-edit #modal-costs-box::before,
@@ -7882,8 +7943,8 @@ html.dark .v115-footer .v115-sep { color: #334155; }
     <header class="header">
       <div class="header-top">
         <div class="brand">
-          <span class="brand-dot shine-dot"></span>
-          <h1 id="header-title" class="header-title"><span class="shine-logo" id="shine-brand-tap" role="button" tabindex="0" aria-label="Shine Auto Brokers"><svg class="shine-star-svg" viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="shineStarGrad" x1="16" y1="2" x2="16" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0%" style="stop-color:var(--sh-gold-2)"/><stop offset="100%" style="stop-color:var(--sh-gold-1)"/></linearGradient></defs><path d="M16 1 C17.1 11.2, 20.8 14.9, 31 16 C20.8 17.1, 17.1 20.8, 16 31 C14.9 20.8, 11.2 17.1, 1 16 C11.2 14.9, 14.9 11.2, 16 1 Z" fill="url(#shineStarGrad)"/><path d="M25.5 4.2 C25.9 6.6, 26.7 7.4, 29.1 7.8 C26.7 8.2, 25.9 9.0, 25.5 11.4 C25.1 9.0, 24.3 8.2, 21.9 7.8 C24.3 7.4, 25.1 6.6, 25.5 4.2 Z" style="fill:var(--sh-gold-2);"/></svg><span class="shine-word-wrap"><span class="shine-logo-word">SHINE</span><span class="shine-logo-sub">AUTO</span></span></span></h1>
+          <span class="brand-dot"></span>
+          <h1 id="header-title" class="header-title"><span class="cc-logo" id="cc-brand-tap" role="button" tabindex="0" aria-label="Cross Country"><svg class="cc-crest-svg v145-logo-b" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="33" rx="9" fill="var(--accent)"/><path d="M16.2 13.4A5.4 5.4 0 1 0 16.2 22.6" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/><path d="M23.5 13.4A5.4 5.4 0 0 0 16.1 19.6C15.5 21.1 14.3 22.2 12.7 22.5" stroke="#FFFFFF" stroke-width="3.0" stroke-linecap="round" opacity="0.22"/><path d="M24.2 14.0A5.2 5.2 0 1 0 24.1 22.2" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round"/><path d="M16.1 22.2C17.8 22.2 19.0 18.6 22.6 18.6H26.4" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round"/><path d="M25.0 15.8L28.6 18.6L25.0 21.4Z" fill="#FFFFFF"/></svg><span class="cc-word-wrap"><span class="cc-logo-word">CROSS</span><span class="cc-logo-sub">COUNTRY</span></span></span></h1>
         </div>
         <div class="header-actions">
           <button id="btn-toggle-ticker" type="button" aria-label="Hide or show summary bar" title="Hide / Show Totals" class="icon-btn tap"><svg id="icon-eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg id="icon-eye-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
@@ -8239,8 +8300,8 @@ html.dark .v115-footer .v115-sep { color: #334155; }
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
               </span>
               <div>
-                <p class="row-title" style="color:var(--red);">Clear All Vehicles</p>
-                <p class="row-sub">Remove all saved vehicles from this device</p>
+                <p class="row-title" style="color:var(--red);">Reset to Original Sheet</p>
+                <p class="row-sub">Restore the 2 starter vehicles</p>
               </div>
             </div>
             <span style="color:var(--text-tertiary);">›</span>
@@ -8860,10 +8921,10 @@ html.dark .v115-footer .v115-sep { color: #334155; }
 
 
   <script>
-    const STORAGE_KEY = 'shine_auto_vehicles_v1';
-    const THEME_KEY = 'shine_auto_theme_v1';
-    const GROUP_KEY = 'shine_auto_group_v1';
-    const VIEW_KEY = 'shine_auto_density_v3';
+    const STORAGE_KEY = 'cross_country_vehicles_v1';
+    const THEME_KEY = 'cross_country_theme_v1';
+    const GROUP_KEY = 'cross_country_group_v1';
+    const VIEW_KEY = 'cross_country_density_v3';
 
     const PAYMENT_METHODS = ['', 'Cash', 'Check', 'Card', 'Zelle', 'Transfer', 'Other'];
     const DENSITIES = ['mini', 'list', 'cards'];
@@ -9766,6 +9827,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
       if (state.tab === 'totals') renderTotals();
     }
 
+    const CC_BRAND_LOGO_HTML = `<span class="cc-logo" id="cc-brand-tap" role="button" tabindex="0" aria-label="Cross Country"><svg class="cc-crest-svg v145-logo-b" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="33" rx="9" fill="var(--accent)"/><path d="M16.2 13.4A5.4 5.4 0 1 0 16.2 22.6" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/><path d="M23.5 13.4A5.4 5.4 0 0 0 16.1 19.6C15.5 21.1 14.3 22.2 12.7 22.5" stroke="#FFFFFF" stroke-width="3.0" stroke-linecap="round" opacity="0.22"/><path d="M24.2 14.0A5.2 5.2 0 1 0 24.1 22.2" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round"/><path d="M16.1 22.2C17.8 22.2 19.0 18.6 22.6 18.6H26.4" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round"/><path d="M25.0 15.8L28.6 18.6L25.0 21.4Z" fill="#FFFFFF"/></svg><span class="cc-word-wrap"><span class="cc-logo-word">CROSS</span><span class="cc-logo-sub">COUNTRY</span></span></span>`;
     function switchTab(tab) {
       state.tab = tab;
       document.getElementById('tab-inventory').classList.toggle('hidden', tab !== 'inventory');
@@ -9776,9 +9838,9 @@ html.dark .v115-footer .v115-sep { color: #334155; }
       if (_eyeBtn) _eyeBtn.classList.toggle('hidden', tab !== 'totals');
       if (tab === 'totals' && typeof applyTickerVisibility === 'function') applyTickerVisibility();
       document.getElementById('btn-add-top').classList.toggle('hidden', tab !== 'inventory');
-      const hdrEl = document.getElementById('header-title');
-      if (tab === 'inventory') { hdrEl.innerHTML = '<span class="shine-logo" id="shine-brand-tap" role="button" tabindex="0" aria-label="Shine Auto Brokers"><svg class="shine-star-svg" viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="shineStarGrad" x1="16" y1="2" x2="16" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0%" style="stop-color:var(--sh-gold-2)"/><stop offset="100%" style="stop-color:var(--sh-gold-1)"/></linearGradient></defs><path d="M16 1 C17.1 11.2, 20.8 14.9, 31 16 C20.8 17.1, 17.1 20.8, 16 31 C14.9 20.8, 11.2 17.1, 1 16 C11.2 14.9, 14.9 11.2, 16 1 Z" fill="url(#shineStarGrad)"/><path d="M25.5 4.2 C25.9 6.6, 26.7 7.4, 29.1 7.8 C26.7 8.2, 25.9 9.0, 25.5 11.4 C25.1 9.0, 24.3 8.2, 21.9 7.8 C24.3 7.4, 25.1 6.6, 25.5 4.2 Z" style="fill:var(--sh-gold-2);"/></svg><span class="shine-word-wrap"><span class="shine-logo-word">SHINE</span><span class="shine-logo-sub">AUTO</span></span></span>'; }
-      else { hdrEl.textContent = ({ totals: 'Totals', data: 'Data' })[tab] || 'Shine Auto'; }
+      const _ht = document.getElementById('header-title');
+      if (tab === 'inventory') { _ht.innerHTML = CC_BRAND_LOGO_HTML; }
+      else { _ht.textContent = ({ totals: 'Totals', data: 'Data', parts: 'Parts Hub', labor: 'Labor Guide' })[tab] || _ht.textContent; }
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
       if (tab === 'totals') renderTotals();
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -10262,7 +10324,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = 'shine-auto-brokers-vehicles.csv';
+      a.href = url; a.download = 'cross-country-vehicles.csv';
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast('CSV exported');
@@ -10786,17 +10848,6 @@ html.dark .v115-footer .v115-sep { color: #334155; }
     }
 
     // Events
-    
-    // Interactive tap shimmer on Shine Auto logo
-    document.getElementById('header-title').addEventListener('click', () => {
-      const el = document.getElementById('shine-brand-tap');
-      if (!el) return;
-      el.classList.remove('glint');
-      void el.offsetWidth;
-      el.classList.add('glint');
-      if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
-    });
-
     document.getElementById('btn-add-top').addEventListener('click', openAddModal);
     document.getElementById('modal-cancel').addEventListener('click', closeModal);
     document.getElementById('modal-backdrop').addEventListener('click', closeModal);
@@ -10962,7 +11013,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
     document.getElementById('btn-copy-tsv').addEventListener('click', copyTSV);
     document.getElementById('csv-import-input').addEventListener('change', e => { handleImportCSV(e.target.files && e.target.files[0]); e.target.value = ''; });
     document.getElementById('btn-reset-data').addEventListener('click', () => {
-      openConfirm('Clear All Vehicles', 'Remove all saved vehicles from this device?', () => {
+      openConfirm('Reset to Original Sheet', 'Restore the 2 starter vehicles?', () => {
         state.vehicles = DEFAULT_VEHICLES.map(v => ({ ...v, costs: [] }));
         saveVehicles(); closeConfirm(); switchTab('inventory'); renderAll(); showToast('Reset complete');
       }, 'Reset');
@@ -12648,7 +12699,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
   
     // Hide / Show KPI Ticker toggle (saved in localStorage)
     (function(){
-      const KEY = 'shine_auto_hide_ticker_v1';
+      const KEY = 'cross_country_hide_ticker_v1';
       const btn = document.getElementById('btn-toggle-ticker');
       const bar = document.getElementById('header-ticker');
       const eyeOpen = document.getElementById('icon-eye-open');
@@ -12820,7 +12871,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
         const splitPct = Number(v.partnerSplit || 0);
         const yourShare = splitPct > 0 ? profit * (splitPct / 100) : profit;
         const stock = getStockNumber(v.vin);
-        document.getElementById('ds-brand').textContent = 'Shine Auto Brokers';
+        document.getElementById('ds-brand').textContent = 'Cross Country';
         document.getElementById('ds-vehicle').textContent = v.vehicle || 'Vehicle';
         document.getElementById('ds-meta').textContent = [v.date, stock ? 'Stock# ' + stock : '', v.boughtFrom ? 'From ' + v.boughtFrom : ''].filter(Boolean).join(' · ');
         const costLines = (Array.isArray(v.costs) ? v.costs : []).filter(c => parseMoney(c.amount) > 0)
@@ -12837,7 +12888,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
           ${splitPct > 0 ? `<div class="ds-line"><span>Your Share (${splitPct}%)</span><span class="tabular" style="font-weight:700;color:${pc};">${formatUSD(yourShare)}</span></div>` : ''}
         `;
         lastSummaryText = [
-          'Shine Auto Brokers — Deal Sheet',
+          'Cross Country — Deal Sheet',
           v.vehicle + (stock ? ' (Stock# ' + stock + ')' : ''),
           v.vin ? 'VIN: ' + v.vin : '',
           v.boughtFrom ? 'Bought From: ' + v.boughtFrom : '',
@@ -13123,8 +13174,8 @@ html.dark .v115-footer .v115-sep { color: #334155; }
         <div class="settings-label">Color Theme</div>
         <div class="theme-swatch-grid" id="settings-palette-grid">
           <button type="button" class="theme-swatch-btn tap" data-palette="brand">
-            <span class="theme-dot" style="background: #9E7014;"></span>
-            <span class="theme-swatch-name">Brand (Champagne Gold)</span>
+            <span class="theme-dot" style="background: #2563EB;"></span>
+            <span class="theme-swatch-name">Brand (Royal Cobalt)</span>
             <svg class="theme-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
           </button>
           <button type="button" class="theme-swatch-btn tap" data-palette="emerald">
@@ -13239,10 +13290,10 @@ html.dark .v115-footer .v115-sep { color: #334155; }
 
   <script>
     (function() {
-      const PALETTE_KEY = 'shine_auto_palette_v1';
-      const APPEARANCE_KEY = 'shine_auto_appearance_v1';
-      const HIDE_TICKER_KEY = 'shine_auto_hide_ticker_v1';
-      const THEME_KEY_REF = 'shine_auto_theme_v1';
+      const PALETTE_KEY = 'cross_country_palette_v1';
+      const APPEARANCE_KEY = 'cross_country_appearance_v1';
+      const HIDE_TICKER_KEY = 'cross_country_hide_ticker_v1';
+      const THEME_KEY_REF = 'cross_country_theme_v1';
       const VALID_PALETTES = ['brand', 'emerald', 'indigo', 'crimson', 'copper', 'graphite', 'titanium', 'gunmetal', 'rosecopper', 'metallicred', 'champagne', 'cyan'];
       const VALID_MODES = ['light', 'dark', 'auto'];
       const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -13511,7 +13562,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
 
   <script>
     (function() {
-      const PRIV_KEY = 'shine_auto_privacy_v1';
+      const PRIV_KEY = 'cross_country_privacy_v1';
       let selectedSparkIdx = 5;
 
       function isPrivacyOn() {
@@ -13613,7 +13664,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
 
   <script>
     (function() {
-      const TABS_PRIV_KEY = 'shine_auto_hide_tabs_v1';
+      const TABS_PRIV_KEY = 'cross_country_hide_tabs_v1';
       const MONEY_RE = /[-+]?\$[\d,]+(?:\.\d{1,2})?/g;
       const origTextMap = new WeakMap();
       const origRoiMap = { val: '' };
@@ -13766,7 +13817,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
       });
 
       // Clear legacy global blur flag so it doesn't interfere
-      try { localStorage.removeItem('shine_auto_privacy_v1'); } catch (e) {}
+      try { localStorage.removeItem('cross_country_privacy_v1'); } catch (e) {}
       syncUI();
     })();
   </script>
@@ -13774,7 +13825,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
 
   <script>
     (function() {
-      const RATE_KEY = 'shine_auto_shop_rate_v1';
+      const RATE_KEY = 'cross_country_shop_rate_v1';
       const ENG_MULT = { '4cyl': 1.0, 'v6': 1.2, 'v8': 1.35, 'diesel': 1.5 };
       const ENG_LABELS = { '4cyl': '4-Cyl', 'v6': 'V6', 'v8': 'V8', 'diesel': 'Diesel/Hybrid' };
       const CATS = ['All', 'Engine', 'Transmission', 'Brakes', 'Suspension', 'A/C', 'Electrical', 'Exhaust'];
@@ -14223,7 +14274,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
 
   <script>
     (function() {
-      const SNAP_KEY = 'shine_auto_snapshots_v1';
+      const SNAP_KEY = 'cross_country_snapshots_v1';
       const MAX_SNAPS = 5;
 
       function loadSnaps() {
@@ -14383,103 +14434,163 @@ html.dark .v115-footer .v115-sep { color: #334155; }
 
   <script>
     (function() {
-      const AMOLED_KEY = 'shine_auto_amoled_v1';
+      // 1. AMOLED True Black Toggle
+      const AMOLED_KEY = 'cross_country_amoled_v1';
       function isAmoled() { try { return localStorage.getItem(AMOLED_KEY) === '1'; } catch (e) { return false; } }
       function applyAmoled(on) {
         document.documentElement.classList.toggle('amoled', !!on);
         const sw = document.getElementById('settings-amoled-switch');
-        if (sw) { sw.classList.toggle('on', !!on); sw.setAttribute('aria-checked', String(!!on)); }
+        if (sw) {
+          sw.classList.toggle('on', !!on);
+          sw.setAttribute('aria-checked', String(!!on));
+        }
         try { localStorage.setItem(AMOLED_KEY, on ? '1' : '0'); } catch (e) {}
       }
       const amSw = document.getElementById('settings-amoled-switch');
       if (amSw) amSw.addEventListener('click', () => applyAmoled(!isAmoled()));
       applyAmoled(isAmoled());
 
+      // 2. Header Scroll Shrink
       const hdr = document.querySelector('.header');
-      if (hdr) window.addEventListener('scroll', () => { hdr.classList.toggle('header-compact', window.scrollY > 36); }, { passive: true });
+      if (hdr) {
+        window.addEventListener('scroll', () => {
+          hdr.classList.toggle('header-compact', window.scrollY > 36);
+        }, { passive: true });
+      }
 
+      // 3. Apply Dynamic Status Left Edge after renders
       function paintStatusEdges() {
         if (typeof state === 'undefined' || typeof getStatusEdgeClass !== 'function') return;
         document.querySelectorAll('#vehicle-list [data-edit-id]').forEach(el => {
-          const v = state.vehicles.find(x => x.id === el.getAttribute('data-edit-id'));
+          const id = el.getAttribute('data-edit-id');
+          const v = state.vehicles.find(x => x.id === id);
           if (!v) return;
           el.classList.remove('edge-fresh', 'edge-sold', 'edge-aging', 'edge-arb');
           el.classList.add(getStatusEdgeClass(v));
         });
       }
 
+      // 4. Bulk Multi-Select Mode
       let bulkMode = false;
       const picked = new Set();
       const selBtn = document.getElementById('btn-bulk-select');
       const bar = document.getElementById('bulk-action-bar');
       const cntLbl = document.getElementById('bulk-count-lbl');
+
       function syncBulkUI() {
         document.body.classList.toggle('bulk-select-mode', bulkMode);
         if (selBtn) selBtn.classList.toggle('active', bulkMode);
-        if (bar) { bar.classList.toggle('open', bulkMode); bar.setAttribute('aria-hidden', String(!bulkMode)); }
+        if (bar) {
+          bar.classList.toggle('open', bulkMode);
+          bar.setAttribute('aria-hidden', String(!bulkMode));
+        }
         if (cntLbl) cntLbl.textContent = picked.size + ' sel';
-        document.querySelectorAll('#vehicle-list [data-edit-id]').forEach(el => el.classList.toggle('bulk-picked', picked.has(el.getAttribute('data-edit-id'))));
+        document.querySelectorAll('#vehicle-list [data-edit-id]').forEach(el => {
+          el.classList.toggle('bulk-picked', picked.has(el.getAttribute('data-edit-id')));
+        });
       }
-      function exitBulk() { bulkMode = false; picked.clear(); syncBulkUI(); }
-      if (selBtn) selBtn.addEventListener('click', () => { bulkMode = !bulkMode; if (!bulkMode) picked.clear(); syncBulkUI(); });
+      function exitBulk() {
+        bulkMode = false;
+        picked.clear();
+        syncBulkUI();
+      }
+      if (selBtn) {
+        selBtn.addEventListener('click', () => {
+          bulkMode = !bulkMode;
+          if (!bulkMode) picked.clear();
+          syncBulkUI();
+        });
+      }
       const doneBtn = document.getElementById('bulk-btn-done');
       if (doneBtn) doneBtn.addEventListener('click', exitBulk);
+
+      // Intercept clicks on cards inside #vehicle-list when bulkMode is ON
       document.addEventListener('click', (e) => {
         if (!bulkMode) return;
         const card = e.target.closest('#vehicle-list [data-edit-id]');
         if (!card) return;
-        e.preventDefault(); e.stopImmediatePropagation();
+        e.preventDefault();
+        e.stopImmediatePropagation();
         const id = card.getAttribute('data-edit-id');
-        if (picked.has(id)) picked.delete(id); else picked.add(id);
+        if (picked.has(id)) picked.delete(id);
+        else picked.add(id);
         syncBulkUI();
       }, true);
+
       const allBtn = document.getElementById('bulk-btn-all');
-      if (allBtn) allBtn.addEventListener('click', () => {
-        const visible = Array.from(document.querySelectorAll('#vehicle-list [data-edit-id]')).map(el => el.getAttribute('data-edit-id'));
-        if (visible.length > 0 && visible.every(id => picked.has(id))) picked.clear(); else visible.forEach(id => picked.add(id));
-        syncBulkUI();
-      });
-      const srcBtn = document.getElementById('bulk-btn-source');
-      if (srcBtn) srcBtn.addEventListener('click', () => {
-        if (!picked.size || typeof state === 'undefined') return;
-        const src = prompt('Set "Bought From" for ' + picked.size + ' vehicle(s) (e.g. Manheim, ADESA, OVE, ACV):');
-        if (src === null) return;
-        state.vehicles.forEach(v => { if (picked.has(v.id)) { v.boughtFrom = src.trim(); v.updatedAt = new Date().toISOString(); } });
-        if (typeof saveVehicles === 'function') saveVehicles();
-        if (typeof render === 'function') render();
-        if (typeof showToast === 'function') showToast('Updated ' + picked.size + ' vehicle(s)');
-        exitBulk();
-      });
-      const csvBtn = document.getElementById('bulk-btn-csv');
-      if (csvBtn) csvBtn.addEventListener('click', () => {
-        if (!picked.size || typeof state === 'undefined') return;
-        const chosen = state.vehicles.filter(v => picked.has(v.id));
-        const rows = [['Date','Vehicle','VIN','Mileage','Engine','Drive','Bought From','Price','Cost','Sell','Profit']];
-        chosen.forEach(v => {
-          const pr = (typeof getProfit === 'function') ? getProfit(v) : (Number(v.sell||0)-Number(v.price||0)-Number(v.cost||0));
-          rows.push([v.date||'', v.vehicle||'', v.vin||'', v.mileage||'', v.engine||'', v.drive||'', v.boughtFrom||'', v.price||0, v.cost||0, v.sell||0, pr.toFixed(2)]);
+      if (allBtn) {
+        allBtn.addEventListener('click', () => {
+          const visible = Array.from(document.querySelectorAll('#vehicle-list [data-edit-id]')).map(el => el.getAttribute('data-edit-id'));
+          const allPicked = visible.length > 0 && visible.every(id => picked.has(id));
+          if (allPicked) picked.clear();
+          else visible.forEach(id => picked.add(id));
+          syncBulkUI();
         });
-        const csv = rows.map(r => r.map(x => '"' + String(x).replace(/"/g,'""') + '"').join(',')).join('\n');
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-        a.download = 'selected-vehicles.csv';
-        a.click();
-        if (typeof showToast === 'function') showToast('Exported ' + chosen.length + ' vehicle(s)');
-      });
+      }
+
+      const srcBtn = document.getElementById('bulk-btn-source');
+      if (srcBtn) {
+        srcBtn.addEventListener('click', () => {
+          if (!picked.size || typeof state === 'undefined') return;
+          const src = prompt('Set "Bought From" for ' + picked.size + ' vehicle(s) (e.g. Manheim, ADESA, OVE, ACV):');
+          if (src === null) return;
+          const clean = src.trim();
+          state.vehicles.forEach(v => {
+            if (picked.has(v.id)) {
+              v.boughtFrom = clean;
+              v.updatedAt = new Date().toISOString();
+            }
+          });
+          if (typeof saveVehicles === 'function') saveVehicles();
+          if (typeof render === 'function') render();
+          if (typeof showToast === 'function') showToast('Updated ' + picked.size + ' vehicle(s)');
+          exitBulk();
+        });
+      }
+
+      const csvBtn = document.getElementById('bulk-btn-csv');
+      if (csvBtn) {
+        csvBtn.addEventListener('click', () => {
+          if (!picked.size || typeof state === 'undefined') return;
+          const chosen = state.vehicles.filter(v => picked.has(v.id));
+          const rows = [['Date','Vehicle','VIN','Mileage','Engine','Drive','Bought From','Price','Cost','Sell','Profit']];
+          chosen.forEach(v => {
+            const pr = (typeof getProfit === 'function') ? getProfit(v) : (Number(v.sell||0)-Number(v.price||0)-Number(v.cost||0));
+            rows.push([v.date||'', v.vehicle||'', v.vin||'', v.mileage||'', v.engine||'', v.drive||'', v.boughtFrom||'', v.price||0, v.cost||0, v.sell||0, pr.toFixed(2)]);
+          });
+          const csv = rows.map(r => r.map(x => '"' + String(x).replace(/"/g,'""') + '"').join(',')).join('\n');
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'selected-vehicles.csv';
+          a.click();
+          if (typeof showToast === 'function') showToast('Exported ' + chosen.length + ' vehicle(s)');
+        });
+      }
+
       const delBtn = document.getElementById('bulk-btn-del');
-      if (delBtn) delBtn.addEventListener('click', () => {
-        if (!picked.size || typeof state === 'undefined') return;
-        if (!confirm('Delete ' + picked.size + ' selected vehicle(s)?')) return;
-        const snapBtn = document.getElementById('btn-snap-now');
-        if (snapBtn) snapBtn.click();
-        state.vehicles = state.vehicles.filter(v => !picked.has(v.id));
-        if (typeof saveVehicles === 'function') saveVehicles();
-        if (typeof render === 'function') render();
-        if (typeof showToast === 'function') showToast('Deleted ' + picked.size + ' vehicle(s)');
-        exitBulk();
-      });
+      if (delBtn) {
+        delBtn.addEventListener('click', () => {
+          if (!picked.size || typeof state === 'undefined') return;
+          if (!confirm('Delete ' + picked.size + ' selected vehicle(s)?')) return;
+          const snapBtn = document.getElementById('btn-snap-now');
+          if (snapBtn) snapBtn.click();
+          state.vehicles = state.vehicles.filter(v => !picked.has(v.id));
+          if (typeof saveVehicles === 'function') saveVehicles();
+          if (typeof render === 'function') render();
+          if (typeof showToast === 'function') showToast('Deleted ' + picked.size + ' vehicle(s)');
+          exitBulk();
+        });
+      }
+
       const vl = document.getElementById('vehicle-list');
-      if (vl) new MutationObserver(() => { paintStatusEdges(); if (bulkMode) syncBulkUI(); }).observe(vl, { childList: true });
+      if (vl) {
+        const obs = new MutationObserver(() => {
+          paintStatusEdges();
+          if (bulkMode) syncBulkUI();
+        });
+        obs.observe(vl, { childList: true });
+      }
       paintStatusEdges();
     })();
   </script>
@@ -18471,13 +18582,13 @@ html.dark nav.bottom-nav .tab-btn {
   color: #94A3B8 !important;
 }
 nav.bottom-nav .tab-btn.active {
-  background: #B5893D !important;
+  background: #1D4ED8 !important;
   color: #FFFFFF !important;
   font-weight: 700 !important;
-  box-shadow: 0 4px 12px rgba(181, 137, 61, 0.14) !important;
+  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.12) !important;
 }
 html.dark nav.bottom-nav .tab-btn.active {
-  background: #C8A45D !important;
+  background: #3B82F6 !important;
   color: #FFFFFF !important;
 }
 nav.bottom-nav .tab-btn.active svg {
@@ -18508,7 +18619,7 @@ body {
   background: rgba(255, 255, 255, 0.90) !important;
   backdrop-filter: blur(20px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-  border: 1px solid rgba(181, 137, 61, 0.28) !important;
+  border: 1px solid rgba(29, 78, 216, 0.25) !important;
   box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16) !important;
   font-size: 12px !important;
   font-weight: 700 !important;
@@ -18527,10 +18638,10 @@ html.dark #v114-sticky-pill {
   opacity: 1 !important;
 }
 #v114-sticky-pill .v114-sp-accent {
-  color: #B5893D !important;
+  color: #1D4ED8 !important;
 }
 html.dark #v114-sticky-pill .v114-sp-accent {
-  color: #C8A45D !important;
+  color: #3B82F6 !important;
 }
 #v114-sticky-pill .v114-sp-green {
   color: #059669 !important;
@@ -19334,14 +19445,14 @@ html.dark .v120-exp-chip {
   left: 0;
   right: 0;
   height: 4px;
-  background: #B5893D;
+  background: #1D4ED8;
 }
 html.dark #v120-notes-card {
   background: #111827;
   border-color: rgba(148, 163, 184, 0.18);
 }
 html.dark #v120-notes-card::before {
-  background: #C8A45D;
+  background: #3B82F6;
 }
 .v120-notes-head {
   display: flex;
@@ -19366,10 +19477,10 @@ html.dark .v120-notes-title {
   color: #64748B;
 }
 .v120-notes-status.has-note {
-  color: #B5893D;
+  color: #1D4ED8;
 }
 html.dark .v120-notes-status.has-note {
-  color: #C8A45D;
+  color: #3B82F6;
 }
 #field-notes {
   width: 100%;
@@ -19387,7 +19498,7 @@ html.dark .v120-notes-status.has-note {
   outline: none;
 }
 #field-notes:focus {
-  border-color: #B5893D;
+  border-color: #1D4ED8;
   background: #FFFFFF;
 }
 html.dark #field-notes {
@@ -20619,7 +20730,7 @@ body.v138-priv-on #v114-sticky-pill .v114-sp-green {
 </style>
 <script id="v138-real-privacy-fix-js">
 (function initV138RealPrivacy() {
-  const PKEY = 'shine_auto_privacy_v1';
+  const PKEY = 'cross_country_privacy_v1';
   function isRealPrivacyOn() {
     try {
       if (localStorage.getItem(PKEY) === '1') return true;
@@ -20719,7 +20830,7 @@ body.v138-priv-on #v114-sticky-pill .v114-sp-green {
     <div class="ds-card" style="background:var(--card,#fff);color:var(--text,#0F172A);border-radius:18px;padding:18px;width:min(420px,92vw);max-height:86vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,0.35);">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px;">
         <div style="min-width:0;">
-          <div id="ds-brand" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);">Shine Auto Brokers</div>
+          <div id="ds-brand" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);">Cross Country</div>
           <h3 id="ds-vehicle" style="margin:2px 0 0;font-size:18px;font-weight:700;line-height:1.25;">Vehicle</h3>
           <p id="ds-meta" style="margin:3px 0 0;font-size:12.5px;color:var(--text-secondary,#64748B);"></p>
         </div>
@@ -20759,7 +20870,7 @@ body.v138-priv-on #v114-sticky-pill .v114-sp-green {
     const yourShare = splitPct > 0 ? profit * (splitPct / 100) : profit;
     const stock = (typeof getStockNumber === 'function') ? getStockNumber(v.vin) : (v.vin ? String(v.vin).slice(-8) : '');
 
-    document.getElementById('ds-brand').textContent = 'Shine Auto Brokers';
+    document.getElementById('ds-brand').textContent = 'Cross Country';
     document.getElementById('ds-vehicle').textContent = v.vehicle || 'Vehicle';
     document.getElementById('ds-meta').textContent = [v.date, stock ? 'Stock# ' + stock : '', v.boughtFrom ? 'From ' + v.boughtFrom : ''].filter(Boolean).join(' · ');
 
@@ -20781,7 +20892,7 @@ body.v138-priv-on #v114-sticky-pill .v114-sp-green {
       (splitPct > 0 && sell > 0 ? '<div class="ds-line"><span>Your Share (' + splitPct + '%)</span><span class="tabular" style="font-weight:700;color:' + pc + ';">' + money(yourShare) + '</span></div>' : '');
 
     lastSummary = [
-      'Shine Auto Brokers — Deal Sheet',
+      'Cross Country — Deal Sheet',
       (v.vehicle || 'Vehicle') + (stock ? ' (Stock# ' + stock + ')' : ''),
       v.vin ? 'VIN: ' + v.vin : '',
       v.boughtFrom ? 'Bought From: ' + v.boughtFrom : '',
@@ -22630,5 +22741,1426 @@ html.dark[data-palette] #tab-inventory #v86-inv-summary.v145-summary-card {
   display: none !important;
 }
 </style>
+
+<style id="v152-seamless-header">
+/* v152: Remove hard seam under .header so atmospheric wash flows smoothly from top edge */
+html:not(.dark) .header,
+html.dark:not(.amoled) .header,
+html.dark .header,
+.header {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+</style>
+
+<style id="v153-alert-tiles-and-sold-roi">
+/* ==========================================================
+   v153 — 1) Light pastel Alert & Aging cards on Totals (light mode)
+             + refined dark cards in dark mode
+          2) Compact ROI/margin pill on SOLD vehicles ONLY
+             (fully hidden when Privacy Mode v138-priv-on is active)
+   ========================================================== */
+
+/* 1) Totals Alert & Aging tiles — soft amber & coral in light mode */
+html:not(.dark) .totals-alert-tile.amber,
+html:not(.dark) #tot-tile-notitle {
+  background: linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%) !important;
+  border: 1px solid rgba(217, 119, 6, 0.28) !important;
+  box-shadow: 0 4px 14px rgba(217, 119, 6, 0.08) !important;
+}
+html:not(.dark) .totals-alert-tile.amber .tat-icon,
+html:not(.dark) #tot-tile-notitle .tat-icon {
+  background: rgba(245, 158, 11, 0.20) !important;
+  color: #B45309 !important;
+  border-radius: 12px !important;
+}
+html:not(.dark) .totals-alert-tile.amber .tat-num,
+html:not(.dark) #tot-tile-notitle .tat-num {
+  color: #0F172A !important;
+  font-weight: 800 !important;
+}
+html:not(.dark) .totals-alert-tile.amber .tat-sub,
+html:not(.dark) #tot-tile-notitle .tat-sub {
+  color: #B45309 !important;
+  font-weight: 600 !important;
+}
+
+html:not(.dark) .totals-alert-tile.red,
+html:not(.dark) #tot-tile-aging {
+  background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%) !important;
+  border: 1px solid rgba(220, 38, 38, 0.24) !important;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.08) !important;
+}
+html:not(.dark) .totals-alert-tile.red .tat-icon,
+html:not(.dark) #tot-tile-aging .tat-icon {
+  background: rgba(239, 68, 68, 0.16) !important;
+  color: #B91C1C !important;
+  border-radius: 12px !important;
+}
+html:not(.dark) .totals-alert-tile.red .tat-num,
+html:not(.dark) #tot-tile-aging .tat-num {
+  color: #0F172A !important;
+  font-weight: 800 !important;
+}
+html:not(.dark) .totals-alert-tile.red .tat-sub,
+html:not(.dark) #tot-tile-aging .tat-sub {
+  color: #B91C1C !important;
+  font-weight: 600 !important;
+}
+
+/* Crisp dark mode matching alert tiles */
+html.dark .totals-alert-tile.amber,
+html.dark #tot-tile-notitle {
+  background: linear-gradient(135deg, rgba(120, 53, 15, 0.42) 0%, rgba(17, 24, 39, 0.96) 100%) !important;
+  border: 1px solid rgba(251, 191, 36, 0.28) !important;
+}
+html.dark .totals-alert-tile.red,
+html.dark #tot-tile-aging {
+  background: linear-gradient(135deg, rgba(127, 29, 29, 0.40) 0%, rgba(17, 24, 39, 0.96) 100%) !important;
+  border: 1px solid rgba(248, 113, 113, 0.28) !important;
+}
+
+/* 2) Compact ROI/margin pill — SOLD vehicles only */
+.v153-sold-roi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.v153-sold-roi-pill.pos {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.30);
+}
+html.dark .v153-sold-roi-pill.pos {
+  background: rgba(16, 185, 129, 0.20);
+  color: #34D399;
+  border-color: rgba(52, 211, 153, 0.34);
+}
+.v153-sold-roi-pill.neg {
+  background: rgba(239, 68, 68, 0.13);
+  color: #B91C1C;
+  border: 1px solid rgba(239, 68, 68, 0.28);
+}
+html.dark .v153-sold-roi-pill.neg {
+  background: rgba(239, 68, 68, 0.20);
+  color: #F87171;
+  border-color: rgba(248, 113, 113, 0.34);
+}
+/* Respect Privacy Mode (matches #v86-sum-roi behavior in v138) */
+body.v138-priv-on .v153-sold-roi-pill,
+body.privacy-blur .v153-sold-roi-pill {
+  display: none !important;
+}
+</style>
+<script id="v153-sold-roi-js">
+(function() {
+  function fmtShortUsd(n) {
+    const abs = Math.abs(Math.round(n));
+    return (n < 0 ? '-$' : '+$') + abs.toLocaleString('en-US');
+  }
+
+  function calcAllIn(v) {
+    const buy = Number(v.price || v.purchasePrice || 0) || 0;
+    let extra = 0;
+    if (typeof vehCosts === 'function') {
+      extra = Number(vehCosts(v)) || 0;
+    } else if (Array.isArray(v.costs)) {
+      extra = v.costs.reduce((s, c) => s + (Number(c && c.amount) || 0), 0);
+    }
+    return buy + extra;
+  }
+
+  function applySoldRoiPills() {
+    const vehs = (typeof state !== 'undefined' && Array.isArray(state.vehicles)) ? state.vehicles : [];
+    const byId = {};
+    vehs.forEach(v => { if (v && v.id) byId[v.id] = v; });
+
+    document.querySelectorAll('#tab-inventory .vehicle-card.v115-rendered').forEach(card => {
+      const footer = card.querySelector('.v115-footer');
+      if (!footer) return;
+      const existing = footer.querySelector('.v153-sold-roi-pill');
+      const vid = card.getAttribute('data-edit-id');
+      const v = vid ? byId[vid] : null;
+      const sell = v ? (Number(v.sell) || 0) : 0;
+
+      // ONLY show on Sold vehicles (sell > 0)
+      if (!v || sell <= 0) {
+        if (existing) existing.remove();
+        return;
+      }
+
+      const allIn = calcAllIn(v);
+      const profit = (typeof getProfit === 'function') ? Number(getProfit(v)) : (sell - allIn);
+      const roi = allIn > 0 ? ((profit / allIn) * 100) : 0;
+      const isPos = profit >= 0;
+      const txt = fmtShortUsd(profit) + ' · ' + (roi >= 0 ? '+' : '') + roi.toFixed(1) + '%';
+
+      let pill = existing;
+      if (!pill) {
+        pill = document.createElement('span');
+        pill.className = 'v153-sold-roi-pill';
+        footer.appendChild(pill);
+      }
+      pill.classList.toggle('pos', isPos);
+      pill.classList.toggle('neg', !isPos);
+      if (pill.textContent !== txt) pill.textContent = txt;
+    });
+  }
+
+  if (typeof window.renderInventory === 'function' && !window.__v153Wrapped) {
+    window.__v153Wrapped = true;
+    const _orig = window.renderInventory;
+    window.renderInventory = function() {
+      const res = _orig.apply(this, arguments);
+      setTimeout(applySoldRoiPills, 0);
+      return res;
+    };
+  }
+
+  function boot() {
+    applySoldRoiPills();
+    const list = document.getElementById('vehicle-list');
+    if (list) {
+      new MutationObserver(applySoldRoiPills).observe(list, { childList: true, subtree: true });
+    }
+    setTimeout(applySoldRoiPills, 180);
+    setTimeout(applySoldRoiPills, 550);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+
+<style id="v154-title-sell-breakdown">
+/* ==========================================================
+   v154 — 1) One-tap Title toggle on Inventory cards
+          3) Quick "Mark as Sold" bottom sheet
+          4) Expense Breakdown card in Totals (Privacy Mode safe)
+   ========================================================== */
+
+/* 1) Tappable Missing Title pill on Inventory cards */
+#tab-inventory .v115-notitle {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  padding: 1px 7px !important;
+  margin-left: 3px !important;
+  border-radius: 999px !important;
+  background: rgba(239, 68, 68, 0.12) !important;
+  border: 1px solid rgba(239, 68, 68, 0.28) !important;
+  color: #DC2626 !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  transition: transform 0.12s ease, background 0.15s ease !important;
+}
+html.dark #tab-inventory .v115-notitle {
+  background: rgba(239, 68, 68, 0.20) !important;
+  border-color: rgba(248, 113, 113, 0.34) !important;
+  color: #FCA5A5 !important;
+}
+#tab-inventory .v115-notitle:active {
+  transform: scale(0.95);
+}
+
+/* 3) Compact Mark Sold trigger button in In-Stock card footer */
+.v154-mark-sold-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+.v154-mark-sold-btn:active {
+  transform: scale(0.95);
+}
+
+/* Mark as Sold Bottom Sheet Modal */
+#v154-sell-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+#v154-sell-modal.open {
+  display: flex;
+}
+.v154-sell-sheet {
+  width: 100%;
+  max-width: 520px;
+  background: #FFFFFF;
+  color: #0F172A;
+  border-radius: 24px 24px 0 0;
+  padding: 10px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -10px 40px rgba(15, 23, 42, 0.22);
+  animation: v154SheetUp 0.18s ease-out;
+  box-sizing: border-box;
+}
+html.dark .v154-sell-sheet {
+  background: #141D2F;
+  color: #F8FAFC;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+}
+@keyframes v154SheetUp {
+  from { transform: translateY(28px); opacity: 0.7; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.v154-sell-grab {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.45);
+  margin: 0 auto 12px;
+}
+.v154-sell-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.v154-sell-title {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.v154-sell-sub {
+  font-size: 12.5px;
+  color: #64748B;
+  margin-top: 2px;
+}
+html.dark .v154-sell-sub { color: #94A3B8; }
+.v154-sell-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: none;
+  background: rgba(148, 163, 184, 0.16);
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.v154-sell-lbl {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #475569;
+  margin: 10px 0 5px;
+}
+html.dark .v154-sell-lbl { color: #CBD5E1; }
+.v154-sell-inp {
+  width: 100%;
+  height: 46px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(15, 23, 42, 0.12);
+  background: #F8FAFC;
+  color: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 0 14px;
+  box-sizing: border-box;
+  font-variant-numeric: tabular-nums;
+}
+html.dark .v154-sell-inp {
+  background: #0B1120;
+  border-color: rgba(148, 163, 184, 0.24);
+}
+.v154-sell-inp:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.v154-sell-preview {
+  margin: 14px 0;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(16, 185, 129, 0.11);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  color: #047857;
+}
+html.dark .v154-sell-preview {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34D399;
+}
+.v154-sell-preview.neg {
+  background: rgba(239, 68, 68, 0.10);
+  border-color: rgba(239, 68, 68, 0.26);
+  color: #B91C1C;
+}
+html.dark .v154-sell-preview.neg {
+  background: rgba(239, 68, 68, 0.18);
+  color: #F87171;
+}
+.v154-sell-preview.neutral {
+  background: rgba(148, 163, 184, 0.12);
+  border-color: rgba(148, 163, 184, 0.24);
+  color: #64748B;
+}
+.v154-sell-confirm {
+  width: 100%;
+  height: 48px;
+  border-radius: 14px;
+  border: none;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 15.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.v154-sell-confirm:active { transform: scale(0.985); }
+
+/* 4) Totals Expense Breakdown Card */
+#v154-exp-breakdown {
+  margin: 12px 0;
+  padding: 16px;
+  border-radius: 18px;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+html.dark #v154-exp-breakdown {
+  background: #141D2F;
+  border-color: rgba(148, 163, 184, 0.18);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.30);
+}
+.v154-eb-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+.v154-eb-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #0F172A;
+  letter-spacing: -0.02em;
+}
+html.dark .v154-eb-title { color: #F8FAFC; }
+.v154-eb-total {
+  font-size: 18px;
+  font-weight: 800;
+  color: #0F172A;
+  font-variant-numeric: tabular-nums;
+}
+html.dark .v154-eb-total { color: #FFFFFF; }
+.v154-eb-sub {
+  font-size: 12px;
+  color: #64748B;
+  margin-bottom: 12px;
+}
+html.dark .v154-eb-sub { color: #94A3B8; }
+.v154-eb-stack {
+  display: flex;
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  gap: 2px;
+  margin-bottom: 14px;
+  background: rgba(148, 163, 184, 0.16);
+}
+.v154-eb-seg {
+  height: 100%;
+  min-width: 4px;
+  transition: width 0.25s ease;
+}
+.v154-eb-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.v154-eb-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+.v154-eb-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-weight: 600;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html.dark .v154-eb-cat { color: #E2E8F0; }
+.v154-eb-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.v154-eb-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+  overflow: hidden;
+}
+.v154-eb-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+.v154-eb-amt {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: #0F172A;
+  text-align: right;
+  white-space: nowrap;
+}
+html.dark .v154-eb-amt { color: #F8FAFC; }
+.v154-eb-pct {
+  color: #64748B;
+  font-weight: 600;
+  font-size: 11.5px;
+  margin-left: 4px;
+}
+body.v138-priv-on .v154-eb-total,
+body.privacy-blur .v154-eb-total,
+body.v138-priv-on .v154-eb-val,
+body.privacy-blur .v154-eb-val {
+  filter: blur(6px);
+  user-select: none;
+}
+</style>
+<script id="v154-title-sell-breakdown-js">
+(function() {
+  let sellVid = null;
+
+  function showMiniToast(msg) {
+    if (typeof showToast === 'function') { try { showToast(msg); return; } catch (e) {} }
+    let t = document.getElementById('v154-toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'v154-toast';
+      t.style.cssText = 'position:fixed;bottom:92px;left:50%;transform:translateX(-50%);z-index:2000;background:#0F172A;color:#FFF;padding:8px 16px;border-radius:999px;font-size:13px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,0.28);pointer-events:none;transition:opacity 0.2s;';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.opacity = '1';
+    clearTimeout(t._tm);
+    t._tm = setTimeout(() => { t.style.opacity = '0'; }, 1800);
+  }
+
+  function calcAllIn(v) {
+    const buy = Number(v.price || v.purchasePrice || 0) || 0;
+    let extra = 0;
+    if (typeof vehCosts === 'function') extra = Number(vehCosts(v)) || 0;
+    else if (Array.isArray(v.costs)) extra = v.costs.reduce((s, c) => s + (Number(c && c.amount) || 0), 0);
+    return buy + extra;
+  }
+
+  function vehTitle(v) {
+    return (v.vehicle || [v.year, v.make, v.model].filter(Boolean).join(' ') || 'Vehicle').trim();
+  }
+
+  function todayIso() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  /* ===== FEATURE 1: One-tap Title toggle directly on Inventory cards ===== */
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('.v115-notitle');
+    if (!el) return;
+    const card = el.closest('.vehicle-card[data-edit-id]');
+    if (!card) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+
+    const vid = card.getAttribute('data-edit-id');
+    const vehs = (typeof state !== 'undefined' && Array.isArray(state.vehicles)) ? state.vehicles : [];
+    const v = vehs.find(x => x && x.id === vid);
+    if (!v) return;
+
+    v.chkTitle = !v.chkTitle;
+    v.updatedAt = new Date().toISOString();
+    if (typeof saveVehicles === 'function') saveVehicles();
+    if (typeof renderInventory === 'function') renderInventory();
+    if (typeof renderTotals === 'function') { try { renderTotals(); } catch (err) {} }
+    showMiniToast(v.chkTitle ? 'Title marked received ✓' : 'Marked Missing Title');
+  }, true);
+
+  /* ===== FEATURE 3: Quick "Mark as Sold" Bottom Sheet ===== */
+  function ensureSellModal() {
+    let m = document.getElementById('v154-sell-modal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'v154-sell-modal';
+    m.innerHTML =
+      '<div class="v154-sell-sheet" role="dialog" aria-modal="true" aria-label="Mark as Sold">' +
+        '<div class="v154-sell-grab"></div>' +
+        '<div class="v154-sell-head">' +
+          '<div><div class="v154-sell-title" id="v154-sell-title">Mark as Sold</div><div class="v154-sell-sub" id="v154-sell-sub"></div></div>' +
+          '<button type="button" class="v154-sell-close" id="v154-sell-close" aria-label="Close">×</button>' +
+        '</div>' +
+        '<label class="v154-sell-lbl" for="v154-sell-price">Sell Price ($)</label>' +
+        '<input id="v154-sell-price" class="v154-sell-inp" type="number" step="0.01" inputmode="decimal" placeholder="0.00" />' +
+        '<label class="v154-sell-lbl" for="v154-sell-date">Sold Date</label>' +
+        '<input id="v154-sell-date" class="v154-sell-inp" type="date" />' +
+        '<div id="v154-sell-preview" class="v154-sell-preview neutral">Enter a sell price to preview profit</div>' +
+        '<button type="button" id="v154-sell-confirm" class="v154-sell-confirm">Confirm Sale</button>' +
+      '</div>';
+    document.body.appendChild(m);
+
+    m.addEventListener('click', (e) => {
+      if (e.target === m) closeSellModal();
+    });
+    m.querySelector('#v154-sell-close').addEventListener('click', closeSellModal);
+    m.querySelector('#v154-sell-price').addEventListener('input', updateSellPreview);
+    m.querySelector('#v154-sell-confirm').addEventListener('click', confirmSale);
+    return m;
+  }
+
+  function closeSellModal() {
+    const m = document.getElementById('v154-sell-modal');
+    if (m) m.classList.remove('open');
+    sellVid = null;
+  }
+
+  function updateSellPreview() {
+    const pv = document.getElementById('v154-sell-preview');
+    const inp = document.getElementById('v154-sell-price');
+    if (!pv || !inp || !sellVid) return;
+    const vehs = (typeof state !== 'undefined' && Array.isArray(state.vehicles)) ? state.vehicles : [];
+    const v = vehs.find(x => x && x.id === sellVid);
+    if (!v) return;
+    const allIn = calcAllIn(v);
+    const sell = parseFloat(inp.value) || 0;
+    if (sell <= 0) {
+      pv.className = 'v154-sell-preview neutral';
+      pv.textContent = 'All-In: $' + Math.round(allIn).toLocaleString('en-US') + ' · Enter sell price';
+      return;
+    }
+    const profit = sell - allIn;
+    const roi = allIn > 0 ? (profit / allIn * 100) : 0;
+    pv.className = 'v154-sell-preview' + (profit < 0 ? ' neg' : '');
+    const sign = profit >= 0 ? '+$' : '-$';
+    pv.textContent = 'All-In: $' + Math.round(allIn).toLocaleString('en-US') +
+      ' · Profit: ' + sign + Math.abs(Math.round(profit)).toLocaleString('en-US') +
+      ' (' + (roi >= 0 ? '+' : '') + roi.toFixed(1) + '% ROI)';
+  }
+
+  function openSellModal(vid) {
+    const vehs = (typeof state !== 'undefined' && Array.isArray(state.vehicles)) ? state.vehicles : [];
+    const v = vehs.find(x => x && x.id === vid);
+    if (!v) return;
+    sellVid = vid;
+    const m = ensureSellModal();
+    m.querySelector('#v154-sell-title').textContent = 'Mark as Sold · ' + vehTitle(v);
+    const stk = (v.vin && v.vin.length >= 8) ? ('Stock# ' + v.vin.slice(-8)) : '';
+    m.querySelector('#v154-sell-sub').textContent = [stk, v.color || '', v.mileage ? (Number(v.mileage).toLocaleString('en-US') + ' mi') : ''].filter(Boolean).join(' · ');
+    m.querySelector('#v154-sell-price').value = (Number(v.sell) > 0) ? String(v.sell) : '';
+    m.querySelector('#v154-sell-date').value = v.soldDate || todayIso();
+    updateSellPreview();
+    m.classList.add('open');
+    setTimeout(() => { try { m.querySelector('#v154-sell-price').focus(); } catch (e) {} }, 120);
+  }
+
+  function confirmSale() {
+    if (!sellVid) return;
+    const inp = document.getElementById('v154-sell-price');
+    const dt = document.getElementById('v154-sell-date');
+    const sell = parseFloat(inp && inp.value) || 0;
+    if (sell <= 0) {
+      showMiniToast('Enter a valid sell price');
+      if (inp) inp.focus();
+      return;
+    }
+    const vehs = (typeof state !== 'undefined' && Array.isArray(state.vehicles)) ? state.vehicles : [];
+    const v = vehs.find(x => x && x.id === sellVid);
+    if (!v) return;
+    v.sell = sell;
+    v.soldDate = (dt && dt.value) ? dt.value : todayIso();
+    v.updatedAt = new Date().toISOString();
+    if (typeof saveVehicles === 'function') saveVehicles();
+    if (typeof renderInventory === 'function') renderInventory();
+    if (typeof renderTotals === 'function') { try { renderTotals(); } catch (err) {} }
+    closeSellModal();
+    showMiniToast('Sale saved ✓');
+  }
+
+  function injectMarkSoldButtons() {
+    const vehs = (typeof state !== 'undefined' && Array.isArray(state.vehicles)) ? state.vehicles : [];
+    const byId = {};
+    vehs.forEach(v => { if (v && v.id) byId[v.id] = v; });
+
+    document.querySelectorAll('#tab-inventory .vehicle-card.v115-rendered').forEach(card => {
+      const footer = card.querySelector('.v115-footer');
+      if (!footer) return;
+      const vid = card.getAttribute('data-edit-id');
+      const v = vid ? byId[vid] : null;
+      const existing = footer.querySelector('.v154-mark-sold-btn');
+      if (!v || Number(v.sell) > 0) {
+        if (existing) existing.remove();
+        return;
+      }
+      if (!existing) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'v154-mark-sold-btn';
+        btn.textContent = 'Mark Sold';
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          openSellModal(vid);
+        });
+        footer.appendChild(btn);
+      }
+    });
+  }
+
+  /* ===== FEATURE 4: Expense Breakdown Card in Totals ===== */
+  const CAT_COLORS = ['#2563EB', '#F59E0B', '#10B981', '#8B5CF6', '#EF4444', '#06B6D4', '#64748B'];
+
+  function normalizeCategory(raw) {
+    const s = String(raw || '').toLowerCase();
+    if (/auction|buyer fee|gate fee|psi|doc fee/.test(s)) return 'Auction Fees';
+    if (/transport|tow|ship|haul|delivery|carrier/.test(s)) return 'Transport';
+    if (/tire|wheel|brake|rotor|pad|align/.test(s)) return 'Tires & Brakes';
+    if (/detail|wash|clean|polish|tint|wax/.test(s)) return 'Detailing';
+    if (/inspect|emission|smog|title|reg|tag|dmv/.test(s)) return 'Title & Inspection';
+    if (/oil|filter|part|repair|labor|mech|brake|battery|belt|spark|engine|trans|glass|body|paint/.test(s)) return 'Parts & Repairs';
+    const trimmed = String(raw || '').trim();
+    return trimmed ? trimmed.slice(0, 22) : 'Other';
+  }
+
+  function renderExpenseBreakdown() {
+    const tab = document.getElementById('tab-totals');
+    if (!tab) return;
+    let card = document.getElementById('v154-exp-breakdown');
+    if (!card) {
+      card = document.createElement('div');
+      card.id = 'v154-exp-breakdown';
+      const anchor = tab.querySelector('.v86-chart-card') || tab.querySelector('#tot-tile-notitle')?.parentElement;
+      if (anchor && anchor.parentElement) {
+        anchor.insertAdjacentElement('afterend', card);
+      } else {
+        tab.appendChild(card);
+      }
+    }
+
+    const vehs = (typeof state !== 'undefined' && Array.isArray(state.vehicles)) ? state.vehicles : [];
+    const buckets = {};
+    let total = 0;
+    let count = 0;
+
+    vehs.forEach(v => {
+      const list = Array.isArray(v && v.costs) ? v.costs : [];
+      list.forEach(c => {
+        const amt = Number(c && c.amount) || 0;
+        if (amt <= 0) return;
+        const label = normalizeCategory(c.category || c.label || c.note || c.desc || c.name || 'Other');
+        buckets[label] = (buckets[label] || 0) + amt;
+        total += amt;
+        count++;
+      });
+    });
+
+    if (total <= 0) {
+      card.innerHTML =
+        '<div class="v154-eb-head"><div class="v154-eb-title">Expense Breakdown</div><div class="v154-eb-total">$0</div></div>' +
+        '<div class="v154-eb-sub" style="margin-bottom:0;">Add vehicle expenses to see where recon money goes across the lot.</div>';
+      return;
+    }
+
+    const rows = Object.entries(buckets).sort((a, b) => b[1] - a[1]);
+    const topRows = rows.slice(0, 6);
+    if (rows.length > 6) {
+      const rest = rows.slice(6).reduce((s, r) => s + r[1], 0);
+      topRows.push(['Other', rest]);
+    }
+
+    const stackHtml = topRows.map(([lbl, amt], i) => {
+      const pct = Math.max(2, (amt / total) * 100);
+      return '<div class="v154-eb-seg" style="width:' + pct.toFixed(1) + '%;background:' + CAT_COLORS[i % CAT_COLORS.length] + ';" title="' + lbl + '"></div>';
+    }).join('');
+
+    const rowsHtml = topRows.map(([lbl, amt], i) => {
+      const pct = (amt / total) * 100;
+      const col = CAT_COLORS[i % CAT_COLORS.length];
+      return '<div class="v154-eb-row">' +
+        '<span class="v154-eb-cat"><span class="v154-eb-dot" style="background:' + col + ';"></span>' + lbl + '</span>' +
+        '<div class="v154-eb-track"><div class="v154-eb-fill" style="width:' + pct.toFixed(1) + '%;background:' + col + ';"></div></div>' +
+        '<span class="v154-eb-amt"><span class="v154-eb-val">$' + Math.round(amt).toLocaleString('en-US') + '</span><span class="v154-eb-pct">' + Math.round(pct) + '%</span></span>' +
+      '</div>';
+    }).join('');
+
+    card.innerHTML =
+      '<div class="v154-eb-head">' +
+        '<div class="v154-eb-title">Expense Breakdown</div>' +
+        '<div class="v154-eb-total">$' + Math.round(total).toLocaleString('en-US') + '</div>' +
+      '</div>' +
+      '<div class="v154-eb-sub">' + count + ' expense' + (count === 1 ? '' : 's') + ' across ' + vehs.length + ' vehicle' + (vehs.length === 1 ? '' : 's') + '</div>' +
+      '<div class="v154-eb-stack">' + stackHtml + '</div>' +
+      '<div class="v154-eb-rows">' + rowsHtml + '</div>';
+  }
+
+  function refreshAll() {
+    injectMarkSoldButtons();
+    renderExpenseBreakdown();
+  }
+
+  if (typeof window.renderInventory === 'function' && !window.__v154InvWrapped) {
+    window.__v154InvWrapped = true;
+    const _o = window.renderInventory;
+    window.renderInventory = function() {
+      const r = _o.apply(this, arguments);
+      setTimeout(injectMarkSoldButtons, 0);
+      return r;
+    };
+  }
+  if (typeof window.renderTotals === 'function' && !window.__v154TotWrapped) {
+    window.__v154TotWrapped = true;
+    const _ot = window.renderTotals;
+    window.renderTotals = function() {
+      const r = _ot.apply(this, arguments);
+      setTimeout(renderExpenseBreakdown, 0);
+      return r;
+    };
+  }
+
+  function boot() {
+    refreshAll();
+    const list = document.getElementById('vehicle-list');
+    if (list) new MutationObserver(injectMarkSoldButtons).observe(list, { childList: true, subtree: true });
+    setTimeout(refreshAll, 200);
+    setTimeout(refreshAll, 600);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
+<style id="v155-style">
+/* Feature 3: One-tap Share in Deal Sheet */
+#deal-sheet-modal .v155-ds-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#ds-btn-share {
+  width: 100%;
+  height: 44px;
+  border-radius: 12px;
+  border: 0;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 14.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+#ds-btn-share:active { transform: scale(0.985); }
+#deal-sheet-modal .v155-ds-subrow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+body.v138-priv-on #deal-sheet-modal #ds-body .tabular,
+body.privacy-blur #deal-sheet-modal #ds-body .tabular {
+  filter: blur(6px);
+  user-select: none;
+}
+
+/* Feature 5: Quick + Expense button & bottom sheet */
+.v155-footer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.v155-quick-exp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.v155-quick-exp-btn:active { transform: scale(0.95); }
+html.dark .v155-quick-exp-btn {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+  color: #FFFFFF;
+}
+
+#v155-exp-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 99992;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+#v155-exp-modal.open { display: flex; }
+.v155-exp-sheet {
+  width: 100%;
+  max-width: 480px;
+  background: #FFFFFF;
+  color: #0F172A;
+  border-radius: 22px 22px 0 0;
+  padding: 12px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -10px 36px rgba(15, 23, 42, 0.22);
+  animation: v155SlideUp 0.2s cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+html.dark .v155-exp-sheet {
+  background: #141D2F;
+  color: #F8FAFC;
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+}
+@keyframes v155SlideUp {
+  from { transform: translateY(24px); opacity: 0.5; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.v155-exp-grab {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.45);
+  margin: 0 auto 12px;
+}
+.v155-exp-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.v155-exp-title {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.v155-exp-sub {
+  font-size: 12px;
+  color: #64748B;
+  margin-top: 2px;
+}
+html.dark .v155-exp-sub { color: #94A3B8; }
+.v155-exp-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(148, 163, 184, 0.18);
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.v155-exp-lbl {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748B;
+  margin: 0 0 6px;
+}
+html.dark .v155-exp-lbl { color: #94A3B8; }
+.v155-cat-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+.v155-cat-pill {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  background: rgba(148, 163, 184, 0.12);
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+html.dark .v155-cat-pill {
+  border-color: rgba(148, 163, 184, 0.22);
+  background: rgba(148, 163, 184, 0.12);
+  color: #E2E8F0;
+}
+.v155-cat-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+.v155-exp-inp {
+  width: 100%;
+  box-sizing: border-box;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: #F8FAFC;
+  color: #0F172A;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 0 12px;
+  margin-bottom: 12px;
+  outline: none;
+}
+html.dark .v155-exp-inp {
+  background: #0F172A;
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #F8FAFC;
+}
+.v155-exp-inp:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.v155-exp-save {
+  width: 100%;
+  height: 48px;
+  border-radius: 14px;
+  border: 0;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 15.5px;
+  font-weight: 800;
+  cursor: pointer;
+  margin-top: 2px;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.v155-exp-save:active { transform: scale(0.985); }
+.v155-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%) translateY(10px);
+  background: rgba(15, 23, 42, 0.92);
+  color: #FFFFFF;
+  padding: 9px 15px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  z-index: 99999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  white-space: nowrap;
+}
+.v155-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+<script id="v155-js">
+(function initV155() {
+  const APP_BRAND = 'Cross Country';
+  const CATS = ['Auction Fee', 'Transport', 'Parts', 'Tires', 'Detailing', 'Title', 'Other'];
+  let expVid = null;
+  let selectedCat = 'Transport';
+  let toastTimer = null;
+
+  function showToast(msg) {
+    let t = document.getElementById('v155-toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'v155-toast';
+      t.className = 'v155-toast';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function todayIso() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function pm(n) {
+    return (typeof parseMoney === 'function') ? parseMoney(n) : (parseFloat(String(n || '').replace(/[^0-9.\-]/g, '')) || 0);
+  }
+
+  function money(n) {
+    return (typeof formatUSD === 'function') ? formatUSD(n) : ('$' + (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+  }
+
+  function vehTitle(v) {
+    if (!v) return 'Vehicle';
+    return String(v.vehicle || [v.year, v.make, v.model].filter(Boolean).join(' ') || 'Vehicle').trim();
+  }
+
+  /* ===== FEATURE 3: One-tap Share in Deal Sheet ===== */
+  function buildDealSheetText() {
+    const idEl = document.getElementById('field-id');
+    const id = idEl ? idEl.value : '';
+    const vehs = (typeof state !== 'undefined' && Array.isArray(state.vehicles)) ? state.vehicles : [];
+    const v = vehs.find(x => x && x.id === id);
+    if (!v) {
+      const title = (document.getElementById('ds-vehicle')?.textContent || 'Deal Sheet').trim();
+      const body = (document.getElementById('ds-body')?.innerText || '').trim();
+      return APP_BRAND + ' — Deal Sheet\n' + title + (body ? '\n' + body : '');
+    }
+    const price = pm(v.price);
+    const cost = pm(v.cost);
+    const sell = pm(v.sell);
+    const totalIn = price + cost;
+    const profit = sell > 0 ? (sell - totalIn) : 0;
+    const roi = (sell > 0 && totalIn > 0) ? (profit / totalIn * 100) : 0;
+    const splitPct = Number(v.partnerSplit || 0);
+    const yourShare = splitPct > 0 ? profit * (splitPct / 100) : profit;
+    const stock = (typeof getStockNumber === 'function') ? getStockNumber(v.vin) : (v.vin ? String(v.vin).slice(-8) : '');
+    const costsArr = Array.isArray(v.costs) ? v.costs.filter(c => pm(c.amount) > 0) : [];
+    return [
+      APP_BRAND + ' — Deal Sheet',
+      vehTitle(v) + (stock ? ' (Stock# ' + stock + ')' : ''),
+      v.vin ? 'VIN: ' + v.vin : '',
+      v.mileage ? 'Mileage: ' + Number(v.mileage).toLocaleString('en-US') + ' mi' : '',
+      v.boughtFrom ? 'Bought From: ' + v.boughtFrom : '',
+      'Purchase: ' + money(price),
+      'Expenses: ' + money(cost),
+      ...costsArr.map(c => '  • ' + (c.label || c.category || 'Expense') + ': ' + money(c.amount)),
+      'All-In Total: ' + money(totalIn),
+      'Sell Price: ' + (sell > 0 ? money(sell) : 'Pending'),
+      sell > 0 ? ('Net Profit: ' + money(profit) + (totalIn > 0 ? ' (' + (roi >= 0 ? '+' : '') + roi.toFixed(1) + '% ROI)' : '')) : '',
+      (splitPct > 0 && sell > 0) ? ('Your Share (' + splitPct + '%): ' + money(yourShare)) : ''
+    ].filter(Boolean).join('\n');
+  }
+
+  function copyTextFallback(text, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(okMsg || 'Deal Sheet copied ✓')).catch(() => legacyCopy(text, okMsg));
+    } else {
+      legacyCopy(text, okMsg);
+    }
+  }
+
+  function legacyCopy(text, okMsg) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(okMsg || 'Deal Sheet copied ✓');
+    } catch (e) {
+      showToast('Unable to copy');
+    }
+  }
+
+  function upgradeDealSheetButtons() {
+    const modal = document.getElementById('deal-sheet-modal');
+    if (!modal || modal.dataset.v155Upgraded === '1') return;
+    const copyBtn = modal.querySelector('#ds-btn-copy');
+    const printBtn = modal.querySelector('#ds-btn-print');
+    if (!copyBtn || !printBtn) return;
+    const row = copyBtn.parentElement;
+    if (!row) return;
+
+    modal.dataset.v155Upgraded = '1';
+    row.className = 'ds-no-print v155-ds-actions';
+    row.removeAttribute('style');
+
+    const shareBtn = document.createElement('button');
+    shareBtn.id = 'ds-btn-share';
+    shareBtn.type = 'button';
+    shareBtn.className = 'tap';
+    shareBtn.innerHTML =
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>' +
+        '<polyline points="16 6 12 2 8 6"/>' +
+        '<line x1="12" y1="2" x2="12" y2="15"/>' +
+      '</svg>' +
+      '<span>Share Deal Sheet</span>';
+
+    shareBtn.addEventListener('click', async () => {
+      const text = buildDealSheetText();
+      const title = (document.getElementById('ds-vehicle')?.textContent || (APP_BRAND + ' Deal Sheet')).trim();
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      copyTextFallback(text, 'Deal Sheet copied to share ✓');
+    });
+
+    const subrow = document.createElement('div');
+    subrow.className = 'v155-ds-subrow';
+    copyBtn.textContent = 'Copy Text';
+    printBtn.style.background = 'var(--fill, rgba(148,163,184,0.14))';
+    printBtn.style.color = 'var(--text, #0F172A)';
+    printBtn.style.border = '1px solid var(--border, rgba(148,163,184,0.3))';
+
+    subrow.appendChild(copyBtn);
+    subrow.appendChild(printBtn);
+    row.innerHTML = '';
+    row.appendChild(shareBtn);
+    row.appendChild(subrow);
+  }
+
+  /* ===== FEATURE 5: Quick + Expense Sheet ===== */
+  function ensureExpModal() {
+    let m = document.getElementById('v155-exp-modal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'v155-exp-modal';
+    m.setAttribute('role', 'dialog');
+    m.setAttribute('aria-modal', 'true');
+    m.setAttribute('aria-label', 'Quick Add Expense');
+
+    const pills = CATS.map(c =>
+      '<button type="button" class="v155-cat-pill' + (c === selectedCat ? ' active' : '') + '" data-cat="' + c + '">' + c + '</button>'
+    ).join('');
+
+    m.innerHTML =
+      '<div class="v155-exp-sheet">' +
+        '<div class="v155-exp-grab"></div>' +
+        '<div class="v155-exp-head">' +
+          '<div><div class="v155-exp-title" id="v155-exp-title">Quick Expense</div><div class="v155-exp-sub" id="v155-exp-sub"></div></div>' +
+          '<button type="button" class="v155-exp-close" id="v155-exp-close" aria-label="Close">&times;</button>' +
+        '</div>' +
+        '<span class="v155-exp-lbl">Category</span>' +
+        '<div class="v155-cat-grid" id="v155-cat-grid">' + pills + '</div>' +
+        '<label class="v155-exp-lbl" for="v155-exp-amt">Amount ($)</label>' +
+        '<input id="v155-exp-amt" class="v155-exp-inp" type="number" inputmode="decimal" step="0.01" min="0" placeholder="150">' +
+        '<label class="v155-exp-lbl" for="v155-exp-note">Note (optional)</label>' +
+        '<input id="v155-exp-note" class="v155-exp-inp" type="text" maxlength="80" placeholder="e.g. Tow from auction">' +
+        '<button type="button" class="v155-exp-save" id="v155-exp-save">Add Expense</button>' +
+      '</div>';
+
+    document.body.appendChild(m);
+
+    m.addEventListener('click', (e) => {
+      if (e.target === m) closeExpModal();
+    });
+    m.querySelector('#v155-exp-close').addEventListener('click', closeExpModal);
+    m.querySelector('#v155-cat-grid').addEventListener('click', (e) => {
+      const b = e.target.closest('.v155-cat-pill');
+      if (!b) return;
+      selectedCat = b.getAttribute('data-cat') || 'Other';
+      m.querySelectorAll('.v155-cat-pill').forEach(p => p.classList.toggle('active', p === b));
+    });
+    const amtInp = m.querySelector('#v155-exp-amt');
+    amtInp.addEventListener('input', updateSaveLabel);
+    amtInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveQuickExpense(); });
+    m.querySelector('#v155-exp-note').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveQuickExpense(); });
+    m.querySelector('#v155-exp-save').addEventListener('click', saveQuickExpense);
+    return m;
+  }
+
+  function updateSaveLabel() {
+    const btn = document.getElementById('v155-exp-save');
+    const inp = document.getElementById('v155-exp-amt');
+    if (!btn || !inp) return;
+    const amt = parseFloat(inp.value) || 0;
+    if (amt > 0) {
+      const disp = Number.isInteger(amt) ? ('$' + amt.toLocaleString('en-US')) : ('$' + amt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+      btn.textContent = 'Add ' + disp + ' Expense';
+    } else {
+      btn.textContent = 'Add Expense';
+    }
+  }
+
+  function openExpModal(vid) {
+    const vehs = (typeof state !== 'undefined' && Array.isArray(state.vehicles)) ? state.vehicles : [];
+    const v = vehs.find(x => x && x.id === vid);
+    if (!v) return;
+    expVid = vid;
+    const m = ensureExpModal();
+    m.querySelector('#v155-exp-title').textContent = 'Quick Expense · ' + vehTitle(v);
+    const stk = (v.vin && v.vin.length >= 8) ? ('Stock# ' + v.vin.slice(-8)) : '';
+    const curCost = pm(v.cost);
+    m.querySelector('#v155-exp-sub').textContent = [stk, 'Current expenses: ' + money(curCost)].filter(Boolean).join(' · ');
+    m.querySelector('#v155-exp-amt').value = '';
+    m.querySelector('#v155-exp-note').value = '';
+    updateSaveLabel();
+    m.classList.add('open');
+    setTimeout(() => { try { m.querySelector('#v155-exp-amt').focus(); } catch (e) {} }, 120);
+  }
+
+  function closeExpModal() {
+    const m = document.getElementById('v155-exp-modal');
+    if (m) m.classList.remove('open');
+    expVid = null;
+  }
+
+  function saveQuickExpense() {
+    if (!expVid) return;
+    const amtInp = document.getElementById('v155-exp-amt');
+    const noteInp = document.getElementById('v155-exp-note');
+    const amt = parseFloat(amtInp && amtInp.value) || 0;
+    if (amt <= 0) {
+      showToast('Enter an expense amount');
+      if (amtInp) amtInp.focus();
+      return;
+    }
+    const vehs = (typeof state !== 'undefined' && Array.isArray(state.vehicles)) ? state.vehicles : [];
+    const v = vehs.find(x => x && x.id === expVid);
+    if (!v) return;
+
+    const note = (noteInp && noteInp.value ? noteInp.value : '').trim();
+    const label = note ? (selectedCat + ' — ' + note) : selectedCat;
+    if (!Array.isArray(v.costs)) v.costs = [];
+    v.costs.push({
+      id: 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      label: label,
+      category: selectedCat,
+      note: note,
+      amount: Math.round(amt * 100) / 100,
+      date: todayIso()
+    });
+    v.cost = Math.round(v.costs.reduce((s, c) => s + Math.max(0, pm(c && c.amount)), 0) * 100) / 100;
+    v.updatedAt = new Date().toISOString();
+
+    if (typeof saveVehicles === 'function') saveVehicles();
+    if (typeof renderInventory === 'function') renderInventory();
+    if (typeof renderTotals === 'function') { try { renderTotals(); } catch (err) {} }
+
+    const disp = Number.isInteger(amt) ? ('$' + amt.toLocaleString('en-US')) : ('$' + amt.toFixed(2));
+    closeExpModal();
+    showToast('Added ' + disp + ' ' + selectedCat + ' ✓');
+  }
+
+  function injectQuickExpButtons() {
+    const vehs = (typeof state !== 'undefined' && Array.isArray(state.vehicles)) ? state.vehicles : [];
+    const byId = {};
+    vehs.forEach(v => { if (v && v.id) byId[v.id] = v; });
+
+    document.querySelectorAll('#tab-inventory .vehicle-card.v115-rendered').forEach(card => {
+      const footer = card.querySelector('.v115-footer');
+      if (!footer) return;
+      const vid = card.getAttribute('data-edit-id');
+      if (!vid || !byId[vid]) return;
+
+      let wrap = footer.querySelector('.v155-footer-actions');
+      const soldBtn = footer.querySelector('.v154-mark-sold-btn');
+      if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.className = 'v155-footer-actions';
+        if (soldBtn) {
+          footer.insertBefore(wrap, soldBtn);
+          wrap.appendChild(soldBtn);
+        } else {
+          footer.appendChild(wrap);
+        }
+      } else if (soldBtn && soldBtn.parentElement !== wrap) {
+        wrap.appendChild(soldBtn);
+      }
+
+      if (!wrap.querySelector('.v155-quick-exp-btn')) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'v155-quick-exp-btn';
+        btn.textContent = '+ Exp';
+        btn.setAttribute('aria-label', 'Quick add expense');
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          openExpModal(vid);
+        });
+        wrap.insertBefore(btn, wrap.firstChild);
+      }
+    });
+  }
+
+  function refreshAll() {
+    upgradeDealSheetButtons();
+    injectQuickExpButtons();
+  }
+
+  if (typeof window.renderInventory === 'function' && !window.__v155InvWrapped) {
+    window.__v155InvWrapped = true;
+    const _o = window.renderInventory;
+    window.renderInventory = function() {
+      const r = _o.apply(this, arguments);
+      setTimeout(injectQuickExpButtons, 0);
+      return r;
+    };
+  }
+
+  function boot() {
+    refreshAll();
+    const list = document.getElementById('vehicle-list');
+    if (list) new MutationObserver(injectQuickExpButtons).observe(list, { childList: true, subtree: true });
+    setTimeout(refreshAll, 200);
+    setTimeout(refreshAll, 600);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+
 </body>
 </html>
