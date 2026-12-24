@@ -16755,7 +16755,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
     });
   }
 
-  function collapseExpensesListByDefault() {
+  function collapseExpensesListByDefault() { return; /* v134: disabled auto-hide */
     const costsBox = document.getElementById('modal-costs-box');
     if (!costsBox) return;
     // Find the toggle button ("Hide expenses (N)") and click it if currently expanded
@@ -16773,7 +16773,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
       if (!modal.classList.contains('hidden')) {
         setTimeout(() => {
           fixSellRowParent();
-          collapseExpensesListByDefault();
+          /* v134: disabled */
         }, 120);
         
       }
@@ -16781,8 +16781,8 @@ html.dark .v115-footer .v115-sep { color: #334155; }
     obs.observe(modal, { attributes: true, attributeFilter: ['class'] });
   }
 
-  setTimeout(fixSellRowParent, 1050);
-  setTimeout(fixSellRowParent, 1800);
+  /* v134: disabled */
+  /* v134: disabled */
 })();
 </script>
 
@@ -17215,7 +17215,7 @@ html.dark .v115-footer .v115-sep { color: #334155; }
         }, 120);
       } else if (act === 'deal') {
         const dsModal = document.getElementById('deal-sheet-modal');
-        const dsTrigger = document.querySelector('[data-action="deal-sheet"], #btn-deal-sheet, #btn-print-deal-sheet');
+        const dsTrigger = document.getElementById('btn-open-deal-sheet') || document.querySelector('[data-action="deal-sheet"], #btn-deal-sheet, #btn-print-deal-sheet');
         if (dsTrigger) { dsTrigger.click(); return; }
         if (dsModal) dsModal.classList.remove('hidden');
         else if (typeof showToast === 'function') showToast('Deal Sheet ready in menu');
@@ -20317,5 +20317,12 @@ html.dark #vehicle-modal.v90-is-edit #v107-info-group #v91-sell-solddate-pair > 
   enforceSellStackedAndExpensesVisible();
 })();
 </script>
+<style id="v134-clean-fixes">
+/* v134: Hide < Prev / 1/1 / Pin / Next > bar in Edit Vehicle */
+#edit-nav-bar,
+#vehicle-modal #edit-nav-bar {
+  display: none !important;
+}
+</style>
 </body>
 </html>
