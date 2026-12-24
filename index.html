@@ -20324,5 +20324,94 @@ html.dark #vehicle-modal.v90-is-edit #v107-info-group #v91-sell-solddate-pair > 
   display: none !important;
 }
 </style>
+<style id="v135-add-order-and-hero-fix">
+/* v135: 1) Add Vehicle — hide Sell Price & Sold Date, move Purchase / Mileage / Auction UNDER Color */
+#vehicle-modal:not(.v90-is-edit) #v91-sell-solddate-pair {
+  display: none !important;
+}
+#vehicle-modal:not(.v90-is-edit) #vehicle-form {
+  display: flex !important;
+  flex-direction: column !important;
+}
+#vehicle-modal:not(.v90-is-edit) #vehicle-form > #vf-vin-wrap { order: 10 !important; }
+#vehicle-modal:not(.v90-is-edit) #vehicle-form > #vf-details-wrap { order: 11 !important; }
+#vehicle-modal:not(.v90-is-edit) #vehicle-form > #v88-manual-price-date,
+#vehicle-modal:not(.v90-is-edit) #vehicle-form > #v90-price-date-pair,
+#vehicle-modal:not(.v90-is-edit) #vehicle-form > #modal-price-grid { order: 12 !important; }
+#vehicle-modal:not(.v90-is-edit) #vehicle-form > #modal-mileage-wrap { order: 13 !important; }
+#vehicle-modal:not(.v90-is-edit) #vehicle-form > #v93-auc-arb-pair { order: 14 !important; }
+#vehicle-modal:not(.v90-is-edit) #vehicle-form > #v86-save-btn,
+#vehicle-modal:not(.v90-is-edit) #vehicle-form > #btn-hero-save-vehicle { order: 20 !important; }
+
+/* Ensure Hero Vehicle Card is ALWAYS visible in Edit Vehicle */
+#vehicle-modal.v90-is-edit #v93-details-card {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+</style>
+<script id="v135-add-order-and-hero-fix-js">
+(function initV135() {
+  function syncAddEditVisibility() {
+    const modal = document.getElementById('vehicle-modal');
+    if (!modal) return;
+    const isEdit = modal.classList.contains('v90-is-edit');
+    const detCard = document.getElementById('v93-details-card');
+    const sellPair = document.getElementById('v91-sell-solddate-pair');
+    const form = document.getElementById('vehicle-form');
+
+    if (isEdit) {
+      if (detCard) {
+        detCard.style.removeProperty('display');
+        detCard.style.setProperty('display', 'flex', 'important');
+      }
+      if (sellPair) {
+        sellPair.style.setProperty('display', 'flex', 'important');
+        sellPair.style.setProperty('flex-direction', 'column', 'important');
+        sellPair.style.setProperty('grid-template-columns', 'none', 'important');
+        sellPair.style.setProperty('gap', '0px', 'important');
+        sellPair.style.setProperty('width', '100%', 'important');
+      }
+    } else {
+      // ADD mode: hide Hero card & hide Sell Price / Sold Date
+      if (detCard) detCard.style.setProperty('display', 'none', 'important');
+      if (sellPair) sellPair.style.setProperty('display', 'none', 'important');
+
+      // Ensure Purchase, Mileage, Auction are direct children of #vehicle-form so CSS order puts them under Color
+      if (form) {
+        ['v88-manual-price-date', 'v90-price-date-pair', 'modal-mileage-wrap', 'v93-auc-arb-pair'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el && el.parentElement && el.parentElement.id === 'v107-info-group') {
+            form.appendChild(el);
+          }
+        });
+      }
+    }
+  }
+
+  // Wrap openAddModal & openEditModal
+  if (typeof window.openEditModal === 'function') {
+    const _origEdit = window.openEditModal;
+    window.openEditModal = function() {
+      const res = _origEdit.apply(this, arguments);
+      syncAddEditVisibility();
+      return res;
+    };
+  }
+  if (typeof window.openAddModal === 'function') {
+    const _origAdd = window.openAddModal;
+    window.openAddModal = function() {
+      const res = _origAdd.apply(this, arguments);
+      syncAddEditVisibility();
+      return res;
+    };
+  }
+  const modal = document.getElementById('vehicle-modal');
+  if (modal) {
+    new MutationObserver(syncAddEditVisibility).observe(modal, { attributes: true, attributeFilter: ['class'] });
+  }
+  syncAddEditVisibility();
+})();
+</script>
 </body>
 </html>
